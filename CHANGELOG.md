@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.6.3] - 2026-12-03
+
+### 🐛 Bug Fixes
+
+- *(db2)* Portable raw SQL in retention and contributor identities
+
+### 📚 Documentation
+
+- *(db2)* PHPDoc for the Db2 ordering and reserved-word notes
+
+### 🧪 Testing
+
+- *(db2)* Tag the Db2 group
+
 ## [1.6.2] - 2026-11-25
 
 ### 🐛 Bug Fixes
