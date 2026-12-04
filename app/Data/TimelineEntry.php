@@ -60,6 +60,17 @@ final readonly class TimelineEntry
         return new self($occurred_at, 'created', $author_id, null, null, $attributes, []);
     }
 
+    /**
+     * The revisions before a compaction's cut-off, as one entry: the columns they changed,
+     * no author (the merged rows do not keep who made each change), no body.
+     *
+     * @param  array<string, mixed>  $changes
+     */
+    public static function compacted(CarbonInterface $occurred_at, array $changes): self
+    {
+        return new self($occurred_at, 'compacted', null, null, null, $changes, []);
+    }
+
     public function authorId(): ?int
     {
         return $this->author_id;

@@ -276,6 +276,7 @@ return [
         'connectionUnhealthyUnknown' => 'Verbindung fehlerhaft: unbekannter Fehler.',
         'moveNotAllowed' => 'Diese Verschiebung ist im Workflow nicht erlaubt.',
         'noHistoryYet' => 'Noch kein Verlauf.',
+        'compactedEntry' => 'Frühere Revisionen verdichtet.',
         'ownerAssigned' => 'Verantwortlicher zugewiesen',
         'replayResult' => 'Erneute Verarbeitung (Probelauf]: resultierender Status „:status“.',
         'reprocessCounts' => 'Neu verarbeitet: :ingested, weiterhin ohne Zuordnung: :unmatched, fehlgeschlagen: :failed, übersprungen: :skipped.',

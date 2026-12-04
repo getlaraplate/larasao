@@ -276,6 +276,7 @@ return [
         'connectionUnhealthyUnknown' => 'Connection unhealthy: unknown error.',
         'moveNotAllowed' => 'That move is not allowed by the workflow.',
         'noHistoryYet' => 'No history yet.',
+        'compactedEntry' => 'Earlier revisions compacted.',
         'ownerAssigned' => 'Owner assigned',
         'replayResult' => 'Replay (dry run]: resulting status ":status".',
         'reprocessCounts' => 'Reprocessed into Ingested: :ingested, still unmatched: :unmatched, failed: :failed, skipped: :skipped.',

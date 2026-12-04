@@ -276,6 +276,7 @@ return [
         'connectionUnhealthyUnknown' => 'Povezava ne deluje: neznana napaka.',
         'moveNotAllowed' => 'Potek dela tega premika ne dovoljuje.',
         'noHistoryYet' => 'Zgodovine še ni.',
+        'compactedEntry' => 'Prejšnje revizije so zgoščene.',
         'ownerAssigned' => 'Lastnik dodeljen',
         'replayResult' => 'Ponovna obdelava (preizkus]: končno stanje »:status«.',
         'reprocessCounts' => 'Obdelano v stanje Zajeto: :ingested, še vedno brez ujemanja: :unmatched, neuspešno: :failed, preskočeno: :skipped.',
