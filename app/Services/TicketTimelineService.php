@@ -7,6 +7,7 @@ namespace Modules\SAO\Services;
 use Illuminate\Support\Collection;
 use Modules\Core\Enums\VersionChangeType;
 use Modules\Core\Models\Version;
+use Modules\Core\Versioning\AggregateAnchors;
 use Modules\SAO\Data\TimelineEntry;
 use Modules\SAO\Models\Ticket;
 use Modules\SAO\Models\TicketComment;
@@ -37,12 +38,22 @@ final class TicketTimelineService
     private function changes(Ticket $ticket): Collection
     {
         $user_key = config('versionable.user_foreign_key', 'user_id');
+        $cutoff = resolve(AggregateAnchors::class)->compactedBefore($ticket);
 
-        return Version::query()
+        $versions = Version::query()
             ->where('versionable_type', $ticket->getMorphClass())
             ->where('versionable_id', $ticket->getKey())
             ->orderBy('created_at')
-            ->get()
+            ->get();
+
+        $is_folded = static fn (Version $version): bool => $version->getAttribute('change_type') !== VersionChangeType::Created
+            && ($version->getAttribute('compacted_at') !== null
+                || ($cutoff !== null && (int) $version->getAttribute('version_set_id') < $cutoff));
+
+        $folded = $versions->filter($is_folded)->values();
+
+        $entries = $versions
+            ->reject($is_folded)
             ->map(function (Version $version) use ($user_key): TimelineEntry {
                 /** @var array<string, mixed> $contents */
                 $contents = $version->getAttribute('contents') ?? [];
@@ -63,6 +74,21 @@ final class TicketTimelineService
             })
             ->filter(fn (TimelineEntry $entry): bool => $entry->changes() !== [])
             ->values();
+
+        if ($folded->isEmpty()) {
+            return $entries;
+        }
+
+        /** @var array<string, mixed> $changed */
+        $changed = [];
+
+        foreach ($folded as $version) {
+            /** @var array<string, mixed> $contents */
+            $contents = $version->getAttribute('contents') ?? [];
+            $changed = [...$changed, ...$contents];
+        }
+
+        return $entries->push(TimelineEntry::compacted($folded->first()->getAttribute('created_at'), $changed))->values();
     }
 
     /**
