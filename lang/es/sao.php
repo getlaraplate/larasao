@@ -276,6 +276,7 @@ return [
         'connectionUnhealthyUnknown' => 'Conexión con errores: error desconocido.',
         'moveNotAllowed' => 'El flujo de trabajo no permite ese movimiento.',
         'noHistoryYet' => 'Aún no hay historial.',
+        'compactedEntry' => 'Revisiones anteriores compactadas.',
         'ownerAssigned' => 'Responsable asignado',
         'replayResult' => 'Reprocesado (simulación]: estado resultante «:status».',
         'reprocessCounts' => 'Reprocesados como ingeridos: :ingested, aún sin coincidencia: :unmatched, fallidos: :failed, omitidos: :skipped.',

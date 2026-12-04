@@ -276,6 +276,7 @@ return [
         'connectionUnhealthyUnknown' => 'Connessione non funzionante: errore sconosciuto.',
         'moveNotAllowed' => 'Lo spostamento non è consentito dal workflow.',
         'noHistoryYet' => 'Ancora nessuna cronologia.',
+        'compactedEntry' => 'Revisioni precedenti compattate.',
         'ownerAssigned' => 'Responsabile assegnato',
         'replayResult' => 'Riesecuzione (prova]: stato risultante ":status".',
         'reprocessCounts' => 'Rielaborati come acquisiti: :ingested, ancora senza corrispondenza: :unmatched, falliti: :failed, saltati: :skipped.',

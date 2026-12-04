@@ -10,7 +10,14 @@
             <div class="text-xs text-gray-500 dark:text-gray-400">
                 {{ $entry['occurred_at'] }} · {{ $entry['who'] }} · {{ $entry['kind'] }}
             </div>
-            @if ($entry['body'] !== null)
+            @if ($entry['kind'] === 'compacted')
+                <div class="mt-1 text-gray-700 dark:text-gray-300">
+                    {{ __('sao.messages.compactedEntry') }}
+                    @if ($entry['fields'] !== [])
+                        · {{ implode(', ', $entry['fields']) }}
+                    @endif
+                </div>
+            @elseif ($entry['body'] !== null)
                 <div class="mt-1 whitespace-pre-line text-gray-950 dark:text-white">{{ $entry['body'] }}</div>
             @elseif ($entry['fields'] !== [])
                 <div class="mt-1 text-gray-700 dark:text-gray-300">{{ implode(', ', $entry['fields']) }}</div>

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Core\Models\Role;
 use Modules\Core\Models\User;
+use Modules\Core\Models\Version;
+use Modules\Core\Versioning\HistoryCompactor;
 use Modules\SAO\Data\ChangeContext;
 use Modules\SAO\Enums\ChangeRefRelation;
 use Modules\SAO\Enums\StatusCategory;
@@ -151,4 +154,29 @@ test('the edit page refuses a save when the ticket changed after the form was op
 
     $page->assertNotified('This record was changed by someone else');
     expect($ticket->fresh()->title)->toBe('Changed elsewhere');
+});
+
+test('the view page shows the compacted revisions of a ticket as one entry', function (): void {
+    $superadmin = ticketPanelSuperadmin();
+    $ticket = DB::transaction(static fn (): Ticket => Ticket::factory()->create(['title' => 'T0']));
+
+    foreach (['T1', 'T2', 'T3'] as $title) {
+        DB::transaction(static function () use ($ticket, $title): void {
+            $ticket->title = $title;
+            $ticket->save();
+        });
+    }
+
+    $latestRevision = (int) Version::query()
+        ->where('versionable_type', $ticket->getMorphClass())
+        ->where('versionable_id', $ticket->getKey())
+        ->max('version_set_id');
+
+    app(HistoryCompactor::class)->compact($ticket, $latestRevision);
+
+    $this->actingAs($superadmin);
+    Filament::setCurrentPanel('admin');
+
+    Livewire::test(ViewTicket::class, ['record' => $ticket->getKey()])
+        ->assertSee(__('sao.messages.compactedEntry'));
 });
