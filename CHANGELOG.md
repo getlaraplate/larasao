@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2026-12-09
+
+### 🚀 Features
+
+- *(sao)* Fold the compacted ticket revisions into one timeline entry (D46)
+- *(sao)* Show the compacted timeline entry in the ticket view
+
+### 🐛 Bug Fixes
+
+- *(sao)* Update translations for compacted entry in multiple languages
+
+### 📚 Documentation
+
+- *(sao)* The compacted timeline entry in the module docs
+
 ## [1.6.3] - 2026-12-03
 
 ### 🐛 Bug Fixes
