@@ -157,7 +157,12 @@ final readonly class IssueSyncService
             ->first();
 
         if ($link instanceof TicketLink) {
-            $link->ticket->fill(['title' => $issue['title'] ?? $link->ticket->title])->save();
+            $ticket = $link->ticket;
+            $ticket->fill(['title' => $issue['title'] ?? $ticket->title]);
+
+            if ($ticket->isDirty()) {
+                $ticket->save();
+            }
 
             return SyncOutcome::Updated;
         }
