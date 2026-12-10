@@ -43,19 +43,27 @@ final class RemoteUnavailableException extends RuntimeException
      */
     public static function throwIfUnavailable(Response $response): void
     {
-        $status = $response->status();
-        $rateLimitedForbidden = $status === 403
-            && ($response->header('x-ratelimit-remaining') === '0' || $response->header('Retry-After') !== '');
-
-        if ($status !== 429 && $status < 500 && ! $rateLimitedForbidden) {
+        if (! self::isUnavailable($response)) {
             return;
         }
 
         throw new self(
-            "The remote answered HTTP {$status}.",
-            $status,
+            "The remote answered HTTP {$response->status()}.",
+            $response->status(),
             self::retryAfterSeconds($response),
         );
+    }
+
+    /**
+     * Whether the answer is a 429, a 5xx, or a 403 that says the rate limit is spent.
+     */
+    public static function isUnavailable(Response $response): bool
+    {
+        $status = $response->status();
+
+        return $status === 429
+            || $status >= 500
+            || ($status === 403 && ($response->header('x-ratelimit-remaining') === '0' || $response->header('Retry-After') !== ''));
     }
 
     public static function retryAfterSeconds(Response $response): ?int

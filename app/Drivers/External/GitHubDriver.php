@@ -374,9 +374,10 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
             return null;
         }
 
-        // A rate limit or a refused token is no answer about the commit: it must
-        // not be stored as "unknown", it must be retried.
-        if (in_array($response->status(), [403, 429], true) || $response->serverError()) {
+        // A rate limit or an outage is no answer about the commit: it must not be
+        // stored as "unknown", it must be retried. Any other refusal (a plain 403)
+        // stays an unknown answer.
+        if (RemoteUnavailableException::isUnavailable($response)) {
             throw new RemoteUnavailableException(
                 "GitHub refused the compare call with HTTP {$response->status()}.",
                 $response->status(),

@@ -3,19 +3,20 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Closure;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Modules\SAO\Data\SyncReport;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Drivers\External\BitbucketDriver;
 use Modules\SAO\Drivers\External\GitHubDriver;
 use Modules\SAO\Drivers\External\GitLabDriver;
 use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\ConnectionContext;
+use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\StatusCategory;
 use Modules\SAO\Enums\SyncDirection;
@@ -143,7 +144,7 @@ test('the watermark never moves backwards', function (): void {
 /**
  * @return array{list<string>, list<string>}
  */
-function wm_count_reads(Closure $work): array
+function wm_count_reads(callable $work): array
 {
     $queries = [];
     DB::listen(static function (QueryExecuted $query) use (&$queries): void {
@@ -192,7 +193,7 @@ test('a poll that meets a rate limit keeps the watermark and creates nothing twi
     $binding = wm_binding();
     $poller = app(IssueSyncPoller::class);
 
-    expect(static fn () => $poller->poll($binding))->toThrow(RemoteUnavailableException::class)
+    expect(static fn (): SyncReport => $poller->poll($binding))->toThrow(RemoteUnavailableException::class)
         ->and($binding->refresh()->issues_synced_until)->toBeNull();
 
     $poller->poll($binding);
@@ -227,7 +228,7 @@ test('a bitbucket 401 with an error body throws and the watermark does not move'
     Http::fake(['tracker.test/*' => Http::response(['type' => 'error', 'error' => ['message' => 'Bad credentials']], 401)]);
     $binding = wm_binding('SAO', 'bitbucket');
 
-    expect(static fn () => app(IssueSyncPoller::class)->poll($binding))->toThrow(RemoteRejectedException::class)
+    expect(static fn (): SyncReport => app(IssueSyncPoller::class)->poll($binding))->toThrow(RemoteRejectedException::class)
         ->and($binding->refresh()->issues_synced_until)->toBeNull()
         ->and(Ticket::query()->count())->toBe(0);
 });
@@ -237,14 +238,14 @@ test('a github 403 with no rate limit left is an unavailable remote', function (
 
     $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
 
-    expect(static fn () => (new GitHubDriver)->list($context))->toThrow(RemoteUnavailableException::class);
+    expect(static fn (): Page => (new GitHubDriver)->list($context))->toThrow(RemoteUnavailableException::class);
 });
 
 test('an object error body from github or gitlab is a clean exception, not a TypeError', function (string $driverClass, int $status): void {
     Http::fake(['tracker.test/*' => Http::response(['message' => 'Not Found'], $status)]);
     $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
 
-    expect(static fn () => (new $driverClass)->list($context))->toThrow(RemoteRejectedException::class);
+    expect(static fn (): Page => (new $driverClass)->list($context))->toThrow(RemoteRejectedException::class);
 })->with([
     'github 404' => [GitHubDriver::class, 404],
     'github 401' => [GitHubDriver::class, 401],
@@ -263,21 +264,38 @@ test('a connection failure is an unavailable remote', function (string $driverCl
     Http::fake(['tracker.test/*' => Http::failedConnection()]);
     $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't', 'username' => 'u', 'app_password' => 'p']), remoteIdentifier: 'acme/widgets');
 
-    expect(static fn () => (new $driverClass)->list($context))->toThrow(RemoteUnavailableException::class);
+    expect(static fn (): Page => (new $driverClass)->list($context))->toThrow(RemoteUnavailableException::class);
 })->with([GitHubDriver::class, GitLabDriver::class, BitbucketDriver::class]);
 
 test('one failing binding does not stop the next one nor move its own watermark', function (): void {
     $driver = new PaginatingIssuesDriver(total: 2);
     $driver->unavailableOnRead = 1;
     app(DriverRegistry::class)->register($driver);
-    $failing = wm_binding('AAA');
-    $healthy = wm_binding('BBB');
+    $first = wm_binding('AAA');
+    $second = wm_binding('BBB');
     Log::spy();
 
     $this->artisan('sao:sync:issues')->assertSuccessful();
 
-    expect($failing->refresh()->issues_synced_until)->toBeNull()
-        ->and($healthy->refresh()->issues_synced_until)->not->toBeNull()
+    $watermarks = [$first->refresh()->issues_synced_until, $second->refresh()->issues_synced_until];
+
+    expect(array_filter($watermarks, static fn (mixed $watermark): bool => $watermark === null))->toHaveCount(1)
         ->and(Ticket::query()->count())->toBe(2);
     Log::shouldHaveReceived('warning')->withArgs(static fn (string $message): bool => $message === 'sao.issue_sync.binding_failed')->once();
+});
+
+test('a binding whose credentials cannot be resolved is logged and the next binding is still polled', function (): void {
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 2));
+    $broken = wm_binding('AAA');
+    $healthy = wm_binding('BBB');
+    Connection::query()->whereKey($broken->connection_id)->update(['credential' => null]);
+    Log::spy();
+
+    $this->artisan('sao:sync:issues')->assertSuccessful();
+
+    expect($broken->refresh()->issues_synced_until)->toBeNull()
+        ->and($healthy->refresh()->issues_synced_until)->not->toBeNull()
+        ->and(Ticket::query()->count())->toBe(2);
+    Log::shouldHaveReceived('warning')->withArgs(static fn (string $message, array $context): bool => $message === 'sao.issue_sync.binding_failed'
+        && $context['binding_id'] === $broken->getKey())->once();
 });

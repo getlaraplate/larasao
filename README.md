@@ -216,7 +216,8 @@ Fix presences are computed only for tickets open or changed within
 `SAO_FIX_PRESENCE_LOOKBACK_DAYS` (a ticket's last change stands in for its closing).
 A changed environment commit queues one job that splits the pending fixes into unique
 jobs of 50; each VCS call spends the shared `sao-vcs` budget (VCS calls per minute),
-and a job that finds it spent is released. `sao:prune` also removes the
+and a job that finds it spent is released. `sao:fix:check` runs in one process: when the budget is spent it stops
+with a FAILURE exit and prints the seconds to wait (`availableIn`); rerun it after that, the stored answers are kept. `sao:prune` also removes the
 presences of commits an environment no longer runs.
 
 ## Migrating from an external tracker

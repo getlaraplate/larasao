@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Modules\SAO\Drivers\DriverRegistry;
@@ -170,12 +171,32 @@ test('every containsCommit call of the sync path spends the same VCS budget', fu
         ->and(app(DriverRegistry::class)->get('stub-vcs')->containsCommitCallCount())->toBe(2);
 });
 
-test('a github 403 or 429 from the compare call is an unavailable remote, never a recorded unknown', function (int $status): void {
-    Http::fake(['tracker.test/*' => Http::response(['message' => 'rate limited'], $status)]);
+test('a rate-limited github compare is an unavailable remote, never a recorded unknown', function (int $status, array $headers): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'rate limited'], $status, $headers)]);
     $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
 
     expect(static fn (): ?bool => (new GitHubDriver)->containsCommit($context, 'abc123', 'main'))->toThrow(RemoteUnavailableException::class);
-})->with([403, 429]);
+})->with([
+    '403 remaining 0' => [403, ['x-ratelimit-remaining' => '0']],
+    '429' => [429, []],
+]);
+
+test('a plain github 403 from the compare call stays an unknown answer', function (): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'forbidden'], 403)]);
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
+
+    expect((new GitHubDriver)->containsCommit($context, 'abc123', 'main'))->toBeNull();
+});
+
+test('the failed hook of a chunk job logs the environment and its refs', function (): void {
+    Log::spy();
+
+    CheckFixPresenceJob::forChangeRefs(7, [1, 2, 3])->failed(new RuntimeException('boom'));
+
+    Log::shouldHaveReceived('error')->withArgs(static fn (string $message, array $context): bool => $message === 'sao.fix_presence.job_failed'
+        && $context['environment_id'] === 7
+        && $context['change_ref_ids'] === [1, 2, 3])->once();
+});
 
 test('a github 404 from the compare call stays an unknown answer', function (): void {
     Http::fake(['tracker.test/*' => Http::response(['message' => 'Not Found'], 404)]);

@@ -141,7 +141,7 @@ final class ImportTrackerHistoryJob implements ShouldBeUniqueUntilProcessing, Sh
             return;
         }
 
-        if ($this->cutover !== null && $report->processed) {
+        if ($this->cutover !== null) {
             $cutoverService->cutover($this->binding, $this->cutover);
         }
 

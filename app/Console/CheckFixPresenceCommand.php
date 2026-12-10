@@ -27,7 +27,7 @@ final class CheckFixPresenceCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Record whether each environment contains each fix <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Record whether each environment contains each fix; stops with FAILURE when the VCS call budget is spent, rerun after the wait it reports <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
 
     public function handle(FixPresenceService $service): int
     {
@@ -54,7 +54,7 @@ final class CheckFixPresenceCommand extends Command
                     $written += $service->checkEnvironment($environment);
                 });
         } catch (RemoteUnavailableException $exception) {
-            $this->warn("Stopped, to be run again later (answers already stored are kept): {$exception->getMessage()}");
+            $this->warn("Stopped, the VCS call budget is spent. Run the command again in {$exception->retryAfterSeconds} second(s); answers already stored are kept: {$exception->getMessage()}");
 
             return self::FAILURE;
         }

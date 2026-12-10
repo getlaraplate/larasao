@@ -281,7 +281,19 @@ test('github is unavailable, not unable to tell, on a rate limit or a server err
     fakeGitHubCompare(['message' => 'boom'], $httpStatus);
 
     expect(static fn (): ?bool => (new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toThrow(RemoteUnavailableException::class);
-})->with([403, 429, 500, 503]);
+})->with([429, 500, 503]);
+
+test('github is unavailable on a 403 that reports the rate limit spent', function (): void {
+    Http::fake(['api.github.com/*' => Http::response(['message' => 'rate limit'], 403, ['x-ratelimit-remaining' => '0'])]);
+
+    expect(static fn (): ?bool => (new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toThrow(RemoteUnavailableException::class);
+});
+
+test('github cannot tell on any other 403', function (): void {
+    Http::fake(['api.github.com/*' => Http::response(['message' => 'Resource not accessible'], 403)]);
+
+    expect((new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toBeNull();
+});
 
 test('github cannot tell when the network fails', function (): void {
     Http::fake(['api.github.com/*' => Http::failedConnection()]);

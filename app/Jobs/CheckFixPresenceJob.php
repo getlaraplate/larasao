@@ -10,10 +10,12 @@ use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\Log;
 use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Services\FixPresenceService;
+use Throwable;
 
 /**
  * Checks the fix presences one change affects, in three shapes:
@@ -102,6 +104,19 @@ final class CheckFixPresenceJob implements ShouldBeUniqueUntilProcessing, Should
     public function retryUntil(): DateTimeInterface
     {
         return now()->addHours(6);
+    }
+
+    /**
+     * Logs what a job that ran out of attempts left unchecked; the next trigger asks again.
+     */
+    public function failed(Throwable $exception): void
+    {
+        Log::error('sao.fix_presence.job_failed', [
+            'environment_id' => $this->environmentId,
+            'change_ref_id' => $this->changeRefId,
+            'change_ref_ids' => $this->changeRefIds,
+            'exception' => $exception,
+        ]);
     }
 
     public function handle(FixPresenceService $service): void

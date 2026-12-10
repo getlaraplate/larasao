@@ -9,10 +9,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\SyncOutcome;
-use Modules\SAO\Exceptions\RemoteRejectedException;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\ProjectBinding;
 use Modules\SAO\Services\IssueSyncPoller;
+use Throwable;
 
 /**
  * Polls `issues` bindings that sync inbound and reconciles each remote issue
@@ -36,7 +35,8 @@ final class PullIssuesCommand extends Command
     {
         $query = ProjectBinding::query()
             ->with(['remoteConnection', 'project'])
-            ->where('capability', Capability::Issues);
+            ->where('capability', Capability::Issues)
+            ->orderBy('id');
 
         $name = $this->argument('connection');
 
@@ -59,12 +59,11 @@ final class PullIssuesCommand extends Command
         foreach ($bindings as $binding) {
             try {
                 $report = $poller->poll($binding);
-            } catch (RemoteUnavailableException|RemoteRejectedException $exception) {
+            } catch (Throwable $exception) {
                 Log::warning('sao.issue_sync.binding_failed', [
                     'binding_id' => $binding->getKey(),
                     'connection_id' => $binding->connection_id,
-                    'exception' => $exception::class,
-                    'message' => $exception->getMessage(),
+                    'exception' => $exception,
                 ]);
                 $this->warn("Binding [{$binding->getKey()}] skipped, its watermark did not move, to be retried by the next poll: {$exception->getMessage()}");
 

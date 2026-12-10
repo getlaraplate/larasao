@@ -15,6 +15,7 @@ use Modules\SAO\Drivers\Support\HealthCheckResult;
 use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 
 /**
@@ -38,6 +39,7 @@ final readonly class StubVcsDriver implements DriverInterface, ReleasesCapabilit
      * @param  list<array<string, mixed>>  $commits
      * @param  list<string>  $tags  tags returned by tags(); defaults to just $tag
      * @param  bool|null  $containsCommit  the answer of containsCommit(); null means "cannot tell"
+     * @param  bool  $rateLimited  firstTagContaining() throws as a rate-limited remote
      */
     public function __construct(
         private array $commits = [],
@@ -45,6 +47,7 @@ final readonly class StubVcsDriver implements DriverInterface, ReleasesCapabilit
         private string $key = 'stub-vcs',
         private array $tags = [],
         private ?bool $containsCommit = null,
+        private bool $rateLimited = false,
     ) {
         $this->containsCommitCalls = new ArrayObject;
     }
@@ -155,6 +158,10 @@ final readonly class StubVcsDriver implements DriverInterface, ReleasesCapabilit
     #[Override]
     public function firstTagContaining(BindingContext $context, string $commitSha): ?string
     {
+        if ($this->rateLimited) {
+            throw new RemoteUnavailableException('rate limited', 429, 5);
+        }
+
         return $this->tag;
     }
 }
