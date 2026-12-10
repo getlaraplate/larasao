@@ -174,12 +174,12 @@ final readonly class DriverWebhookIngestService
 
         $item['environment'] = $correlation['environment'];
 
-        $signal = $this->signalIngest->ingest($project, $item, $occurredAt, $isReplay);
-        $event->payload = $item;
+        $result = $this->signalIngest->ingestOrCap($project, $item, $occurredAt, $isReplay);
+        $event->payload = $result->capped ? [] : $item;
 
         // getKey() is declared mixed on every Eloquent model; both of these
         // are saved records with an auto-incrementing key.
-        return $this->finish($event, IngestStatus::Ingested, 'signal-recorded', (int) $project->getKey(), (int) $signal->getKey(), $correlation['rule']);
+        return $this->finish($event, IngestStatus::Ingested, $result->capped ? SignalIngestResult::OUTCOME_CAPPED : 'signal-recorded', (int) $project->getKey(), (int) $result->signal->getKey(), $correlation['rule']);
     }
 
     private function finish(IngestEvent $event, IngestStatus $status, string $outcome, ?int $projectId = null, ?int $signalId = null, ?string $winningRule = null): IngestEvent

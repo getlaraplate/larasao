@@ -66,13 +66,14 @@ it('stops recording occurrences past the stored cap inside the stored window', f
     $service = app(SignalIngestService::class);
 
     $signal = $service->ingest($project, sao_signal_payload());
-    $signal->occurrences()->update(['occurred_at' => now()->subMinutes(10)]);
+
+    $this->travelTo(now()->addMinutes(10));
 
     foreach (range(1, 3) as $ignored) {
         $signal = $service->ingest($project, sao_signal_payload());
     }
 
-    // The occurrence older than the 5 minute window does not count toward the cap of 2.
+    // The occurrence of the previous 5 minute window does not count toward the cap of 2.
     expect($signal->fresh()->occurrence_count)->toBe(3)
         ->and($signal->occurrences()->count())->toBe(3);
 });

@@ -73,11 +73,17 @@ final readonly class WebhookIngestService
 
         $canonical['environment'] = $correlation['environment'];
 
-        $signal = $this->signalIngest->ingest($correlation['project'], $canonical, $occurredAt);
+        $result = $this->signalIngest->ingestOrCap($correlation['project'], $canonical, $occurredAt);
 
         $event->project_id = $correlation['project']->id;
         $event->winning_rule = $correlation['rule'];
-        $event->signal_id = $signal->id;
+        $event->signal_id = $result->signal->id;
+
+        if ($result->capped) {
+            $event->payload = [];
+
+            return $this->finish($event, IngestStatus::Ingested, SignalIngestResult::OUTCOME_CAPPED);
+        }
 
         return $this->finish($event, IngestStatus::Ingested, 'signal-recorded');
     }

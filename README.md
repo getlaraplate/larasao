@@ -80,7 +80,7 @@ floored at 1 where they are read, so a stored `0` behaves as `1`; the one except
 | Setting | Default | Purpose |
 |---------|---------|---------|
 | `board.max_cards_per_column` | `100` | Most cards one status column of the ticket board renders (read as at least `1`); the column header keeps the real total and a footer says how many are not shown. |
-| `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap within the rolling window (loop protection, layer 2); `0` or a negative value disables the cap. |
+| `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap per fixed `signals.window_minutes` window (loop protection, layer 2), counted in the cache (`sao:signal:{id}:{window}`) before the signal row is locked; `0` or a negative value disables the cap. |
 | `signals.window_minutes` | `60` | Length of that rolling window, in minutes. |
 | `signals.auto_open.enabled` | `false` | Whether `sao:signals:auto-open` is registered on the scheduler (read when a console process boots). The command is always runnable manually. |
 | `signals.auto_open.min_occurrences` | `1` | Minimum occurrences before a signal auto-opens a ticket. |
@@ -100,7 +100,8 @@ Environment variables (all optional; the defaults are production-safe):
 | `SAO_SYNC_ENABLED` | `true` | Whether `sao:sync:issues` is registered on the scheduler. Set `false` to keep inbound polling manual-only. |
 | `SAO_SYNC_CRON` | `0 * * * *` | Cron expression for the scheduled inbound issue poll. |
 | `SAO_FIX_PRESENCE_LOOKBACK_DAYS` | `90` | Only fixes of tickets still open, or last changed within this many days, are checked against an environment. Read as at least `1`. |
-| `SAO_VCS_RATE_PER_MINUTE` | `120` | Cap on the fix-presence jobs that call the VCS, per minute across all workers (the `sao-vcs` rate limiter); over the cap a job is released, not failed. |
+| `SAO_VCS_RATE_PER_MINUTE` | `120` | VCS calls per minute across all workers (the `sao-vcs` rate-limiter key): every fix-presence `containsCommit` call spends one, not every job. A job that finds the budget spent is released and retried, keeping the answers it already stored. |
+| `SAO_ISSUE_SYNC_WATERMARK_OVERLAP_MINUTES` | `10` | Minutes the inbound issue poll watermark is set back from the poll's start, so an issue stamped slightly in the past (clock skew, replica lag, a late commit) is read again by the next poll. Read as at least `0`. |
 | `SAO_HEALTH_SCHEDULE` | `false` | Whether `sao:connection:health` runs on the scheduler. The command is always runnable manually. |
 | `SAO_HEALTH_CRON` | `*/15 * * * *` | Cron expression for the scheduled connection health probe. |
 | `SAO_PROBE_SCHEDULE` | `false` | Whether `sao:census:probe` runs on the scheduler. The command is always runnable manually. |
@@ -200,19 +201,22 @@ than `SAO_RETENTION_INGEST_DAYS` have been pruned and can no longer be reprocess
 
 `sao:sync:issues` is incremental: each `issues` binding keeps an `issues_synced_until`
 watermark (the start of the last poll that walked every page), and the next poll
-passes it to the driver as `updatedSince`. The GitHub (`since`), GitLab
+passes it to the driver as `updatedSince`. The stored watermark is the poll start minus `SAO_ISSUE_SYNC_WATERMARK_OVERLAP_MINUTES`, and it only ever moves forward. The GitHub (`since`), GitLab
 (`updated_after`), Bitbucket (`q=updated_on >= ...`) and internal drivers filter on
 it; the other drivers ignore it and return everything, which the idempotent
 reconcile absorbs. The watermark does not move when a walk fails or is truncated, so
-nothing is skipped. Each page's links and tickets are loaded in two queries. A 429
-or 5xx stops that binding's poll (reported, retried by the next one).
+nothing is skipped. Each page's links and tickets are loaded in two queries. Any non-2xx answer (429, 5xx, a rate-limited 403,
+a connection failure, a 401 or 404) stops that binding's poll without moving its
+watermark: it is logged as `sao.issue_sync.binding_failed` and the remaining bindings
+are still polled.
 
 ## Fix presence
 
 Fix presences are computed only for tickets open or changed within
 `SAO_FIX_PRESENCE_LOOKBACK_DAYS` (a ticket's last change stands in for its closing).
 A changed environment commit queues one job that splits the pending fixes into unique
-jobs of 50, each behind the `sao-vcs` rate limiter. `sao:prune` also removes the
+jobs of 50; each VCS call spends the shared `sao-vcs` budget (VCS calls per minute),
+and a job that finds it spent is released. `sao:prune` also removes the
 presences of commits an environment no longer runs.
 
 ## Migrating from an external tracker

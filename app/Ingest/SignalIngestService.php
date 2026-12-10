@@ -7,6 +7,7 @@ namespace Modules\SAO\Ingest;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Modules\SAO\Data\VersionCensus;
 use Modules\SAO\Drivers\Support\VcsIdentifier;
 use Modules\SAO\Enums\SignalState;
@@ -49,47 +50,78 @@ final readonly class SignalIngestService
      * occurrences of one group serialize on it: the count is incremented in SQL, and whatever is decided
      * from the signal's state inside the transaction sees the other occurrence's write.
      *
+     * The per-group rate limit is decided before the transaction, from a cache counter, so an occurrence
+     * past the cap never queues on the row lock a looping error would hold; see {@see self::ingestOrCap()}.
+     *
      * The transaction is attempted up to {@see self::TRANSACTION_ATTEMPTS} times: when three or more
      * ingests create one new signal at once, the losers of the unique key all hold a shared lock on the
      * winner's row and then ask for the exclusive one, so InnoDB picks a deadlock victim. Laravel retries
      * the whole attempt on such a concurrency error, and the retry finds the signal and waits on its lock.
-     * Laravel retries only an outermost transaction: nested in another one (reprocessing) the error is
-     * rethrown to that caller.
+     * Laravel retries only an outermost transaction: nested in another one (reprocessing, or the per-item
+     * transaction of {@see WebhookDeliveryRecorder}, which retries itself on a deadlock) the error is
+     * rethrown to that caller, which repeats the whole ingest.
      *
      * @param  array<string, mixed>  $payload
      * @param  CarbonInterface|null  $occurredAt  When the error originally happened; defaults to now. It widens the seen window both ways.
-     * @param  bool|null  $isReplay  Whether the occurrence replays a stored event: a replay never reopens a resolved signal, since an old event says nothing about the error being back. Defaults to whether an occurrence time is given; a live delivery processed after its receipt passes its receipt time and false.
+     * @param  bool|null  $isReplay  Whether the occurrence replays a stored event: a replay never reopens a resolved signal, since an old event says nothing about the error being back, and is never rate limited. Defaults to whether an occurrence time is given; a live delivery processed after receipt passes its receipt time and false, or true once it is past the stale window.
      */
     public function ingest(Project $project, array $payload, ?CarbonInterface $occurredAt = null, ?bool $isReplay = null): Signal
+    {
+        return $this->ingestOrCap($project, $payload, $occurredAt, $isReplay)->signal;
+    }
+
+    /**
+     * Same as {@see self::ingest()}, saying whether the rate limit dropped the occurrence.
+     *
+     * The limit counts live occurrences per signal and window in a cache counter
+     * (`sao:signal:{id}:{window}`, fixed windows of `signals.window_minutes`), incremented before any lock:
+     * past `signals.max_occurrences_per_window` the occurrence is dropped with no transaction, no row lock
+     * and no write, and the signal is returned as it is. A replay is neither counted nor dropped, so
+     * reprocessing a stored event never loses data to a flood that happened after it. The counter is
+     * approximate: a retried ingest counts twice, and the occurrence that creates a signal is counted by the
+     * creating ingest only.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public function ingestOrCap(Project $project, array $payload, ?CarbonInterface $occurredAt = null, ?bool $isReplay = null): SignalIngestResult
     {
         $isReplay ??= $occurredAt instanceof CarbonInterface;
         $occurredAt ??= now();
         $groupKey = $this->groupKeyResolver->resolve($payload);
+        $signalId = $this->signalIdFor($project, $groupKey);
 
-        return (new Signal)->getConnection()->transaction(
-            fn (): Signal => $this->recordIn($project, $payload, $occurredAt, $isReplay, $groupKey),
+        if ($signalId !== null && ! $isReplay && $this->rateLimitReached($signalId)) {
+            $signal = Signal::query()->find($signalId);
+
+            if ($signal instanceof Signal) {
+                return new SignalIngestResult($signal, true);
+            }
+        }
+
+        $signal = (new Signal)->getConnection()->transaction(
+            fn (): Signal => $this->recordIn($project, $payload, $occurredAt, $isReplay, $groupKey, $signalId),
             self::TRANSACTION_ATTEMPTS,
         );
+
+        return new SignalIngestResult($signal, false);
     }
 
     /**
      * The body of one ingest attempt. It reads and builds every model it touches, and changes nothing outside
-     * the transaction, so a retried attempt starts from what the database holds after the rollback. The
-     * recurrence comment it may post is a database write too ({@see SignalRecurrenceCommenter}).
+     * the transaction but the rate limit counter, so a retried attempt starts from what the database holds
+     * after the rollback. The recurrence comment it may post is a database write too
+     * ({@see SignalRecurrenceCommenter}).
      *
      * @param  array<string, mixed>  $payload
+     * @param  int|null  $signalId  The signal found by the lookup before the rate limit check, null when none existed.
      */
-    private function recordIn(Project $project, array $payload, CarbonInterface $occurredAt, bool $isReplay, string $groupKey): Signal
+    private function recordIn(Project $project, array $payload, CarbonInterface $occurredAt, bool $isReplay, string $groupKey, ?int $signalId): Signal
     {
-        $signal = $this->existingSignal($project, $groupKey)
+        $signal = ($signalId === null ? null : $this->lockedSignalBy(Signal::query()->whereKey($signalId)))
             ?? $this->createSignal($project, $groupKey, $payload, $occurredAt);
 
-        // Loop protection, layer 2: past the per-group cap within the window the
-        // signal stops recording occurrences, so a fast-looping error cannot
-        // flood the store. The signal itself still exists and stays visible. A
-        // signal another ingest created first is an existing one and is checked.
-        if (! $signal->wasRecentlyCreated && $this->rateLimitReached($signal)) {
-            return $signal;
+        if ($signal->wasRecentlyCreated && ! $isReplay) {
+            $this->countOccurrence((int) $signal->getKey());
         }
 
         $this->recordOccurrenceOn($signal, $occurredAt, $isReplay);
@@ -188,18 +220,18 @@ final readonly class SignalIngestService
     }
 
     /**
-     * Finds the signal with a plain read and only then locks the row it found, by key. A locking read on a
+     * Finds the signal's id with a plain read; the row is locked afterwards, by key. A locking read on a
      * key that may not exist yet would take gap locks on the unique index (InnoDB, REPEATABLE READ), and two
      * first creations of one group would then deadlock on their inserts instead of one losing the unique key.
      */
-    private function existingSignal(Project $project, string $groupKey): ?Signal
+    private function signalIdFor(Project $project, string $groupKey): ?int
     {
         $signalId = Signal::query()
             ->where('project_id', $project->getKey())
             ->where('group_key', $groupKey)
             ->value('id');
 
-        return $signalId === null ? null : $this->lockedSignalBy(Signal::query()->whereKey($signalId));
+        return is_numeric($signalId) ? (int) $signalId : null;
     }
 
     /**
@@ -266,19 +298,31 @@ final readonly class SignalIngestService
         $signal->syncOriginalAttributes(array_keys($changes));
     }
 
-    private function rateLimitReached(Signal $signal): bool
+    /**
+     * Counts one live occurrence of the signal in the current window and says whether it is past the cap.
+     */
+    private function rateLimitReached(int $signalId): bool
     {
-        $max = (int) config('sao.signals.max_occurrences_per_window', 1000);
-        $windowMinutes = max(1, (int) config('sao.signals.window_minutes', 60));
-
-        if ($max <= 0) {
+        if ($this->occurrenceCap() <= 0) {
             return false;
         }
 
-        $recent = $signal->occurrences()
-            ->where('occurred_at', '>=', now()->subMinutes($windowMinutes))
-            ->count();
+        return $this->countOccurrence($signalId) > $this->occurrenceCap();
+    }
 
-        return $recent >= $max;
+    private function countOccurrence(int $signalId): int
+    {
+        $windowSeconds = max(1, (int) config('sao.signals.window_minutes', 60)) * 60;
+        $key = sprintf('sao:signal:%d:%d', $signalId, intdiv(now()->getTimestamp(), $windowSeconds));
+
+        Cache::add($key, 0, $windowSeconds);
+        $count = Cache::increment($key);
+
+        return is_int($count) ? $count : 1;
+    }
+
+    private function occurrenceCap(): int
+    {
+        return (int) config('sao.signals.max_occurrences_per_window', 1000);
     }
 }
