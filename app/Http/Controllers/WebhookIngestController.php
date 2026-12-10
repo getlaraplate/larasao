@@ -5,26 +5,32 @@ declare(strict_types=1);
 namespace Modules\SAO\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Modules\SAO\Drivers\Contracts\CodeEventCapability;
-use Modules\SAO\Drivers\Contracts\DeployCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Ingest\CodeWebhookIngestService;
-use Modules\SAO\Ingest\DeployWebhookIngestService;
-use Modules\SAO\Ingest\DriverWebhookIngestService;
+use Modules\SAO\Enums\IngestPipeline;
+use Modules\SAO\Enums\IngestStatus;
+use Modules\SAO\Ingest\WebhookDeliveryRouter;
+use Modules\SAO\Ingest\WebhookIngestOutcome;
+use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
 use Modules\SAO\Models\Connection;
+use Modules\SAO\Models\IngestEvent;
+use Throwable;
 
 /**
  * The public entry point for a connection's push deliveries. It is
  * unauthenticated at the framework level on purpose: the delivery authenticates
- * itself with the driver's own signature/token scheme, checked inside the ingest
- * service. The controller only lifts the raw body and headers off the request —
- * the raw body is what the signature is computed over, so it must not be
- * re-encoded — derives a stable delivery id for idempotency, routes to the
- * `deploy` or `logs` ingest by the connection's driver capability, and maps the
- * service outcome onto an HTTP status.
+ * itself with the driver's own signature/token scheme, checked by the ingest of
+ * the connection's capability. The controller lifts the raw body and headers off
+ * the request — the raw body is what the signature is computed over, so it must
+ * not be re-encoded — and derives a stable delivery id for idempotency.
+ *
+ * It does no ingest work in the request: an authentic delivery is claimed as a
+ * `received` {@see IngestEvent} of the `delivery` pipeline holding the raw body,
+ * its {@see ProcessWebhookDeliveryJob} is queued, and the answer is a 202. The
+ * claim is the unique (connection, delivery id) insert, so a re-delivery that
+ * loses the race is answered 202 `already-received` and queues nothing.
  */
 final class WebhookIngestController extends Controller
 {
@@ -41,30 +47,58 @@ final class WebhookIngestController extends Controller
         'Idempotency-Key',
     ];
 
-    public function __invoke(
-        Request $request,
-        Connection $connection,
-        DriverRegistry $registry,
-        DriverWebhookIngestService $logsService,
-        DeployWebhookIngestService $deployService,
-        CodeWebhookIngestService $codeService,
-    ): JsonResponse {
-        $deliveryId = $this->deliveryId($request);
-        $body = $request->getContent();
-        $headers = $this->headers($request);
+    public function __invoke(Request $request, Connection $connection, WebhookDeliveryRouter $router): JsonResponse
+    {
+        $rawBody = $request->getContent();
 
-        $driver = $connection->driver($registry);
+        $outcome = $router->rejection($connection, $rawBody, $this->headers($request))
+            ?? $this->receive($connection, $this->deliveryId($request), $rawBody);
 
-        $outcome = match (true) {
-            $driver instanceof DeployCapability => $deployService->ingest($connection, $deliveryId, $body, $headers),
-            $driver instanceof CodeEventCapability => $codeService->ingest($connection, $deliveryId, $body, $headers),
-            default => $logsService->ingest($connection, $deliveryId, $body, $headers),
-        };
+        return response()->json(['result' => $outcome->result], $outcome->httpStatus);
+    }
 
-        return response()->json([
-            'result' => $outcome->result,
-            'signals' => $outcome->signalIds,
-        ], $outcome->httpStatus);
+    /**
+     * Claim the delivery and queue its processing. When the job cannot be queued
+     * the claim is released, so the sender's retry is processed instead of being
+     * answered as a duplicate of a delivery nothing will ever process.
+     */
+    private function receive(Connection $connection, string $deliveryId, string $rawBody): WebhookIngestOutcome
+    {
+        $delivery = $this->claim($connection, $deliveryId, $rawBody);
+
+        if (! $delivery instanceof IngestEvent) {
+            return WebhookIngestOutcome::accepted('already-received');
+        }
+
+        try {
+            ProcessWebhookDeliveryJob::dispatch($delivery->id);
+        } catch (Throwable $exception) {
+            $delivery->forceDelete();
+
+            throw $exception;
+        }
+
+        return WebhookIngestOutcome::accepted('received');
+    }
+
+    /**
+     * The new delivery row, or null when the connection already holds the
+     * delivery id. The insert runs in its own transaction (a savepoint inside an
+     * outer one), so a lost race does not abort an enclosing transaction.
+     */
+    private function claim(Connection $connection, string $deliveryId, string $rawBody): ?IngestEvent
+    {
+        try {
+            return IngestEvent::query()->getConnection()->transaction(static fn (): IngestEvent => IngestEvent::query()->create([
+                'connection_id' => $connection->getKey(),
+                'pipeline' => IngestPipeline::Delivery,
+                'delivery_id' => $deliveryId,
+                'payload' => [IngestEvent::RAW_BODY_KEY => $rawBody],
+                'status' => IngestStatus::Received,
+            ]));
+        } catch (UniqueConstraintViolationException) {
+            return null;
+        }
     }
 
     private function deliveryId(Request $request): string

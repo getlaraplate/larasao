@@ -39,6 +39,12 @@ use Override;
 final class IngestEvent extends Model
 {
     /**
+     * The payload key holding the verbatim body of a webhook delivery while it
+     * waits for {@see \Modules\SAO\Jobs\ProcessWebhookDeliveryJob}.
+     */
+    public const string RAW_BODY_KEY = 'raw_body';
+
+    /**
      * @var list<string>
      */
     #[Override]
@@ -61,6 +67,16 @@ final class IngestEvent extends Model
      */
     #[Override]
     protected $table = SAOTables::IngestEvents->value;
+
+    /**
+     * The verbatim body of a received webhook delivery; empty for any other event.
+     */
+    public function rawBody(): string
+    {
+        $rawBody = $this->payload[self::RAW_BODY_KEY] ?? null;
+
+        return is_string($rawBody) ? $rawBody : '';
+    }
 
     /**
      * @return BelongsTo<Connection, $this>

@@ -7,6 +7,7 @@ use Modules\Core\Support\CrudApiExposure;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\ChangeRefRelation;
 use Modules\SAO\Enums\IngestPipeline;
+use Modules\SAO\Enums\IngestStatus;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Connection;
 use Modules\SAO\Models\IngestEvent;
@@ -58,14 +59,15 @@ test('a signed merged-PR delivery records a fix change ref on the ticket', funct
         'X-Delivery-Id' => 'del-1',
     ]);
 
-    $response->assertStatus(202)->assertJson(['result' => 'code-recorded']);
+    $response->assertStatus(202)->assertJson(['result' => 'received']);
 
     $changeRef = ChangeRef::query()->where('ticket_id', $ticket->id)->sole();
 
     expect($changeRef->identifier)->toBe('pr-7')
         ->and($changeRef->relation)->toBe(ChangeRefRelation::Fixes)
-        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('status', 'ingested')->count())->toBe(1)
-        ->and(IngestEvent::query()->sole()->pipeline)->toBe(IngestPipeline::Code);
+        ->and(sao_webhook_delivery('del-1')->outcome)->toBe('code-recorded')
+        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('pipeline', IngestPipeline::Code)->where('status', 'ingested')->count())->toBe(1)
+        ->and(IngestEvent::query()->where('delivery_id', 'like', 'del-1#%')->sole()->pipeline)->toBe(IngestPipeline::Code);
 });
 
 test('a forged code delivery is rejected and stores nothing', function (): void {
@@ -95,10 +97,12 @@ test('a re-delivered code event is recorded once', function (): void {
     $headers = ['X-Code-Token' => 'shared', 'X-Delivery-Id' => 'del-1'];
 
     $this->postJson(sao_code_url($connection), $body, $headers)->assertStatus(202);
-    $this->postJson(sao_code_url($connection), $body, $headers)->assertStatus(202);
+    $this->postJson(sao_code_url($connection), $body, $headers)
+        ->assertStatus(202)
+        ->assertJson(['result' => 'already-received']);
 
     expect(ChangeRef::query()->where('ticket_id', $ticket->id)->count())->toBe(1)
-        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('status', 'ingested')->count())->toBe(1);
+        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('pipeline', IngestPipeline::Code)->where('status', 'ingested')->count())->toBe(1);
 });
 
 test('a code delivery to a connection with no code binding is accepted and discarded', function (): void {
@@ -109,10 +113,16 @@ test('a code delivery to a connection with no code binding is accepted and disca
         'X-Delivery-Id' => 'del-1',
     ]);
 
-    $response->assertStatus(202)->assertJson(['result' => 'no-code-binding']);
+    $response->assertStatus(202)->assertJson(['result' => 'received']);
+
+    $delivery = IngestEvent::query()->sole();
 
     expect(ChangeRef::query()->count())->toBe(0)
-        ->and(IngestEvent::query()->where('status', 'discarded')->count())->toBe(1);
+        ->and($delivery->delivery_id)->toBe('del-1')
+        ->and($delivery->pipeline)->toBe(IngestPipeline::Code)
+        ->and($delivery->status)->toBe(IngestStatus::Discarded)
+        ->and($delivery->outcome)->toBe('no-code-binding')
+        ->and($delivery->payload)->toBe(['identifier' => 'pr-7', 'text' => 'Fixes SAO-1']);
 });
 
 test('a merged github pull request delivery stores its merge commit sha', function (): void {
@@ -147,9 +157,10 @@ test('a merged github pull request delivery stores its merge commit sha', functi
         'HTTP_X_DELIVERY_ID' => 'del-gh-1',
     ], $body)
         ->assertStatus(202)
-        ->assertJson(['result' => 'code-recorded']);
+        ->assertJson(['result' => 'received']);
 
-    expect(ChangeRef::query()->where('ticket_id', $ticket->id)->sole()->commit_sha)
+    expect(sao_webhook_delivery('del-gh-1')->outcome)->toBe('code-recorded')
+        ->and(ChangeRef::query()->where('ticket_id', $ticket->id)->sole()->commit_sha)
         ->toBe('abc123def4567890abc123def4567890abc12345');
 });
 
@@ -240,7 +251,9 @@ test('a code delivery with a commit sha that is not 7 to 64 hex characters keeps
             'commit_sha' => $sha,
         ], ['X-Code-Token' => 'shared', 'X-Delivery-Id' => $delivery])
             ->assertStatus(202)
-            ->assertJson(['result' => 'code-recorded']);
+            ->assertJson(['result' => 'received']);
+
+        expect(sao_webhook_delivery($delivery)->outcome)->toBe('code-recorded');
     };
 
     $deliver('aaa1111', 'del-1');

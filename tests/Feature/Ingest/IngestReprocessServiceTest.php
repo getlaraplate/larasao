@@ -117,7 +117,7 @@ test('a logs event discarded for no binding is ingested once a binding exists, w
         'backlog' => [['message' => 'RuntimeException: one', 'source' => 'web-01', 'fields' => []]],
     ], ['X-Graylog-Token' => 'shared', 'X-Delivery-Id' => 'd1'])->assertStatus(202);
 
-    $event = IngestEvent::query()->sole();
+    $event = sao_webhook_delivery('d1#0');
     $project = Project::factory()->create();
     ProjectBinding::factory()->create([
         'project_id' => $project->getKey(),

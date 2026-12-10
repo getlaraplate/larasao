@@ -11,6 +11,7 @@ use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\ClosurePolicy;
 use Modules\SAO\Models\Connection;
 use Modules\SAO\Models\Environment;
+use Modules\SAO\Models\IngestEvent;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\ProjectBinding;
 use Modules\SAO\Models\Release;
@@ -94,4 +95,13 @@ function coord_closure_fixture(): array
     ]);
 
     return ['ticket' => $ticket, 'done' => $done];
+}
+
+/**
+ * The row a push webhook delivery was claimed as: with the test queue running
+ * its job inline, it carries the delivery's processed outcome.
+ */
+function sao_webhook_delivery(string $deliveryId): IngestEvent
+{
+    return IngestEvent::query()->where('delivery_id', $deliveryId)->sole();
 }

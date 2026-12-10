@@ -21,21 +21,29 @@ use Modules\SAO\Models\ProjectBinding;
  * The inbound transport for a `logs` connection's push deliveries: it turns one
  * raw HTTP webhook into signals through the connection's own driver.
  *
- * It verifies the delivery signature with the driver (so a forged body never
- * reaches the store), unpacks it into the driver's canonical events, and
- * correlates every event on its own with {@see CorrelationRuleset}: the winning
- * project receives it through {@see SignalIngestService}, which resolves the
- * group key (native or computed) and records the occurrence. An event the
- * ruleset cannot place, or one received while the connection has no `logs`
- * binding, is recorded as uncorrelated or discarded and produces no signal.
- * Every event is stored as an {@see IngestEvent} with the delivery id
- * `{delivery}#{index}`, deduped per (connection, delivery id) so a re-delivery
- * is recorded once and never re-correlated or re-ingested. The whole run is
- * wrapped in the {@see PipelineContext} so an error the ingest itself logs
- * cannot loop back in.
+ * At receipt it only verifies the delivery signature with the driver
+ * ({@see self::rejection()}), so a forged body never reaches the store. The
+ * stored delivery is then processed by its queued job
+ * ({@see self::processDelivery()}): unpacked into the driver's canonical events,
+ * in chunks, each correlated on its own with {@see CorrelationRuleset} against
+ * the rules and `logs` bindings loaded once for the delivery. The winning project
+ * receives the event through {@see SignalIngestService}, which resolves the group
+ * key (native or computed) and records the occurrence. An event the ruleset
+ * cannot place, or one received while the connection has no `logs` binding, is
+ * recorded as uncorrelated or discarded and produces no signal. Every event is
+ * stored as an {@see IngestEvent} with the delivery id `{delivery}#{index}`,
+ * deduped per (connection, delivery id) so a retried job records it once and
+ * never re-correlates or re-ingests it. Both steps run inside the
+ * {@see PipelineContext} so an error the ingest itself logs cannot loop back in.
  */
 final readonly class DriverWebhookIngestService
 {
+    /**
+     * Events of one delivery processed per batch: their stored rows are looked
+     * up with one query.
+     */
+    private const int CHUNK_SIZE = 200;
+
     public function __construct(
         private DriverRegistry $registry,
         private ConnectionCredentialResolver $resolver,
@@ -45,11 +53,36 @@ final readonly class DriverWebhookIngestService
     ) {}
 
     /**
+     * Check a delivery at receipt: the outcome to answer with when the driver has
+     * no `logs` capability or the signature does not verify, null when it is
+     * authentic.
+     *
      * @param  array<string, string>  $headers
      */
-    public function ingest(Connection $connection, string $deliveryId, string $rawBody, array $headers): WebhookIngestOutcome
+    public function rejection(Connection $connection, string $rawBody, array $headers): ?WebhookIngestOutcome
     {
-        return $this->pipeline->run(fn (): WebhookIngestOutcome => $this->handle($connection, $deliveryId, $rawBody, $headers));
+        return $this->pipeline->run(function () use ($connection, $rawBody, $headers): ?WebhookIngestOutcome {
+            $driver = $connection->driver($this->registry);
+
+            if (! $driver instanceof LogsCapability) {
+                return WebhookIngestOutcome::unsupported('driver-has-no-logs-capability');
+            }
+
+            return $driver->verifySignature($this->context($connection), $rawBody, $headers) ? null : WebhookIngestOutcome::unauthorized();
+        });
+    }
+
+    /**
+     * Process a received delivery: record each of its events, then close the
+     * delivery as `ingested`, or as `discarded` with `no-logs-binding` when its
+     * events were all discarded for want of a `logs` binding. The signature was
+     * checked at receipt and is not checked again.
+     */
+    public function processDelivery(IngestEvent $delivery, Connection $connection): void
+    {
+        $this->pipeline->run(function () use ($delivery, $connection): void {
+            $this->handleDelivery($delivery, $connection);
+        });
     }
 
     /**
@@ -57,7 +90,7 @@ final readonly class DriverWebhookIngestService
      * discarded when the connection has no `logs` binding, else correlated and
      * either recorded as uncorrelated or ingested into the project that won,
      * with the resolved environment written into the stored payload. The live
-     * path calls it on a new row; reprocessing calls it on a stored one, passing
+     * path runs it on a new row; reprocessing calls it on a stored one, passing
      * the delivery's original time so the occurrence keeps it. The signature is
      * checked only at receipt, never here.
      *
@@ -65,19 +98,73 @@ final readonly class DriverWebhookIngestService
      */
     public function process(IngestEvent $event, Connection $connection, ?CarbonInterface $occurredAt = null): IngestEvent
     {
+        $hasLogsBinding = $this->hasLogsBinding($connection);
+
+        return $this->processItem($event, $hasLogsBinding ? $this->ruleset->forScope(CorrelationScope::forLogs($connection)) : null, $occurredAt);
+    }
+
+    private function handleDelivery(IngestEvent $delivery, Connection $connection): void
+    {
+        $driver = $connection->driver($this->registry);
+
+        if (! $driver instanceof LogsCapability) {
+            $this->finish($delivery, IngestStatus::Discarded, 'driver-has-no-logs-capability');
+
+            return;
+        }
+
+        $items = $driver->unpack($this->context($connection), $delivery->rawBody())->items;
+        $ruleset = $this->hasLogsBinding($connection) ? $this->ruleset->forScope(CorrelationScope::forLogs($connection)) : null;
+
+        $hasSignal = false;
+        $discarded = false;
+
+        foreach (array_chunk($items, self::CHUNK_SIZE, true) as $chunk) {
+            $deliveryIds = [];
+
+            foreach (array_keys($chunk) as $index) {
+                $deliveryIds[$index] = "{$delivery->delivery_id}#{$index}";
+            }
+
+            $recordedById = $this->recordedEvents($connection, $deliveryIds);
+
+            foreach ($chunk as $index => $item) {
+                // Idempotency: an item a previous run recorded is never re-correlated,
+                // so a rule added since cannot move it.
+                $recorded = $recordedById[$deliveryIds[$index]] ?? $this->processItem(new IngestEvent([
+                    'connection_id' => $connection->getKey(),
+                    'pipeline' => IngestPipeline::Logs,
+                    'delivery_id' => $deliveryIds[$index],
+                    'payload' => $item,
+                    'status' => IngestStatus::Received,
+                ]), $ruleset, null);
+
+                $hasSignal = $hasSignal || $recorded->signal_id !== null;
+                $discarded = $discarded || $recorded->status === IngestStatus::Discarded;
+            }
+        }
+
+        if ($discarded && ! $hasSignal) {
+            $this->finish($delivery, IngestStatus::Discarded, 'no-logs-binding');
+
+            return;
+        }
+
+        $this->finish($delivery, IngestStatus::Ingested, 'ingested');
+    }
+
+    /**
+     * @param  ScopedCorrelationRuleset|null  $ruleset  The delivery's rules and bindings; null when the connection has no `logs` binding.
+     */
+    private function processItem(IngestEvent $event, ?ScopedCorrelationRuleset $ruleset, ?CarbonInterface $occurredAt): IngestEvent
+    {
         $item = $event->payload;
 
-        $hasLogsBinding = ProjectBinding::query()
-            ->where('connection_id', $connection->getKey())
-            ->where('capability', Capability::Logs)
-            ->ofLiveProject()
-            ->exists();
-
-        if (! $hasLogsBinding) {
+        if (! $ruleset instanceof ScopedCorrelationRuleset) {
             return $this->finish($event, IngestStatus::Discarded, 'no-logs-binding');
         }
 
-        $correlation = $this->ruleset->correlate($item, CorrelationScope::forLogs($connection));
+        $correlation = $ruleset->correlate($item);
         $project = $correlation['project'];
 
         if (! $project instanceof Project) {
@@ -94,69 +181,34 @@ final readonly class DriverWebhookIngestService
         return $this->finish($event, IngestStatus::Ingested, 'signal-recorded', (int) $project->getKey(), (int) $signal->getKey(), $correlation['rule']);
     }
 
-    /**
-     * @param  array<string, string>  $headers
-     */
-    private function handle(Connection $connection, string $deliveryId, string $rawBody, array $headers): WebhookIngestOutcome
+    private function hasLogsBinding(Connection $connection): bool
     {
-        $driver = $connection->driver($this->registry);
-
-        if (! $driver instanceof LogsCapability) {
-            return WebhookIngestOutcome::unsupported('driver-has-no-logs-capability');
-        }
-
-        $context = new BindingContext($connection->connectionContext($this->resolver->resolve($connection)));
-
-        if (! $driver->verifySignature($context, $rawBody, $headers)) {
-            return WebhookIngestOutcome::unauthorized();
-        }
-
-        $signalIds = [];
-        $discarded = false;
-
-        foreach ($driver->unpack($context, $rawBody)->items as $index => $event) {
-            $recorded = $this->processItem($connection, "{$deliveryId}#{$index}", $event);
-
-            if ($recorded->signal_id !== null) {
-                $signalIds[] = (int) $recorded->signal_id;
-            }
-
-            $discarded = $discarded || $recorded->status === IngestStatus::Discarded;
-        }
-
-        if ($discarded && $signalIds === []) {
-            return WebhookIngestOutcome::accepted('no-logs-binding');
-        }
-
-        return WebhookIngestOutcome::accepted('ingested', array_values(array_unique($signalIds)));
+        return ProjectBinding::query()
+            ->where('connection_id', $connection->getKey())
+            ->where('capability', Capability::Logs)
+            ->ofLiveProject()
+            ->exists();
     }
 
     /**
-     * One event of a delivery, on its own: it is deduped on its own delivery id,
-     * then recorded on a new row through {@see self::process()}.
+     * The events of one chunk a previous run already recorded, by delivery id.
      *
-     * @param  array<string, mixed>  $event
+     * @param  array<int, string>  $deliveryIds
+     * @return array<string, IngestEvent>
      */
-    private function processItem(Connection $connection, string $eventDeliveryId, array $event): IngestEvent
+    private function recordedEvents(Connection $connection, array $deliveryIds): array
     {
-        $existing = IngestEvent::query()
+        return IngestEvent::query()
             ->where('connection_id', $connection->getKey())
-            ->where('delivery_id', $eventDeliveryId)
-            ->first();
+            ->whereIn('delivery_id', array_values($deliveryIds))
+            ->get()
+            ->keyBy('delivery_id')
+            ->all();
+    }
 
-        // Idempotency: a re-sent item is recorded once and never re-correlated,
-        // so a rule added since cannot move it.
-        if ($existing instanceof IngestEvent) {
-            return $existing;
-        }
-
-        return $this->process(new IngestEvent([
-            'connection_id' => $connection->getKey(),
-            'pipeline' => IngestPipeline::Logs,
-            'delivery_id' => $eventDeliveryId,
-            'payload' => $event,
-            'status' => IngestStatus::Received,
-        ]), $connection);
+    private function context(Connection $connection): BindingContext
+    {
+        return new BindingContext($connection->connectionContext($this->resolver->resolve($connection)));
     }
 
     private function finish(IngestEvent $event, IngestStatus $status, string $outcome, ?int $projectId = null, ?int $signalId = null, ?string $winningRule = null): IngestEvent

@@ -69,14 +69,15 @@ test('a signed logs delivery ingests a native-keyed signal into the bound projec
         'X-Delivery-Id' => 'del-1',
     ]);
 
-    $response->assertStatus(202)->assertJson(['result' => 'ingested']);
+    $response->assertStatus(202)->assertJson(['result' => 'received']);
 
     $signal = Signal::query()->where('project_id', $project->getKey())->sole();
 
     expect($signal->group_key)->toBe('glitchtip:i-1')
         ->and($signal->occurrence_count)->toBe(1)
-        ->and(IngestEvent::query()->where('status', IngestStatus::Ingested)->count())->toBe(1)
-        ->and(IngestEvent::query()->sole()->pipeline)->toBe(IngestPipeline::Logs);
+        ->and(sao_webhook_delivery('del-1')->outcome)->toBe('ingested')
+        ->and(IngestEvent::query()->where('pipeline', IngestPipeline::Logs)->where('status', IngestStatus::Ingested)->count())->toBe(1)
+        ->and(sao_webhook_delivery('del-1#0')->pipeline)->toBe(IngestPipeline::Logs);
 });
 
 test('a delivery with a wrong token is rejected and nothing is stored', function (): void {
@@ -102,13 +103,16 @@ test('a re-delivery with the same delivery id is deduped, not re-ingested', func
     $headers = ['X-GlitchTip-Token' => 'shared', 'X-Delivery-Id' => 'del-1'];
 
     $this->postJson(sao_webhook_url($connection), sao_glitchtip_body(), $headers)->assertStatus(202);
-    $this->postJson(sao_webhook_url($connection), sao_glitchtip_body(), $headers)->assertStatus(202);
+    $this->postJson(sao_webhook_url($connection), sao_glitchtip_body(), $headers)
+        ->assertStatus(202)
+        ->assertJson(['result' => 'already-received']);
 
     $signal = Signal::query()->where('project_id', $project->getKey())->sole();
 
     expect($signal->occurrence_count)->toBe(1)
         ->and(SignalOccurrence::query()->count())->toBe(1)
-        ->and(IngestEvent::query()->count())->toBe(1);
+        ->and(IngestEvent::query()->where('pipeline', IngestPipeline::Logs)->count())->toBe(1)
+        ->and(IngestEvent::query()->where('pipeline', IngestPipeline::Delivery)->count())->toBe(1);
 });
 
 test('a delivery to a non-logs connection is unsupported', function (): void {
@@ -129,10 +133,11 @@ test('an authentic delivery with no logs binding is accepted and audited but pro
         'X-Delivery-Id' => 'del-1',
     ]);
 
-    $response->assertStatus(202)->assertJson(['result' => 'no-logs-binding']);
+    $response->assertStatus(202)->assertJson(['result' => 'received']);
 
     expect(Signal::query()->count())->toBe(0)
-        ->and(IngestEvent::query()->where('status', IngestStatus::Discarded)->where('outcome', 'no-logs-binding')->count())->toBe(1);
+        ->and(sao_webhook_delivery('del-1')->outcome)->toBe('no-logs-binding')
+        ->and(IngestEvent::query()->where('pipeline', IngestPipeline::Logs)->where('status', IngestStatus::Discarded)->where('outcome', 'no-logs-binding')->count())->toBe(1);
 });
 
 /**
@@ -204,7 +209,7 @@ test('two logs bindings and no rule leave the event uncorrelated', function (): 
     $this->postJson(sao_webhook_url($connection), sao_graylog_body([sao_graylog_message('RuntimeException: one')]), sao_graylog_headers())
         ->assertStatus(202);
 
-    $event = IngestEvent::query()->sole();
+    $event = sao_webhook_delivery('d1#0');
 
     expect($event->status)->toBe(IngestStatus::Uncorrelated)
         ->and($event->outcome)->toBe('no-correlation-rule-matched')
@@ -220,9 +225,11 @@ test('a connection whose only logs binding belongs to a deleted project is disca
 
     $this->postJson(sao_webhook_url($connection), sao_graylog_body([sao_graylog_message('RuntimeException: one')]), sao_graylog_headers())
         ->assertStatus(202)
-        ->assertJson(['result' => 'no-logs-binding']);
+        ->assertJson(['result' => 'received']);
 
-    $event = IngestEvent::query()->sole();
+    $event = sao_webhook_delivery('d1#0');
+
+    expect(sao_webhook_delivery('d1')->outcome)->toBe('no-logs-binding');
 
     expect($event->status)->toBe(IngestStatus::Discarded)
         ->and($event->outcome)->toBe('no-logs-binding')
@@ -236,9 +243,11 @@ test('a single logs binding and no rule ingests with the binding as winning rule
 
     $this->postJson(sao_webhook_url($connection), sao_graylog_body([sao_graylog_message('RuntimeException: one')]), sao_graylog_headers())
         ->assertStatus(202)
-        ->assertJson(['result' => 'ingested']);
+        ->assertJson(['result' => 'received']);
 
-    $event = IngestEvent::query()->sole();
+    $event = sao_webhook_delivery('d1#0');
+
+    expect(sao_webhook_delivery('d1')->outcome)->toBe('ingested');
 
     expect($event->status)->toBe(IngestStatus::Ingested)
         ->and($event->winning_rule)->toBe('binding')
@@ -251,26 +260,29 @@ test('with no logs binding every item is discarded with its canonical payload', 
     $this->postJson(sao_webhook_url($connection), sao_graylog_body([
         sao_graylog_message('RuntimeException: one'),
         sao_graylog_message('RuntimeException: two'),
-    ]), sao_graylog_headers())->assertStatus(202)->assertJson(['result' => 'no-logs-binding']);
+    ]), sao_graylog_headers())->assertStatus(202)->assertJson(['result' => 'received']);
 
-    $events = IngestEvent::query()->orderBy('delivery_id')->get();
+    $events = IngestEvent::query()->where('pipeline', IngestPipeline::Logs)->orderBy('delivery_id')->get();
 
     expect($events)->toHaveCount(2)
         ->and($events->pluck('delivery_id')->all())->toBe(['d1#0', 'd1#1'])
         ->and($events->every(fn (IngestEvent $event): bool => $event->status === IngestStatus::Discarded && $event->outcome === 'no-logs-binding'))->toBeTrue()
         ->and($events[0]->payload['message'])->toBe('RuntimeException: one')
         ->and($events[0]->payload['server_host'])->toBe('web-01')
+        ->and(sao_webhook_delivery('d1')->status)->toBe(IngestStatus::Discarded)
+        ->and(sao_webhook_delivery('d1')->outcome)->toBe('no-logs-binding')
         ->and(Signal::query()->count())->toBe(0);
 });
 
-test('a delivery that unpacks to no item records nothing', function (): void {
+test('a delivery that unpacks to no item records no event, only the processed delivery', function (): void {
     $connection = sao_logs_connection('graylog', [Capability::Logs]);
     sao_bind_logs($connection, Project::factory()->create());
 
     $this->postJson(sao_webhook_url($connection), ['event' => ['source' => 'web-01'], 'backlog' => []], sao_graylog_headers())
         ->assertStatus(202);
 
-    expect(IngestEvent::query()->count())->toBe(0)
+    expect(IngestEvent::query()->where('pipeline', IngestPipeline::Logs)->count())->toBe(0)
+        ->and(sao_webhook_delivery('d1')->status)->toBe(IngestStatus::Ingested)
         ->and(Signal::query()->count())->toBe(0);
 });
 
@@ -288,7 +300,7 @@ test('re-sending a delivery after a rule was added records and ingests nothing n
 
     $this->postJson(sao_webhook_url($connection), $body, sao_graylog_headers())->assertStatus(202);
 
-    $event = IngestEvent::query()->sole();
+    $event = IngestEvent::query()->where('pipeline', IngestPipeline::Logs)->sole();
 
     expect($event->status)->toBe(IngestStatus::Uncorrelated)
         ->and(Signal::query()->count())->toBe(0)
