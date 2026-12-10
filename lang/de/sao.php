@@ -227,8 +227,8 @@ return [
     ],
     'help' => [
         'bindingCapability' => 'Muss eine Fähigkeit der gewählten Verbindung sein.',
-        'chooseAProject' => 'Projekt wählen',
         'boardMore' => 'Weitere :count nicht angezeigt (:shown von :total). Grenze die Ansicht in der Ticketliste ein.',
+        'chooseAProject' => 'Projekt wählen',
         'conditionConfig' => 'z. B. days = 14 für dauerbasierte Bedingungen.',
         'conditions' => 'Alle Bedingungen müssen gelten (UND). Eine leere Menge schließt nie.',
         'connectionCapabilities' => 'Muss eine Teilmenge dessen sein, was der gewählte Treiber angibt.',

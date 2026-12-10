@@ -227,8 +227,8 @@ return [
     ],
     'help' => [
         'bindingCapability' => 'Mora biti zmožnost, ki jo ponuja izbrana povezava.',
-        'chooseAProject' => 'Izberite projekt',
         'boardMore' => 'Še :count ni prikazanih (:shown od :total). Zožite pogled v seznamu zahtevkov.',
+        'chooseAProject' => 'Izberite projekt',
         'conditionConfig' => 'npr. days = 14 za pogoje, ki temeljijo na trajanju.',
         'conditions' => 'Veljati morajo vsi pogoji (IN). Prazen nabor nikoli ne zapre.',
         'connectionCapabilities' => 'Mora biti podmnožica tega, kar navaja izbrani gonilnik.',

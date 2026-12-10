@@ -227,8 +227,8 @@ return [
     ],
     'help' => [
         'bindingCapability' => 'Deve essere una capacità esposta dalla connessione scelta.',
-        'chooseAProject' => 'Scegli un progetto',
         'boardMore' => 'Altri :count non mostrati (:shown di :total). Restringi la vista dall\'elenco ticket.',
+        'chooseAProject' => 'Scegli un progetto',
         'conditionConfig' => 'ad esempio days = 14 per le condizioni basate sulla durata.',
         'conditions' => 'Tutte le condizioni devono valere (AND). Un insieme vuoto non chiude mai.',
         'connectionCapabilities' => 'Deve essere un sottoinsieme di quanto dichiara il driver scelto.',
