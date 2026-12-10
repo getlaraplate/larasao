@@ -80,8 +80,8 @@ floored at 1 where they are read, so a stored `0` behaves as `1`; the one except
 | Setting | Default | Purpose |
 |---------|---------|---------|
 | `board.max_cards_per_column` | `100` | Most cards one status column of the ticket board renders (read as at least `1`); the column header keeps the real total and a footer says how many are not shown. |
-| `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap per fixed `signals.window_minutes` window (loop protection, layer 2), counted in the cache (`sao:signal:{id}:{window}`) before the signal row is locked; `0` or a negative value disables the cap. |
-| `signals.window_minutes` | `60` | Length of that rolling window, in minutes. |
+| `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap per fixed `signals.window_minutes` window (loop protection, layer 2), counted in the cache (`sao:signal:{id}:{window}`) before the signal row is locked; `0` or a negative value disables the cap. Replays are counted and capped; only the operator reprocess is exempt. With the `database` cache store (the `failover` fallback) the counter increment takes a row lock (`FOR UPDATE`) inside the per-item transaction, so ingests of one signal serialise; Redis does not. |
+| `signals.window_minutes` | `60` | Length of that fixed window, in minutes (counters reset at each window boundary, they do not slide). |
 | `signals.auto_open.enabled` | `false` | Whether `sao:signals:auto-open` is registered on the scheduler (read when a console process boots). The command is always runnable manually. |
 | `signals.auto_open.min_occurrences` | `1` | Minimum occurrences before a signal auto-opens a ticket. |
 | `signals.recurrence_comment.enabled` | `true` | Whether a recurring error comments on its signal's ticket (see below). |

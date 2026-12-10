@@ -13,6 +13,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
+use Modules\Core\Casts\SettingTypeEnum;
+use Modules\Core\Database\Seeders\CoreDatabaseSeeder;
+use Modules\Core\Models\Setting;
+use Modules\Core\Models\Version;
+use Modules\Core\Services\PerModelSettingResolver;
 use Modules\Core\Support\CrudApiExposure;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Enums\Capability;
@@ -122,6 +127,29 @@ test('an authentic delivery is answered 202 and only recorded as received until 
         && $job->queue === 'default'
         && $job->timeout === 85
         && $job->uniqueId() === (string) $delivery->id);
+});
+
+test('a delivery is claimed and closed without copying its raw body into the versions table', function (): void {
+    Queue::fake();
+    Setting::factory()->persistedWithoutApprovalCapture()->create([
+        'name' => PerModelSettingResolver::nameFor(CoreDatabaseSeeder::VERSIONING_NAME_PREFIX, (new IngestEvent)->getTable()),
+        'value' => 'DIFF',
+        'type' => SettingTypeEnum::Json,
+        'group_name' => 'versioning',
+        'description' => 'Versioning asked for the ingest events',
+    ]);
+    IngestEvent::resetVersionStrategyCache();
+    $project = Project::factory()->create();
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, $project);
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: one']), queued_graylog_headers())->assertStatus(202);
+
+    $delivery = IngestEvent::query()->sole();
+    queued_run_delivery($delivery);
+
+    expect($delivery->refresh()->status)->not->toBe(IngestStatus::Received)
+        ->and(Version::query()->where('versionable_type', $delivery->getMorphClass())->count())->toBe(0);
 });
 
 test('a redelivery with the same delivery id is answered 202 and claims nothing new', function (): void {

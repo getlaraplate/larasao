@@ -295,7 +295,8 @@ final readonly class BitbucketDriver implements DriverInterface, IssuesCapabilit
      * The merge base of `$sha` and `$ref` (the `merge-base/{sha}..{ref}` endpoint,
      * `hash` in the answer) is `$sha` itself when the ref contains the commit.
      * Bitbucket answers 404 for an unknown repository, commit or ref; that, any other
-     * error, a network failure and an answer without a `hash` are null. A sha shorter
+     * error, a network failure and an answer without a `hash` are null. A 429, a 5xx or
+     * a rate-limited 403 throws {@see RemoteUnavailableException}. A sha shorter
      * than seven characters or not hexadecimal is not asked about; a shorter sha
      * matches the full merge base by prefix.
      */
@@ -312,6 +313,16 @@ final readonly class BitbucketDriver implements DriverInterface, IssuesCapabilit
             );
         } catch (ConnectionException) {
             return null;
+        }
+
+        // A rate limit or an outage is no answer about the commit: it must be retried,
+        // not stored as unknown. Any other refusal stays an unknown answer.
+        if (RemoteUnavailableException::isUnavailable($response)) {
+            throw new RemoteUnavailableException(
+                "Bitbucket refused the merge-base call with HTTP {$response->status()}.",
+                $response->status(),
+                RemoteUnavailableException::retryAfterSeconds($response),
+            );
         }
 
         $mergeBase = $response->successful() ? self::stringOrNull($response->json('hash')) : null;

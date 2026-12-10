@@ -357,6 +357,7 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
      * contains the commit, `behind` or `diverged` that it does not. GitHub answers 404
      * (or 422 for a ref it cannot resolve) for an unknown side; with any other error,
      * a network failure or a status it does not document, the answer is null.
+     * A 429, a 5xx or a rate-limited 403 is no answer: it throws {@see RemoteUnavailableException}.
      * A sha that is not hexadecimal is not asked about.
      */
     #[Override]

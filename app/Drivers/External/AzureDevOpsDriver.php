@@ -6,6 +6,7 @@ namespace Modules\SAO\Drivers\External;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -19,6 +20,8 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -117,10 +120,12 @@ final readonly class AzureDevOpsDriver implements DriverInterface, IssuesCapabil
         $offset = $cursor === null ? 0 : (int) $cursor;
         $limit = $this->pageSize($context);
 
-        $wiql = $this->connection($context)->post(
+        $wiql = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->post(
             $this->projectPath($context) . '/_apis/wit/wiql?api-version=' . self::API_VERSION,
             ['query' => 'SELECT [System.Id] FROM WorkItems ORDER BY [System.Id] ASC'],
-        );
+        ));
+
+        RemoteRejectedException::throwUnlessSuccessful($wiql);
 
         /** @var list<array<string, mixed>> $workItems */
         $workItems = $wiql->json('workItems', []);
@@ -132,10 +137,12 @@ final readonly class AzureDevOpsDriver implements DriverInterface, IssuesCapabil
             return new Page([]);
         }
 
-        $batch = $this->connection($context)->get($this->projectPath($context) . '/_apis/wit/workitems', [
+        $batch = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get($this->projectPath($context) . '/_apis/wit/workitems', [
             'ids' => implode(',', $slice),
             'api-version' => self::API_VERSION,
-        ]);
+        ]));
+
+        RemoteRejectedException::throwUnlessSuccessful($batch);
 
         /** @var list<array<string, mixed>> $rows */
         $rows = $batch->json('value', []);
@@ -235,7 +242,7 @@ final readonly class AzureDevOpsDriver implements DriverInterface, IssuesCapabil
     /**
      * @param  list<array{op: string, path: string, value: mixed}>  $ops
      */
-    private function patchDocument(BindingContext $context, string $method, string $url, array $ops): \Illuminate\Http\Client\Response
+    private function patchDocument(BindingContext $context, string $method, string $url, array $ops): Response
     {
         $request = $this->connection($context)
             ->withBody((string) json_encode($ops), 'application/json-patch+json');
