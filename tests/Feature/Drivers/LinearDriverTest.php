@@ -9,6 +9,7 @@ use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\ConnectionContext;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
 use Modules\SAO\Tests\Support\Conformance\IssuesConformance;
 
 /**
@@ -145,4 +146,10 @@ test('it normalizes a linear issue into the canonical shape', function (): void 
         ->and($issue['remote_priority'])->toBe('Medium')
         ->and($issue['assignee'])->toBe('Ada')
         ->and($issue['url'])->toBe('https://linear.app/acme/issue/ENG-2');
+});
+
+test('linear treats a graphql errors answer as rejected, not as an empty page', function (): void {
+    Http::fake(['*' => Http::response(['errors' => [['message' => 'Team not found']], 'data' => null])]);
+
+    expect(static fn () => (new LinearDriver)->list(linearContext()))->toThrow(RemoteRejectedException::class, 'Team not found');
 });

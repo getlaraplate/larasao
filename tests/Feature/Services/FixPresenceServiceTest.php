@@ -333,10 +333,14 @@ test('a fix gaining a commit queues a check and saving other fields does not', f
 test('the job checks the environment it names', function (): void {
     $project = Project::factory()->create();
     fp_bind_vcs($project, fp_stub(true));
-    fp_fix($project, 'aaaaaaa1');
+    $fix = fp_fix($project, 'aaaaaaa1');
     $environment = fp_environment($project, 'production', 'deadbeef00');
 
     CheckFixPresenceJob::forEnvironment($environment->id)->handle(app(FixPresenceService::class));
+
+    Queue::assertPushed(CheckFixPresenceJob::class, static fn (CheckFixPresenceJob $job): bool => $job->changeRefIds === [$fix->id]);
+
+    CheckFixPresenceJob::forChangeRefs($environment->id, [$fix->id])->handle(app(FixPresenceService::class));
 
     expect(FixPresence::query()->sole()->contained)->toBeTrue();
 });

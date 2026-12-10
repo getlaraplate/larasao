@@ -33,6 +33,7 @@ final class PruneCommand extends Command
             ['Signal occurrences', $retention->pruneSignalOccurrences((int) config('sao.retention.signal_occurrences_days', 90), $dryRun)],
             ['Ingest events', $retention->pruneIngestEvents((int) config('sao.retention.ingest_events_days', 30), $dryRun)],
             ['Deployments', $retention->pruneDeployments((int) config('sao.retention.deployments_days', 180), $dryRun)],
+            ['Superseded fix presences', $retention->pruneSupersededFixPresences($dryRun)],
             ['Closed-project data', $retention->pruneClosedProjects((int) config('sao.retention.closed_project_days', 30), $dryRun)],
         ];
 

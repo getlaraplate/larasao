@@ -227,6 +227,7 @@ return [
     ],
     'help' => [
         'bindingCapability' => 'Must be a capability the chosen connection exposes.',
+        'boardMore' => ':count more not shown (:shown of :total). Narrow the view in the ticket list.',
         'chooseAProject' => 'Choose a project',
         'conditionConfig' => 'e.g. days = 14 for the duration-based conditions.',
         'conditions' => 'All conditions must hold (AND). An empty set never closes.',

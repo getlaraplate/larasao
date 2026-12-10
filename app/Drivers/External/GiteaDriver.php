@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\External;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -18,6 +20,8 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -104,16 +108,18 @@ final readonly class GiteaDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $page = $cursor === null ? 1 : (int) $cursor;
 
-        $response = $this->connection($context)->get($this->repoPath($context) . '/issues', [
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get($this->repoPath($context) . '/issues', [
             'state' => 'all',
             'type' => 'issues',
             'limit' => $this->pageSize($context),
             'page' => $page,
-        ]);
+        ]));
+
+        RemoteRejectedException::throwUnlessSuccessful($response);
 
         /** @var list<array<string, mixed>> $rows */
         $rows = $response->json() ?? [];

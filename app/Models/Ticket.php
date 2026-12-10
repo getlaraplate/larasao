@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Models;
 
+use Carbon\CarbonInterface;
 use Carbon\CarbonInterval;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -463,6 +464,23 @@ final class Ticket extends Model implements IOptimisticLockableModel, ISearchabl
     protected static function newFactory(): Factory
     {
         return TicketFactory::new();
+    }
+
+    /**
+     * Tickets still open, or whose last change (the closing) is not older than `$since`.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    #[Scope]
+    protected function openOrChangedSince(Builder $query, CarbonInterface $since): Builder
+    {
+        return $query->where(static function (Builder $ticket) use ($since): void {
+            $ticket->where($ticket->qualifyColumn('updated_at'), '>=', $since)
+                ->orWhereHas('status', static function (Builder $status): void {
+                    $status->whereNotIn('category', self::terminalStatusCategories());
+                });
+        });
     }
 
     /**

@@ -6,8 +6,6 @@ namespace Modules\SAO\Ingest;
 
 use Modules\SAO\Drivers\Contracts\DeployCapability;
 use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Drivers\Support\DeployEvent;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestPipeline;
@@ -22,51 +20,67 @@ use Modules\SAO\Models\ProjectBinding;
  * The inbound transport for a `deploy` connection's push deliveries: it turns one
  * raw HTTP webhook into deployments through the connection's own driver.
  *
- * It verifies the delivery signature with the driver (so a forged body never
- * reaches the store), unpacks it into normalized {@see DeployEvent}s, and — for
- * each project bound to the connection with the `deploy` capability — hands every
- * event to {@see DeploymentIngestService}, which records/advances the
- * {@see Deployment} and, on a terminal success, the environment census. Every
- * delivery is stored as an {@see IngestEvent}, deduped per (connection, delivery,
- * binding, index) so a re-delivery is recorded once and never re-ingested. The
- * whole run is wrapped in the {@see PipelineContext} so an error the ingest itself
- * logs cannot loop back in.
+ * At receipt it only verifies the delivery signature with the driver
+ * ({@see self::rejection()}), so a forged body never reaches the store. The
+ * stored delivery is then processed by its queued job
+ * ({@see self::processDelivery()}): unpacked into normalized {@see DeployEvent}s
+ * and, for each project bound to the connection with the `deploy` capability,
+ * every event handed in chunks to {@see DeploymentIngestService}, which
+ * records/advances the {@see Deployment} and, on a terminal success, the
+ * environment census. Every event is stored as an {@see IngestEvent}, deduped
+ * per (connection, delivery, binding, index) so a retried job records it once
+ * and never re-ingests it. Both steps run inside the {@see PipelineContext} so
+ * an error the ingest itself logs cannot loop back in.
  */
 final readonly class DeployWebhookIngestService
 {
     public function __construct(
         private DriverRegistry $registry,
-        private ConnectionCredentialResolver $resolver,
         private DeploymentIngestService $deploymentIngest,
         private PipelineContext $pipeline,
+        private WebhookDeliveryRecorder $recorder,
     ) {}
 
     /**
+     * Check a delivery at receipt: the outcome to answer with when the driver has
+     * no `deploy` capability or the signature does not verify, null when it is
+     * authentic.
+     *
      * @param  array<string, string>  $headers
      */
-    public function ingest(Connection $connection, string $deliveryId, string $rawBody, array $headers): WebhookIngestOutcome
+    public function rejection(Connection $connection, string $rawBody, array $headers): ?WebhookIngestOutcome
     {
-        return $this->pipeline->run(fn (): WebhookIngestOutcome => $this->handle($connection, $deliveryId, $rawBody, $headers));
+        $driver = $connection->driver($this->registry);
+
+        return $this->recorder->rejection($connection, $driver instanceof DeployCapability ? $driver : null, 'driver-has-no-deploy-capability', $rawBody, $headers);
     }
 
     /**
-     * @param  array<string, string>  $headers
+     * Process a received delivery: record its deployments and close it as
+     * `ingested` with `deployments-recorded`. With no `deploy` binding the
+     * delivery itself becomes the `deploy` event `discarded` with
+     * `no-deploy-binding`, carrying the decoded body. The signature was checked
+     * at receipt and is not checked again.
      */
-    private function handle(Connection $connection, string $deliveryId, string $rawBody, array $headers): WebhookIngestOutcome
+    public function processDelivery(IngestEvent $delivery, Connection $connection): void
+    {
+        $this->pipeline->run(function () use ($delivery, $connection): void {
+            $this->handleDelivery($delivery, $connection);
+        });
+    }
+
+    private function handleDelivery(IngestEvent $delivery, Connection $connection): void
     {
         $driver = $connection->driver($this->registry);
 
         if (! $driver instanceof DeployCapability) {
-            return WebhookIngestOutcome::unsupported('driver-has-no-deploy-capability');
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'driver-has-no-deploy-capability');
+
+            return;
         }
 
-        $context = new BindingContext($connection->connectionContext($this->resolver->resolve($connection)));
-
-        if (! $driver->verifySignature($context, $rawBody, $headers)) {
-            return WebhookIngestOutcome::unauthorized();
-        }
-
-        $events = $driver->unpack($context, $rawBody);
+        $rawBody = $delivery->rawBody();
+        $events = $driver->unpack($this->recorder->context($connection), $rawBody);
 
         /** @var \Illuminate\Support\Collection<int, ProjectBinding> $bindings */
         $bindings = ProjectBinding::query()
@@ -76,9 +90,10 @@ final readonly class DeployWebhookIngestService
             ->get();
 
         if ($bindings->isEmpty()) {
-            $this->record($connection, $deliveryId, $this->decode($rawBody), null, IngestStatus::Discarded, 'no-deploy-binding');
+            $delivery->pipeline = IngestPipeline::Deploy;
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'no-deploy-binding', $this->decode($rawBody));
 
-            return WebhookIngestOutcome::accepted('no-deploy-binding');
+            return;
         }
 
         foreach ($bindings as $binding) {
@@ -88,33 +103,27 @@ final readonly class DeployWebhookIngestService
                 continue;
             }
 
-            foreach ($events as $index => $event) {
-                $eventDeliveryId = "{$deliveryId}#{$binding->getKey()}#{$index}";
+            $this->recorder->recordItems(
+                $connection,
+                "{$delivery->delivery_id}#{$binding->getKey()}#",
+                $events,
+                function (DeployEvent $event, string $deliveryId) use ($connection, $project): IngestEvent {
+                    $deployment = $this->deploymentIngest->ingest($project, $event, $connection);
 
-                $existing = IngestEvent::query()
-                    ->where('connection_id', $connection->getKey())
-                    ->where('delivery_id', $eventDeliveryId)
-                    ->exists();
-
-                if ($existing) {
-                    continue;
-                }
-
-                $deployment = $this->deploymentIngest->ingest($project, $event, $connection);
-
-                $this->record($connection, $eventDeliveryId, $this->snapshot($event, $deployment), $project->getKey(), IngestStatus::Ingested, 'deployment-recorded');
-            }
+                    return $this->record($connection, $deliveryId, $this->snapshot($event, $deployment), $project->getKey(), IngestStatus::Ingested, 'deployment-recorded');
+                },
+            );
         }
 
-        return WebhookIngestOutcome::accepted('deployments-recorded');
+        $this->recorder->close($delivery, IngestStatus::Ingested, 'deployments-recorded');
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): void
+    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): IngestEvent
     {
-        IngestEvent::query()->create([
+        return IngestEvent::query()->create([
             'connection_id' => $connection->getKey(),
             'pipeline' => IngestPipeline::Deploy,
             'delivery_id' => $deliveryId,

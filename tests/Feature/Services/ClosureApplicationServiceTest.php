@@ -138,3 +138,26 @@ test('a close policy with no path to a closed status is refused', function (): v
     expect(fn (): ?\Modules\SAO\Models\ClosureAudit => app(ClosureApplicationService::class)->apply($ticket->refresh(), $policy, 'production'))
         ->toThrow(ClosureTransitionUnavailableException::class);
 });
+
+test('an open proposal whose stored evidence has its keys in another order is still the same outcome', function (): void {
+    ['ticket' => $ticket] = coord_closure_fixture();
+    $ticket->refresh();
+    $policy = ClosurePolicy::query()->where('project_id', $ticket->project_id)->sole();
+    $policy->action = ClosureAction::Propose;
+
+    $service = app(ClosureApplicationService::class);
+    $first = $service->apply($ticket, $policy, 'production');
+
+    $reverse = static function (array $value) use (&$reverse): array {
+        $value = array_map(static fn (mixed $item): mixed => is_array($item) ? $reverse($item) : $item, $value);
+
+        return array_is_list($value) ? $value : array_reverse($value, true);
+    };
+
+    $first->conditions_held = $reverse($first->conditions_held);
+    $first->save();
+
+    $stored = $first->fresh();
+
+    expect($service->apply($ticket, $policy, 'production', openProposal: $stored))->toBeNull();
+});

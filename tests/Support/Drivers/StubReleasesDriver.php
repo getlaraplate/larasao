@@ -22,7 +22,7 @@ final readonly class StubReleasesDriver implements ReleasesCapability
         return new Page($this->tag === null ? [] : [['tag' => $this->tag]]);
     }
 
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
         return $this->tag;
     }

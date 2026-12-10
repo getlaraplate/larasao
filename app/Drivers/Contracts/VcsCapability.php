@@ -27,8 +27,11 @@ interface VcsCapability
      * (diverged or behind), null when the driver cannot tell.
      *
      * Null covers an unknown commit or ref, a sha too short or not hexadecimal to be
-     * asked about, any provider error and an unexpected response; it never throws for
-     * an HTTP or network failure. A caller must not store null as false: null is retried.
+     * asked about, a refused request and an unexpected response. When the remote is
+     * rate limited or unavailable (429, 5xx, a 403 reporting the rate limit spent) it
+     * throws {@see \Modules\SAO\Exceptions\RemoteUnavailableException} instead, so
+     * the caller retries rather than storing an answer. A caller must not store null
+     * as false: null is retried.
      */
     public function containsCommit(BindingContext $context, string $sha, string $ref): ?bool;
 

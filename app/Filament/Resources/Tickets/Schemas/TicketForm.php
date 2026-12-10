@@ -46,9 +46,11 @@ final class TicketForm
                 DateTimePicker::make('due_at')
                     ->seconds(false),
                 Select::make('reporter_id')
-                    ->relationship('reporter', 'name'),
+                    ->relationship('reporter', 'name')
+                    ->searchable(),
                 Select::make('assignee_id')
-                    ->relationship('assignee', 'name'),
+                    ->relationship('assignee', 'name')
+                    ->searchable(),
                 Select::make('labels')
                     ->relationship('labels', 'name')
                     ->multiple()

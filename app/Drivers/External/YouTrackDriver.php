@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\External;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -18,6 +20,8 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -106,7 +110,7 @@ final readonly class YouTrackDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $skip = $cursor === null ? 0 : (int) $cursor;
         $top = $this->pageSize($context);
@@ -121,7 +125,9 @@ final readonly class YouTrackDriver implements DriverInterface, IssuesCapability
             $query['query'] = 'project: ' . $context->remoteIdentifier;
         }
 
-        $response = $this->connection($context)->get('/api/issues', $query);
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get('/api/issues', $query));
+
+        RemoteRejectedException::throwUnlessSuccessful($response);
 
         /** @var list<array<string, mixed>> $rows */
         $rows = $response->json() ?? [];

@@ -9,6 +9,7 @@ use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\ConnectionContext;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Tests\Support\Conformance\IssuesConformance;
 use Modules\SAO\Tests\Support\Conformance\ReleasesConformance;
 use Modules\SAO\Tests\Support\Conformance\VcsConformance;
@@ -268,14 +269,13 @@ test('bitbucket matches a short sha against the full merge base, in any letter c
         ->and((new BitbucketDriver)->containsCommit(bitbucketContext(), 'abc1235', 'main'))->toBeFalse();
 });
 
-test('bitbucket cannot tell for an unknown commit, a server error or an unexpected shape', function (int $httpStatus, array|string $body): void {
+test('bitbucket cannot tell for an unknown commit or an unexpected shape', function (int $httpStatus, array|string $body): void {
     fakeBitbucketMergeBase($body, $httpStatus);
 
     expect((new BitbucketDriver)->containsCommit(bitbucketContext(), 'abc1234', 'main'))->toBeNull();
 })->with([
     'unknown commit' => [404, ['type' => 'error']],
     'forbidden' => [403, ['type' => 'error']],
-    'server error' => [500, ['type' => 'error']],
     'no hash' => [200, ['type' => 'commit']],
     'array hash' => [200, ['hash' => ['x']]],
     'not json' => [200, '<html></html>'],
@@ -326,3 +326,21 @@ test('bitbucket first tag containing a commit skips a diverged tag and an unknow
 
     expect((new BitbucketDriver)->firstTagContaining(bitbucketContext(), $sha))->toBe('v2.0.0');
 });
+
+test('bitbucket is unavailable, not unable to tell, on a rate limit or a server error', function (int $httpStatus): void {
+    fakeBitbucketMergeBase(['message' => 'boom'], $httpStatus);
+
+    expect(static fn (): ?bool => (new BitbucketDriver)->containsCommit(bitbucketContext(), 'abc1234', 'main'))->toThrow(RemoteUnavailableException::class);
+})->with([429, 500, 503]);
+
+test('bitbucket is unavailable on a 403 that reports a rate limit', function (): void {
+    Http::fake(['api.bitbucket.org/*' => Http::response(['message' => 'rate limit'], 403, ['Retry-After' => '30'])]);
+
+    expect(static fn (): ?bool => (new BitbucketDriver)->containsCommit(bitbucketContext(), 'abc1234', 'main'))->toThrow(RemoteUnavailableException::class);
+});
+
+test('bitbucket cannot tell on any other non-2xx answer', function (int $httpStatus): void {
+    fakeBitbucketMergeBase(['message' => 'nope'], $httpStatus);
+
+    expect((new BitbucketDriver)->containsCommit(bitbucketContext(), 'abc1234', 'main'))->toBeNull();
+})->with([401, 403, 404]);

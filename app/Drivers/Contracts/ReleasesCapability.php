@@ -17,5 +17,9 @@ interface ReleasesCapability
 {
     public function tags(BindingContext $context, ?string $cursor = null): Page;
 
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string;
+    /**
+     * @param  list<array<string, mixed>>|null  $tags  the tags to look through, when the caller already
+     *                                                 read them (a scan reads them once for all its commits)
+     */
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string;
 }

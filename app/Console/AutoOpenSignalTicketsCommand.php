@@ -6,9 +6,12 @@ namespace Modules\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\SAO\Enums\SignalOpenOutcome;
 use Modules\SAO\Enums\SignalState;
+use Modules\SAO\Models\Project;
 use Modules\SAO\Models\Signal;
+use Modules\SAO\Models\TicketType;
 use Modules\SAO\Services\SignalTicketOpener;
 
 /**
@@ -37,7 +40,10 @@ final class AutoOpenSignalTicketsCommand extends Command
             ->with('project')
             ->where('state', SignalState::Open)
             ->whereNull('ticket_id')
-            ->where('occurrence_count', '>=', $threshold);
+            ->where('occurrence_count', '>=', $threshold)
+            ->whereHas('project', static function (Builder $project): Builder {
+                return $project->where('is_active', true);
+            });
 
         $name = $this->argument('project');
 
@@ -45,27 +51,39 @@ final class AutoOpenSignalTicketsCommand extends Command
             $query->whereHas('project', static fn (Builder $project): Builder => $project->where('name', $name));
         }
 
-        $signals = $query->get();
+        /** @var array<int, TicketType|null> $defaultTypes */
+        $defaultTypes = [];
+        $resolveDefaultType = static function (Project $project) use (&$defaultTypes): ?TicketType {
+            $key = (int) $project->getKey();
 
-        if ($signals->isEmpty()) {
-            $this->info('No signals eligible for auto-open.');
+            if (! array_key_exists($key, $defaultTypes)) {
+                $defaultTypes[$key] = $project->defaultTicketType();
+            }
 
-            return self::SUCCESS;
-        }
+            return $defaultTypes[$key];
+        };
 
         $rows = [];
 
-        foreach ($signals as $signal) {
-            $result = $opener->open($signal);
-            $ticket = $result['ticket'];
+        $query->chunkById(200, function (Collection $signals) use ($opener, $resolveDefaultType, &$rows): void {
+            foreach ($signals as $signal) {
+                $result = $opener->open($signal, $resolveDefaultType);
+                $ticket = $result['ticket'];
 
-            $rows[] = [
-                (string) ($signal->project->name ?? $signal->project_id),
-                $signal->group_key,
-                (string) $signal->occurrence_count,
-                $result['outcome']->value,
-                $ticket?->key ?? '—',
-            ];
+                $rows[] = [
+                    (string) ($signal->project->name ?? $signal->project_id),
+                    $signal->group_key,
+                    (string) $signal->occurrence_count,
+                    $result['outcome']->value,
+                    $ticket?->key ?? '—',
+                ];
+            }
+        });
+
+        if ($rows === []) {
+            $this->info('No signals eligible for auto-open.');
+
+            return self::SUCCESS;
         }
 
         $this->table(['Project', 'Signal', 'Occurrences', 'Outcome', 'Ticket'], $rows);

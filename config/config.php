@@ -5,6 +5,12 @@ declare(strict_types=1);
 return [
     'name' => 'SAO',
 
+    // Ticket board: the most cards one status column renders; the column header
+    // still shows the real total and a footer says how many are not shown.
+    'board' => [
+        'max_cards_per_column' => (int) env('SAO_BOARD_MAX_CARDS_PER_COLUMN', 100),
+    ],
+
     // Driver framework (phase 3a). The registry is open: a driver is registered
     // code, a connection is a configured instance of it. Register a driver by
     // listing its class here, or from any service provider's boot() via
@@ -49,6 +55,14 @@ return [
     'sync' => [
         'enabled' => (bool) env('SAO_SYNC_ENABLED', true),
         'cron' => (string) env('SAO_SYNC_CRON', '0 * * * *'),
+    ],
+
+    // Inbound issue poll watermark. Each poll stores its start time minus this many
+    // minutes, so an issue the tracker stamped slightly in the past (clock skew,
+    // replica lag, a transaction that committed late) is still read by the next
+    // poll. The re-read is absorbed by the idempotent reconcile.
+    'issue_sync' => [
+        'watermark_overlap_minutes' => (int) env('SAO_ISSUE_SYNC_WATERMARK_OVERLAP_MINUTES', 10),
     ],
 
     // Scheduled connection health probe (sao:connection:health). Opt-in: off by
@@ -114,6 +128,14 @@ return [
         ],
     ],
 
+    // Push webhook deliveries. A delivery is stored as `received` and processed by a
+    // queued job; one still `received` after this many minutes lost its job and is
+    // re-queued by the `sao:ingest:resume-deliveries` sweep (every five minutes) and
+    // becomes eligible for `sao:ingest:reprocess`. Read as at least 1.
+    'ingest' => [
+        'stale_delivery_minutes' => (int) env('SAO_INGEST_STALE_DELIVERY_MINUTES', 15),
+    ],
+
     // Data retention (sao:prune). Hard-deletes aged, high-volume data so the store
     // does not grow without bound. Off the scheduler by default (`enabled`); the
     // command is always runnable, and `--dry-run` reports without deleting. Windows
@@ -127,6 +149,17 @@ return [
         'ingest_events_days' => (int) env('SAO_RETENTION_INGEST_DAYS', 30),
         'deployments_days' => (int) env('SAO_RETENTION_DEPLOYMENTS_DAYS', 180),
         'closed_project_days' => (int) env('SAO_RETENTION_CLOSED_PROJECT_DAYS', 30),
+    ],
+
+    // Fix presence (FixPresenceService). Only fixes of tickets still open, or
+    // closed within `lookback_days`, are checked against an environment; older
+    // answers are history nobody acts on. The checks run in unique queued jobs of
+    // 50 fixes each. Every VCS call (one `containsCommit` each) spends one of the
+    // `vcs_rate_per_minute` VCS calls per minute shared by all workers (the
+    // `sao-vcs` rate-limiter key); a job that finds the budget spent is released.
+    'fix_presence' => [
+        'lookback_days' => (int) env('SAO_FIX_PRESENCE_LOOKBACK_DAYS', 90),
+        'vcs_rate_per_minute' => (int) env('SAO_VCS_RATE_PER_MINUTE', 120),
     ],
 
     'drivers' => [

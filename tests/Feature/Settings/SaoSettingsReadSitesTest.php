@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\Job;
@@ -62,17 +63,20 @@ it('stops recording occurrences past the stored cap inside the stored window', f
     sao_store_setting('signals.max_occurrences_per_window', 2);
     sao_store_setting('signals.window_minutes', 5);
 
+    // 10:00 starts both a 5 and a 60 minute window, and 10:06 is in the next 5 minute window only: with
+    // the default window of 60 minutes the first occurrence would count toward the cap and drop one more.
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:00:00', 'UTC'));
     $project = Project::factory()->create();
     $service = app(SignalIngestService::class);
 
     $signal = $service->ingest($project, sao_signal_payload());
-    $signal->occurrences()->update(['occurred_at' => now()->subMinutes(10)]);
+
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:06:00', 'UTC'));
 
     foreach (range(1, 3) as $ignored) {
         $signal = $service->ingest($project, sao_signal_payload());
     }
 
-    // The occurrence older than the 5 minute window does not count toward the cap of 2.
     expect($signal->fresh()->occurrence_count)->toBe(3)
         ->and($signal->occurrences()->count())->toBe(3);
 });
@@ -98,15 +102,20 @@ it('reads a stored zero window as one minute', function (): void {
     sao_store_setting('signals.max_occurrences_per_window', 1);
     sao_store_setting('signals.window_minutes', 0);
 
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:00:00', 'UTC'));
     $project = Project::factory()->create();
     $service = app(SignalIngestService::class);
 
     $signal = $service->ingest($project, sao_signal_payload());
-    $signal->occurrences()->update(['occurred_at' => now()->subSeconds(30)]);
 
-    $signal = $service->ingest($project, sao_signal_payload());
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:00:30', 'UTC'));
+    $service->ingest($project, sao_signal_payload());
 
-    expect($signal->occurrences()->count())->toBe(1);
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:01:00', 'UTC'));
+    $service->ingest($project, sao_signal_payload());
+
+    // Capped inside the first minute, recorded again in the next one; a 60 minute window would cap it.
+    expect($signal->occurrences()->count())->toBe(2);
 });
 
 it('reads a stored zero release health window as one day', function (): void {

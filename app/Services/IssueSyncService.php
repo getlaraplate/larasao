@@ -100,9 +100,13 @@ final readonly class IssueSyncService
      * not re-check sync direction — the caller owns that gate. An unmapped remote
      * status stops the reconcile rather than guessing a canonical category.
      *
+     * `$links` is the page's links keyed by remote id, as {@see preloadLinks()}
+     * returns them: when given, no per-issue link query runs.
+     *
      * @param  array<string, mixed>  $issue
+     * @param  array<string, TicketLink>|null  $links
      */
-    public function reconcile(ProjectBinding $binding, array $issue): SyncOutcome
+    public function reconcile(ProjectBinding $binding, array $issue, ?array $links = null): SyncOutcome
     {
         $remoteId = (string) ($issue['remote_id'] ?? '');
 
@@ -116,7 +120,7 @@ final readonly class IssueSyncService
             return SyncOutcome::UnmappedStatus;
         }
 
-        return $this->upsertFromIssue($binding, $issue);
+        return $this->upsertFromIssue($binding, $issue, $links);
     }
 
     /**
@@ -128,8 +132,9 @@ final readonly class IssueSyncService
      * importer's job, applied before this call.
      *
      * @param  array<string, mixed>  $issue
+     * @param  array<string, TicketLink>|null  $links  The page's preloaded links, see {@see preloadLinks()}.
      */
-    public function import(ProjectBinding $binding, array $issue): SyncOutcome
+    public function import(ProjectBinding $binding, array $issue, ?array $links = null): SyncOutcome
     {
         $remoteId = (string) ($issue['remote_id'] ?? '');
 
@@ -137,7 +142,60 @@ final readonly class IssueSyncService
             return SyncOutcome::NotFound;
         }
 
-        return $this->upsertFromIssue($binding, $issue);
+        return $this->upsertFromIssue($binding, $issue, $links);
+    }
+
+    /**
+     * A page that lists one remote issue twice would otherwise create it twice,
+     * since the preloaded links cannot see the first copy. The first copy wins.
+     *
+     * @param  list<array<string, mixed>>  $issues
+     * @return list<array<string, mixed>>
+     */
+    public function distinctByRemoteId(array $issues): array
+    {
+        $seen = [];
+        $distinct = [];
+
+        foreach ($issues as $issue) {
+            $remoteId = (string) ($issue['remote_id'] ?? '');
+
+            if ($remoteId !== '' && isset($seen[$remoteId])) {
+                continue;
+            }
+
+            $seen[$remoteId] = true;
+            $distinct[] = $issue;
+        }
+
+        return $distinct;
+    }
+
+    /**
+     * The existing links of a page of issues, with their tickets, keyed by remote
+     * id: two queries for the whole page instead of one lookup per issue.
+     *
+     * @param  list<array<string, mixed>>  $issues
+     * @return array<string, TicketLink>
+     */
+    public function preloadLinks(ProjectBinding $binding, array $issues): array
+    {
+        $remoteIds = array_values(array_unique(array_filter(
+            array_map(static fn (array $issue): string => (string) ($issue['remote_id'] ?? ''), $issues),
+            static fn (string $remoteId): bool => $remoteId !== '',
+        )));
+
+        if ($remoteIds === []) {
+            return [];
+        }
+
+        return TicketLink::query()
+            ->where('connection_id', $binding->connection_id)
+            ->whereIn('remote_id', $remoteIds)
+            ->with('ticket')
+            ->get()
+            ->keyBy('remote_id')
+            ->all();
     }
 
     /**
@@ -145,37 +203,52 @@ final readonly class IssueSyncService
      * primitive behind {@see reconcile()} and {@see import()}; matches on
      * `TicketLink` by `(connection, remote_id)` so it never duplicates.
      *
+     * The ticket and its link are created in one transaction, so a crash between
+     * them never leaves a ticket the next run cannot match and would duplicate.
+     *
      * @param  array<string, mixed>  $issue
+     * @param  array<string, TicketLink>|null  $links
      */
-    private function upsertFromIssue(ProjectBinding $binding, array $issue): SyncOutcome
+    private function upsertFromIssue(ProjectBinding $binding, array $issue, ?array $links = null): SyncOutcome
     {
         $remoteId = (string) ($issue['remote_id'] ?? '');
 
-        $link = TicketLink::query()
-            ->where('connection_id', $binding->connection_id)
-            ->where('remote_id', $remoteId)
-            ->first();
+        $link = $links !== null
+            ? ($links[$remoteId] ?? null)
+            : TicketLink::query()
+                ->where('connection_id', $binding->connection_id)
+                ->where('remote_id', $remoteId)
+                ->first();
 
         if ($link instanceof TicketLink) {
-            $link->ticket->fill(['title' => $issue['title'] ?? $link->ticket->title])->save();
+            $ticket = $link->ticket;
+            $ticket->fill(['title' => $issue['title'] ?? $ticket->title]);
+
+            if ($ticket->isDirty()) {
+                $ticket->save();
+            }
 
             return SyncOutcome::Updated;
         }
 
         $type = TicketType::query()->whereKey($binding->config['ticket_type'] ?? null)->firstOrFail();
 
-        $ticket = $this->creation->open($binding->project, $type, [
-            'title' => $issue['title'] ?? '',
-            'description' => $issue['body'] ?? null,
-        ], ChangeContext::forAutomation(self::SOURCE_KEY));
+        $project = $binding->project;
 
-        TicketLink::query()->create([
-            'ticket_id' => $ticket->getKey(),
-            'connection_id' => $binding->connection_id,
-            'remote_id' => $remoteId,
-            'url' => $issue['url'] ?? null,
-            'last_sync_state' => 'pulled',
-        ]);
+        Ticket::query()->getConnection()->transaction(function () use ($project, $type, $issue, $binding, $remoteId): void {
+            $ticket = $this->creation->open($project, $type, [
+                'title' => $issue['title'] ?? '',
+                'description' => $issue['body'] ?? null,
+            ], ChangeContext::forAutomation(self::SOURCE_KEY));
+
+            TicketLink::query()->create([
+                'ticket_id' => $ticket->getKey(),
+                'connection_id' => $binding->connection_id,
+                'remote_id' => $remoteId,
+                'url' => $issue['url'] ?? null,
+                'last_sync_state' => 'pulled',
+            ]);
+        });
 
         return SyncOutcome::Created;
     }

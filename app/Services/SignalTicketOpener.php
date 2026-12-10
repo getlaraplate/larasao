@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Services;
 
+use Closure;
 use Modules\SAO\Attribution\TicketReleaseAttributor;
 use Modules\SAO\Data\ChangeContext;
 use Modules\SAO\Enums\SignalOpenOutcome;
@@ -36,9 +37,11 @@ final readonly class SignalTicketOpener
     ) {}
 
     /**
+     * @param  (Closure(Project): ?TicketType)|null  $defaultTypeResolver  how to find the project's default type; a batch
+     *                                                                     passes one that remembers the answer per project
      * @return array{outcome: SignalOpenOutcome, ticket: ?Ticket}
      */
-    public function open(Signal $signal): array
+    public function open(Signal $signal, ?Closure $defaultTypeResolver = null): array
     {
         if ($signal->ticket_id !== null) {
             return $this->result(SignalOpenOutcome::AlreadyLinked);
@@ -50,7 +53,7 @@ final readonly class SignalTicketOpener
             return $this->result(SignalOpenOutcome::ProjectUnavailable);
         }
 
-        $type = $project->defaultTicketType();
+        $type = $defaultTypeResolver instanceof Closure ? $defaultTypeResolver($project) : $project->defaultTicketType();
 
         if (! $type instanceof TicketType) {
             return $this->result(SignalOpenOutcome::NoDefaultType);

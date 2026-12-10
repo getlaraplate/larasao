@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Core\Support\CrudApiExposure;
 use Modules\SAO\Enums\Capability;
@@ -117,7 +118,7 @@ test('a logs event discarded for no binding is ingested once a binding exists, w
         'backlog' => [['message' => 'RuntimeException: one', 'source' => 'web-01', 'fields' => []]],
     ], ['X-Graylog-Token' => 'shared', 'X-Delivery-Id' => 'd1'])->assertStatus(202);
 
-    $event = IngestEvent::query()->sole();
+    $event = sao_webhook_delivery('d1#0');
     $project = Project::factory()->create();
     ProjectBinding::factory()->create([
         'project_id' => $project->getKey(),
@@ -159,6 +160,29 @@ test('a failed event is eligible', function (): void {
         ->and($outcome->after)->toBe(IngestStatus::Ingested)
         ->and($event->fresh()->project_id)->toBe($project->id)
         ->and($event->fresh()->winning_rule)->toBe('project_key');
+});
+
+test('a reprocessed event is ingested even when its signal is past the rate limit', function (): void {
+    config()->set('sao.signals.max_occurrences_per_window', 1);
+    Project::factory()->create(['key_prefix' => 'WIDGETS']);
+    reprocess_profile();
+    $event = IngestEvent::factory()->create([
+        'pipeline' => IngestPipeline::Profile,
+        'payload' => reprocess_payload('WIDGETS'),
+        'status' => IngestStatus::Failed,
+        'outcome' => RuntimeException::class,
+    ]);
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:00:00', 'UTC'));
+    app(WebhookIngestService::class)->ingest(null, 'live-1', reprocess_payload('WIDGETS'));
+    $capped = app(WebhookIngestService::class)->ingest(null, 'live-2', reprocess_payload('WIDGETS'));
+
+    $outcome = app(IngestReprocessService::class)->reprocess($event);
+
+    expect($capped->outcome)->toBe('capped')
+        ->and($outcome->after)->toBe(IngestStatus::Ingested)
+        ->and($event->fresh()->outcome)->toBe('signal-recorded')
+        ->and($event->fresh()->payload)->toBe(reprocess_payload('WIDGETS'))
+        ->and(SignalOccurrence::query()->count())->toBe(2);
 });
 
 test('an ineligible event is not reprocessed and nothing changes', function (IngestPipeline $pipeline, IngestStatus $status): void {

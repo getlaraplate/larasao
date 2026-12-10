@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\Internal;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Data\ChangeContext;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -98,7 +99,7 @@ final readonly class InternalIssuesDriver implements DriverInterface, IssuesCapa
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $pageSize = $this->pageSize($context);
         $offset = $cursor === null ? 0 : (int) $cursor;
@@ -109,6 +110,10 @@ final readonly class InternalIssuesDriver implements DriverInterface, IssuesCapa
 
         if ($projectId !== null) {
             $query->where('project_id', $projectId);
+        }
+
+        if ($updatedSince instanceof CarbonImmutable) {
+            $query->where('updated_at', '>=', $updatedSince);
         }
 
         $rows = $query->skip($offset)->take($pageSize + 1)->get();

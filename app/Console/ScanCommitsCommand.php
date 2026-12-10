@@ -6,8 +6,10 @@ namespace Modules\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 use Modules\SAO\Attribution\VcsScanService;
 use Modules\SAO\Enums\Capability;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\ProjectBinding;
 
 /**
@@ -35,7 +37,8 @@ final class ScanCommitsCommand extends Command
     {
         $query = ProjectBinding::query()
             ->with(['remoteConnection', 'project'])
-            ->where('capability', Capability::Vcs);
+            ->where('capability', Capability::Vcs)
+            ->orderBy('id');
 
         $name = $this->argument('connection');
 
@@ -57,7 +60,17 @@ final class ScanCommitsCommand extends Command
         $rows = [];
 
         foreach ($bindings as $binding) {
-            $report = $service->scan($binding, $range);
+            try {
+                $report = $service->scan($binding, $range);
+            } catch (RemoteUnavailableException $exception) {
+                Log::warning('sao.vcs_scan.binding_failed', [
+                    'binding_id' => $binding->getKey(),
+                    'exception' => $exception,
+                ]);
+                $this->warn("Binding [{$binding->getKey()}] skipped, the remote is unavailable; scan again later: {$exception->getMessage()}");
+
+                continue;
+            }
 
             if (! $report->processed) {
                 continue;

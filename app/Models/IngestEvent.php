@@ -6,6 +6,7 @@ namespace Modules\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Core\Contracts\INeverVersionedModel;
 use Modules\Core\Overrides\Model;
 use Modules\SAO\Database\Factories\IngestEventFactory;
 use Modules\SAO\Enums\IngestPipeline;
@@ -17,7 +18,8 @@ use Override;
  * The record of one received delivery: its raw payload, the profile that
  * matched, the correlation rule that won, the resulting signal, and — always —
  * an explicit status and outcome. It is what makes silence auditable: every
- * discard says why, without reading application logs.
+ * discard says why, without reading application logs. It is never versioned: it
+ * is itself the audit record, and a version would copy the raw webhook body.
  *
  * @property int $id
  * @property int|null $connection_id Null for the internal (host-app) source
@@ -36,8 +38,14 @@ use Override;
  * @property bool|null $is_deleted Whether the entity is deleted
  * @property array<array-key, mixed> $payload
  */
-final class IngestEvent extends Model
+final class IngestEvent extends Model implements INeverVersionedModel
 {
+    /**
+     * The payload key holding the verbatim body of a webhook delivery while it
+     * waits for {@see \Modules\SAO\Jobs\ProcessWebhookDeliveryJob}.
+     */
+    public const string RAW_BODY_KEY = 'raw_body';
+
     /**
      * @var list<string>
      */
@@ -61,6 +69,16 @@ final class IngestEvent extends Model
      */
     #[Override]
     protected $table = SAOTables::IngestEvents->value;
+
+    /**
+     * The verbatim body of a received webhook delivery; empty for any other event.
+     */
+    public function rawBody(): string
+    {
+        $rawBody = $this->payload[self::RAW_BODY_KEY] ?? null;
+
+        return is_string($rawBody) ? $rawBody : '';
+    }
 
     /**
      * @return BelongsTo<Connection, $this>

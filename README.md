@@ -79,8 +79,9 @@ floored at 1 where they are read, so a stored `0` behaves as `1`; the one except
 
 | Setting | Default | Purpose |
 |---------|---------|---------|
-| `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap within the rolling window (loop protection, layer 2); `0` or a negative value disables the cap. |
-| `signals.window_minutes` | `60` | Length of that rolling window, in minutes. |
+| `board.max_cards_per_column` | `100` | Most cards one status column of the ticket board renders (read as at least `1`); the column header keeps the real total and a footer says how many are not shown. |
+| `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap per fixed `signals.window_minutes` window (loop protection, layer 2), counted in the cache (`sao:signal:{id}:{window}`) before the signal row is locked; `0` or a negative value disables the cap. Replays are counted and capped; only the operator reprocess is exempt. With the `database` cache store (the `failover` fallback) the counter increment takes a row lock (`FOR UPDATE`) inside the per-item transaction, so ingests of one signal serialise; Redis does not. |
+| `signals.window_minutes` | `60` | Length of that fixed window, in minutes (counters reset at each window boundary, they do not slide). |
 | `signals.auto_open.enabled` | `false` | Whether `sao:signals:auto-open` is registered on the scheduler (read when a console process boots). The command is always runnable manually. |
 | `signals.auto_open.min_occurrences` | `1` | Minimum occurrences before a signal auto-opens a ticket. |
 | `signals.recurrence_comment.enabled` | `true` | Whether a recurring error comments on its signal's ticket (see below). |
@@ -95,12 +96,17 @@ Environment variables (all optional; the defaults are production-safe):
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
+| `SAO_BOARD_MAX_CARDS_PER_COLUMN` | `100` | Cards per status column on the ticket board (config `sao.board.max_cards_per_column`). |
 | `SAO_SYNC_ENABLED` | `true` | Whether `sao:sync:issues` is registered on the scheduler. Set `false` to keep inbound polling manual-only. |
 | `SAO_SYNC_CRON` | `0 * * * *` | Cron expression for the scheduled inbound issue poll. |
+| `SAO_FIX_PRESENCE_LOOKBACK_DAYS` | `90` | Only fixes of tickets still open, or last changed within this many days, are checked against an environment. Read as at least `1`. |
+| `SAO_VCS_RATE_PER_MINUTE` | `120` | VCS calls per minute across all workers (the `sao-vcs` rate-limiter key): every fix-presence `containsCommit` call spends one, not every job. A job that finds the budget spent is released and retried, keeping the answers it already stored. |
+| `SAO_ISSUE_SYNC_WATERMARK_OVERLAP_MINUTES` | `10` | Minutes the inbound issue poll watermark is set back from the poll's start, so an issue stamped slightly in the past (clock skew, replica lag, a late commit) is read again by the next poll. Read as at least `0`. |
 | `SAO_HEALTH_SCHEDULE` | `false` | Whether `sao:connection:health` runs on the scheduler. The command is always runnable manually. |
 | `SAO_HEALTH_CRON` | `*/15 * * * *` | Cron expression for the scheduled connection health probe. |
 | `SAO_PROBE_SCHEDULE` | `false` | Whether `sao:census:probe` runs on the scheduler. The command is always runnable manually. |
 | `SAO_PROBE_CRON` | `0 */6 * * *` | Cron expression for the scheduled census probe. |
+| `SAO_INGEST_STALE_DELIVERY_MINUTES` | `15` | Minutes after which a push webhook delivery still `received` is treated as having lost its processing job: the `sao:ingest:resume-deliveries` sweep (every five minutes, always scheduled) queues it again and it becomes eligible for reprocessing. Read as at least `1`. |
 | `SAO_RETENTION_SCHEDULE` | `false` | Whether `sao:prune` runs on the scheduler. The command is always runnable manually (with `--dry-run`). |
 | `SAO_RETENTION_CRON` | `0 3 * * *` | Cron expression for the scheduled prune. |
 | `SAO_RETENTION_OCCURRENCES_DAYS` | `90` | Delete signal occurrences older than this many days (the signal and its counters are kept). |
@@ -191,6 +197,29 @@ action, gated by the `reprocess` permission. The occurrence keeps the event's
 original time, and a `Resolved` signal is never reopened by a replay. Events older
 than `SAO_RETENTION_INGEST_DAYS` have been pruned and can no longer be reprocessed.
 
+## Inbound polling
+
+`sao:sync:issues` is incremental: each `issues` binding keeps an `issues_synced_until`
+watermark (the start of the last poll that walked every page), and the next poll
+passes it to the driver as `updatedSince`. The stored watermark is the poll start minus `SAO_ISSUE_SYNC_WATERMARK_OVERLAP_MINUTES`, and it only ever moves forward. The GitHub (`since`), GitLab
+(`updated_after`), Bitbucket (`q=updated_on >= ...`) and internal drivers filter on
+it; the other drivers ignore it and return everything, which the idempotent
+reconcile absorbs. The watermark does not move when a walk fails or is truncated, so
+nothing is skipped. Each page's links and tickets are loaded in two queries. Any non-2xx answer (429, 5xx, a rate-limited 403,
+a connection failure, a 401 or 404) stops that binding's poll without moving its
+watermark: it is logged as `sao.issue_sync.binding_failed` and the remaining bindings
+are still polled.
+
+## Fix presence
+
+Fix presences are computed only for tickets open or changed within
+`SAO_FIX_PRESENCE_LOOKBACK_DAYS` (a ticket's last change stands in for its closing).
+A changed environment commit queues one job that splits the pending fixes into unique
+jobs of 50; each VCS call spends the shared `sao-vcs` budget (VCS calls per minute),
+and a job that finds it spent is released. `sao:fix:check` runs in one process: when the budget is spent it stops
+with a FAILURE exit and prints the seconds to wait (`availableIn`); rerun it after that, the stored answers are kept. `sao:prune` also removes the
+presences of commits an environment no longer runs.
+
 ## Migrating from an external tracker
 
 To switch a project from an external issue tracker to Laraplate, import its
@@ -210,7 +239,13 @@ php artisan sao:tracker:import "Acme Jira" --project="Web" --scope=open --cutove
   crash, a redeploy or a requeue resumes from the exact page it stopped on instead
   of re-walking from the start; the run flips to `completed` only when the page
   walk is exhausted, and re-importing a finished migration opens a fresh run.
-  `--queue` dispatches one background job per binding.
+  `--queue` dispatches a background job per binding that imports **one page per
+  job** and dispatches itself again for the next one (unique per import run, 80s
+  timeout), so a long history never outlives the worker timeout. The cursor is saved
+  only after a page is fully processed: a crash re-reads at most that page, and the
+  re-read adds no duplicate (a ticket and its link are created in one transaction).
+  A 429 or 5xx from the tracker releases the job and leaves the cursor in place. The
+  binding is cut over only when the run is `completed`.
 - When the tracker's driver also implements `IssueHistoryCapability`, each imported
   ticket gets its **comment thread and attachments** too — comments as `system`
   `TicketComment`s keyed by the remote comment id, attachments stored in the

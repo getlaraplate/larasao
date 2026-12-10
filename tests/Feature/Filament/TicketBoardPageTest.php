@@ -19,6 +19,6 @@ test('the board page resolves through the board service and moves through the wo
 
     expect($source)->toContain('TicketBoardService')
         ->and($source)->toContain('WorkflowService')
-        ->and($source)->toContain('availableTransitions')
+        ->and($source)->toContain('transitionsByTypeAndStatus')
         ->and(class_exists(TicketBoard::class))->toBeTrue();
 });

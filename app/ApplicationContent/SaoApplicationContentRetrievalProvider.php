@@ -60,7 +60,7 @@ final class SaoApplicationContentRetrievalProvider implements ApplicationContent
         $search_result = $this->advancedSearch($query, $authorization->filters);
         $ranked = $this->rankedHits($search_result, $window, $connection);
 
-        if ($ranked === []) {
+        if ($ranked === [] && $this->engineFailedOrDegraded($search_result)) {
             $search_result = $this->lexicalFallback($query, $authorization);
             $ranked = $this->rankedHits($search_result, $window, $connection);
         }
@@ -98,6 +98,20 @@ final class SaoApplicationContentRetrievalProvider implements ApplicationContent
         } catch (Throwable) {
             return AdvancedSearchResult::empty(1, min(50, $query->limit + 1), ['degraded' => ['lexical_fallback']]);
         }
+    }
+
+    /**
+     * The lexical fallback is for an engine that could not answer (the search threw) or answered in
+     * a degraded way; an engine that answered with no hits is an empty result and costs no like query.
+     */
+    private function engineFailedOrDegraded(AdvancedSearchResult $result): bool
+    {
+        $search = is_array($result->meta['search'] ?? null) ? $result->meta['search'] : [];
+
+        return ! in_array($result->meta['degraded'] ?? false, [false, null, []], true)
+            || ($result->meta['unsupported_driver'] ?? false) === true
+            || is_string($result->meta['vector_disabled'] ?? null)
+            || (is_string($search['degraded_reason'] ?? null) && $search['degraded_reason'] !== '');
     }
 
     private function lexicalFallback(

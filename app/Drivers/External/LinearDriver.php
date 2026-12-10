@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\External;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
@@ -18,6 +19,8 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -104,17 +107,29 @@ final readonly class LinearDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $query = 'query($after: String, $first: Int!, $team: String!) {'
             . ' issues(first: $first, after: $after, filter: { team: { key: { eq: $team } } }) {'
             . ' nodes { ' . self::ISSUE_FIELDS . ' } pageInfo { hasNextPage endCursor } } }';
 
-        $response = $this->gql($context->connection->credentials, (string) $context->baseUrl(), $query, [
+        $response = RemoteUnavailableException::around(fn (): Response => $this->gql($context->connection->credentials, (string) $context->baseUrl(), $query, [
             'after' => $cursor,
             'first' => $this->pageSize($context),
             'team' => (string) $context->remoteIdentifier,
-        ]);
+        ]));
+
+        RemoteRejectedException::throwUnlessSuccessful($response);
+
+        // GraphQL reports a refused query with HTTP 200 and an `errors` key: never an empty page.
+        if ($response->json('errors') !== null) {
+            $message = $response->json('errors.0.message');
+
+            throw new RemoteRejectedException(
+                'Linear rejected the query' . (is_string($message) && $message !== '' ? ": {$message}" : '.'),
+                $response->status(),
+            );
+        }
 
         /** @var list<array<string, mixed>> $nodes */
         $nodes = $response->json('data.issues.nodes', []);

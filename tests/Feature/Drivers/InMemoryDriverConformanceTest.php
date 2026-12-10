@@ -16,7 +16,7 @@ function inMemoryContext(): BindingContext
 }
 
 test('the in-memory reference driver passes the issues conformance battery', function (): void {
-    IssuesConformance::assert(new InMemoryDriver, inMemoryContext());
+    IssuesConformance::assert(new InMemoryDriver, inMemoryContext(), overHttp: false);
 });
 
 test('the in-memory reference driver passes the releases conformance battery', function (): void {

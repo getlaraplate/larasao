@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Tests\Support\Drivers;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
 use Modules\SAO\Drivers\Support\BindingContext;
@@ -14,19 +15,35 @@ use Modules\SAO\Drivers\Support\NormalizedIssue;
 use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 
 /**
- * An issues driver that returns one issue per page, so a poller test can prove
- * the list loop follows `nextCursor` to the end instead of reading only the
- * first page. Each page carries a distinct remote id; `pageReads` counts how
- * many times the driver was asked for a page.
+ * An issues driver that returns `$perPage` issues per page (one by default), so a
+ * poller test can prove the list loop follows `nextCursor` to the end instead of
+ * reading only the first page. Each issue carries a distinct remote id; `pageReads`
+ * counts how many times the driver was asked for a page. `$total` is the number of
+ * issues, `$duplicateItems` lists every issue of a page twice.
  */
 final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
 {
     public int $pageReads = 0;
 
-    public function __construct(private readonly int $total = 3) {}
+    /**
+     * The `updatedSince` argument of every list() call, in order.
+     *
+     * @var list<CarbonImmutable|null>
+     */
+    public array $updatedSinceSeen = [];
+
+    /**
+     * The 1-based read that answers as a rate-limited remote (429), or null for never.
+     */
+    public ?int $unavailableOnRead = null;
+
+    public bool $duplicateItems = false;
+
+    public function __construct(private readonly int $total = 3, private readonly int $perPage = 1) {}
 
     #[Override]
     public function key(): string
@@ -74,16 +91,30 @@ final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $this->pageReads++;
+        $this->updatedSinceSeen[] = $updatedSince;
 
-        $index = $cursor === null ? 0 : (int) $cursor;
-        $number = $index + 1;
+        if ($this->unavailableOnRead === $this->pageReads) {
+            throw new RemoteUnavailableException('rate limited', 429, 7);
+        }
 
-        $item = (new NormalizedIssue(remoteId: "r-{$number}", title: "Issue {$number}"))->toArray();
+        $first = $cursor === null ? 0 : (int) $cursor;
+        $last = min($first + $this->perPage, $this->total);
 
-        return new Page([$item], nextCursor: $number < $this->total ? (string) $number : null);
+        $items = [];
+
+        for ($number = $first + 1; $number <= $last; $number++) {
+            $item = (new NormalizedIssue(remoteId: "r-{$number}", title: "Issue {$number}"))->toArray();
+            $items[] = $item;
+
+            if ($this->duplicateItems) {
+                $items[] = $item;
+            }
+        }
+
+        return new Page($items, nextCursor: $last < $this->total ? (string) $last : null);
     }
 
     /**

@@ -5,24 +5,21 @@ declare(strict_types=1);
 namespace Modules\SAO\Ingest;
 
 /**
- * The transport-level result of one webhook delivery: a short machine label, the
- * HTTP status the endpoint should answer with, and the ids of any signals the
- * delivery produced.
+ * The transport-level answer to one webhook delivery: a short machine label and
+ * the HTTP status the endpoint answers with.
  *
  * A forged or misrouted delivery is a permanent client error (401/422) and is
- * never persisted. An authentic delivery is always accepted (202) — even when it
- * lands nowhere (no binding) or carries no events — so the sender stops retrying
- * and the reason survives as an auditable {@see \Modules\SAO\Models\IngestEvent}.
+ * never persisted. An authentic delivery is always accepted (202) as soon as it
+ * is stored, before it is processed: `received` the first time, and
+ * `already-received` for a re-delivery of a delivery id the connection already
+ * holds, so the sender stops retrying. What processing made of it survives as an
+ * auditable {@see \Modules\SAO\Models\IngestEvent}.
  */
 final readonly class WebhookIngestOutcome
 {
-    /**
-     * @param  list<int>  $signalIds
-     */
     private function __construct(
         public string $result,
         public int $httpStatus,
-        public array $signalIds = [],
     ) {}
 
     public static function unsupported(string $reason): self
@@ -35,11 +32,8 @@ final readonly class WebhookIngestOutcome
         return new self('signature-verification-failed', 401);
     }
 
-    /**
-     * @param  list<int>  $signalIds
-     */
-    public static function accepted(string $result, array $signalIds = []): self
+    public static function accepted(string $result): self
     {
-        return new self($result, 202, $signalIds);
+        return new self($result, 202);
     }
 }

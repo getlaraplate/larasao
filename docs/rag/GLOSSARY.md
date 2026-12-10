@@ -53,7 +53,7 @@ it rather than invent parallel names.
 
 | Term | Meaning |
 |------|---------|
-| **IngestEvent** | One raw received event: connection, delivery id, payload, status, outcome. The record of what came in. |
+| **IngestEvent** | One raw received event: connection, delivery id, payload, status, outcome. The record of what came in. A push webhook is first stored whole as a `delivery` row (status `received`, raw body), then split into its events by `ProcessWebhookDeliveryJob`. |
 | **Delivery id** | The identifier a source assigns to one delivery. Unique per connection; the basis of retry idempotency. |
 | **SourceProfile** | A normalization profile stored in the database: matchers plus JSONPath field bindings. Lets a new source be supported by configuration, without code. |
 | **Matcher** | The rule that selects which profile applies to an incoming payload. |

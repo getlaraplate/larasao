@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Models\ChangeRef;
@@ -43,4 +44,35 @@ test('the command scans a vcs binding and records change refs', function (): voi
 
 test('the command warns when no vcs binding matches', function (): void {
     $this->artisan('sao:vcs:scan')->assertSuccessful();
+});
+
+test('a rate-limited binding is logged and skipped, and the next binding is still scanned', function (): void {
+    $limitedProject = Project::factory()->create();
+    $okProject = Project::factory()->create();
+    $okTicket = Ticket::factory()->for($okProject)->create();
+
+    app(DriverRegistry::class)->register(new StubVcsDriver([['sha' => 'sha-a', 'message' => 'Fixes ' . $okTicket->key]], 'v1', 'limited-vcs', rateLimited: true));
+    app(DriverRegistry::class)->register(new StubVcsDriver([['sha' => 'sha-b', 'message' => 'Fixes ' . $okTicket->key]], 'v1', 'ok-vcs'));
+
+    foreach ([[$limitedProject, 'limited-vcs'], [$okProject, 'ok-vcs']] as [$project, $driverKey]) {
+        $connection = Connection::factory()->create([
+            'driver_key' => $driverKey,
+            'capabilities' => [Capability::Vcs, Capability::Releases],
+            'base_url' => null,
+            'credential' => ['token' => 'x'],
+        ]);
+        ProjectBinding::factory()->create([
+            'project_id' => $project->getKey(),
+            'connection_id' => $connection->getKey(),
+            'capability' => Capability::Vcs,
+            'remote_identifier' => 'acme/app',
+        ]);
+    }
+
+    Log::spy();
+
+    $this->artisan('sao:vcs:scan')->assertSuccessful();
+
+    expect(ChangeRef::query()->where('identifier', 'sha-b')->exists())->toBeTrue();
+    Log::shouldHaveReceived('warning')->withArgs(static fn (string $message): bool => $message === 'sao.vcs_scan.binding_failed')->once();
 });

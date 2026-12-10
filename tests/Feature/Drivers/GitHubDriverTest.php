@@ -9,6 +9,7 @@ use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\ConnectionContext;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Tests\Support\Conformance\BlameConformance;
 use Modules\SAO\Tests\Support\Conformance\IssuesConformance;
 use Modules\SAO\Tests\Support\Conformance\ReleasesConformance;
@@ -264,19 +265,35 @@ test('github tells that a ref does not contain a commit when the compare is behi
     expect((new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toBeFalse();
 })->with(['behind', 'diverged']);
 
-test('github cannot tell for an unknown ref, a server error or an unexpected shape', function (int $httpStatus, array|string $body): void {
+test('github cannot tell for an unknown ref or an unexpected shape', function (int $httpStatus, array|string $body): void {
     fakeGitHubCompare($body, $httpStatus);
 
     expect((new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toBeNull();
 })->with([
     'unknown commit' => [404, ['message' => 'Not Found']],
     'unknown ref validation' => [422, ['message' => 'Validation Failed']],
-    'server error' => [500, ['message' => 'boom']],
-    'rate limited' => [403, ['message' => 'rate limit']],
     'no status' => [200, ['ahead_by' => 1]],
     'unknown status' => [200, ['status' => 'weird']],
     'not json' => [200, '<html></html>'],
 ]);
+
+test('github is unavailable, not unable to tell, on a rate limit or a server error', function (int $httpStatus): void {
+    fakeGitHubCompare(['message' => 'boom'], $httpStatus);
+
+    expect(static fn (): ?bool => (new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toThrow(RemoteUnavailableException::class);
+})->with([429, 500, 503]);
+
+test('github is unavailable on a 403 that reports the rate limit spent', function (): void {
+    Http::fake(['api.github.com/*' => Http::response(['message' => 'rate limit'], 403, ['x-ratelimit-remaining' => '0'])]);
+
+    expect(static fn (): ?bool => (new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toThrow(RemoteUnavailableException::class);
+});
+
+test('github cannot tell on any other 403', function (): void {
+    Http::fake(['api.github.com/*' => Http::response(['message' => 'Resource not accessible'], 403)]);
+
+    expect((new GitHubDriver)->containsCommit(githubContext(), 'abc1234', 'main'))->toBeNull();
+});
 
 test('github cannot tell when the network fails', function (): void {
     Http::fake(['api.github.com/*' => Http::failedConnection()]);

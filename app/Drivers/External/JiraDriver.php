@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\External;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -18,6 +20,8 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -105,7 +109,7 @@ final readonly class JiraDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $startAt = $cursor === null ? 0 : (int) $cursor;
         $maxResults = $this->pageSize($context);
@@ -114,11 +118,13 @@ final readonly class JiraDriver implements DriverInterface, IssuesCapability
             ? "project = \"{$context->remoteIdentifier}\" ORDER BY created ASC"
             : 'ORDER BY created ASC';
 
-        $response = $this->connection($context)->get('/rest/api/3/search', [
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get('/rest/api/3/search', [
             'jql' => $jql,
             'startAt' => $startAt,
             'maxResults' => $maxResults,
-        ]);
+        ]));
+
+        RemoteRejectedException::throwUnlessSuccessful($response);
 
         /** @var list<array<string, mixed>> $issues */
         $issues = $response->json('issues', []);

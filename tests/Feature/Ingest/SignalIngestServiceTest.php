@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\SAO\Enums\SAOTables;
@@ -112,13 +113,14 @@ test('last seen moves forward when the occurrence is newer than the stored value
     expect($signal->fresh()->last_seen_at->equalTo($newer))->toBeTrue();
 });
 
-test('an old occurrence does not fill the rate limit window', function (): void {
+test('an old occurrence reprocessed by the operator does not fill the rate limit window', function (): void {
     config()->set('sao.signals.max_occurrences_per_window', 1);
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:00:00', 'UTC'));
     $project = Project::factory()->create();
     $service = app(SignalIngestService::class);
 
-    $signal = $service->ingest($project, sao_error_payload(), now()->subDays(2));
-    $service->ingest($project, sao_error_payload(), now()->subDays(2));
+    $signal = $service->ingestOrCap($project, sao_error_payload(), now()->subDays(2), isReprocess: true)->signal;
+    $service->ingestOrCap($project, sao_error_payload(), now()->subDays(2), isReprocess: true);
     $service->ingest($project, sao_error_payload());
 
     expect($signal->occurrences()->count())->toBe(3);

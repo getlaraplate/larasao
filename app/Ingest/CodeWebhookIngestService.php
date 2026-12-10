@@ -8,8 +8,6 @@ use Modules\SAO\Attribution\CodeReference;
 use Modules\SAO\Attribution\CodeReferenceWriter;
 use Modules\SAO\Drivers\Contracts\CodeEventCapability;
 use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
@@ -23,49 +21,66 @@ use Modules\SAO\Models\ProjectBinding;
  * it turns one raw HTTP webhook into ticket change refs through the connection's
  * own driver.
  *
- * It verifies the delivery signature with the driver (so a forged body never
- * reaches the store), unpacks it into normalized {@see CodeReference}s, and — for
- * each project bound to the connection with the `code` capability — records them
- * through {@see CodeReferenceWriter} (which resolves the ticket keys and upserts
- * the change refs). Every delivery is stored as an {@see IngestEvent}, deduped per
- * (connection, delivery, binding, index). Release attribution is left to the pull
- * scan, which carries real commit shas; a just-merged PR rarely sits in a tag yet.
+ * At receipt it only verifies the delivery signature with the driver
+ * ({@see self::rejection()}), so a forged body never reaches the store. The
+ * stored delivery is then processed by its queued job
+ * ({@see self::processDelivery()}): unpacked into normalized
+ * {@see CodeReference}s and, for each project bound to the connection with the
+ * `code` capability, recorded in chunks through {@see CodeReferenceWriter}
+ * (which resolves the ticket keys and upserts the change refs). Every reference
+ * is stored as an {@see IngestEvent}, deduped per (connection, delivery,
+ * binding, index) so a retried job records it once. Release attribution is left
+ * to the pull scan, which carries real commit shas; a just-merged PR rarely sits
+ * in a tag yet.
  */
 final readonly class CodeWebhookIngestService
 {
     public function __construct(
         private DriverRegistry $registry,
-        private ConnectionCredentialResolver $resolver,
         private CodeReferenceWriter $writer,
         private PipelineContext $pipeline,
+        private WebhookDeliveryRecorder $recorder,
     ) {}
 
     /**
+     * Check a delivery at receipt: the outcome to answer with when the driver has
+     * no `code` capability or the signature does not verify, null when it is
+     * authentic.
+     *
      * @param  array<string, string>  $headers
      */
-    public function ingest(Connection $connection, string $deliveryId, string $rawBody, array $headers): WebhookIngestOutcome
+    public function rejection(Connection $connection, string $rawBody, array $headers): ?WebhookIngestOutcome
     {
-        return $this->pipeline->run(fn (): WebhookIngestOutcome => $this->handle($connection, $deliveryId, $rawBody, $headers));
+        $driver = $connection->driver($this->registry);
+
+        return $this->recorder->rejection($connection, $driver instanceof CodeEventCapability ? $driver : null, 'driver-has-no-code-capability', $rawBody, $headers);
     }
 
     /**
-     * @param  array<string, string>  $headers
+     * Process a received delivery: record its change refs and close it as
+     * `ingested` with `code-recorded`. With no `code` binding the delivery itself
+     * becomes the `code` event `discarded` with `no-code-binding`, carrying the
+     * decoded body. The signature was checked at receipt and is not checked again.
      */
-    private function handle(Connection $connection, string $deliveryId, string $rawBody, array $headers): WebhookIngestOutcome
+    public function processDelivery(IngestEvent $delivery, Connection $connection): void
+    {
+        $this->pipeline->run(function () use ($delivery, $connection): void {
+            $this->handleDelivery($delivery, $connection);
+        });
+    }
+
+    private function handleDelivery(IngestEvent $delivery, Connection $connection): void
     {
         $driver = $connection->driver($this->registry);
 
         if (! $driver instanceof CodeEventCapability) {
-            return WebhookIngestOutcome::unsupported('driver-has-no-code-capability');
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'driver-has-no-code-capability');
+
+            return;
         }
 
-        $context = new BindingContext($connection->connectionContext($this->resolver->resolve($connection)));
-
-        if (! $driver->verifySignature($context, $rawBody, $headers)) {
-            return WebhookIngestOutcome::unauthorized();
-        }
-
-        $references = $driver->unpack($context, $rawBody);
+        $rawBody = $delivery->rawBody();
+        $references = $driver->unpack($this->recorder->context($connection), $rawBody);
 
         /** @var \Illuminate\Support\Collection<int, ProjectBinding> $bindings */
         $bindings = ProjectBinding::query()
@@ -75,41 +90,36 @@ final readonly class CodeWebhookIngestService
             ->get();
 
         if ($bindings->isEmpty()) {
-            $this->record($connection, $deliveryId, $this->decode($rawBody), null, IngestStatus::Discarded, 'no-code-binding');
+            $delivery->pipeline = IngestPipeline::Code;
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'no-code-binding', $this->decode($rawBody));
 
-            return WebhookIngestOutcome::accepted('no-code-binding');
+            return;
         }
 
         foreach ($bindings as $binding) {
             $projectId = $binding->project?->getKey();
 
-            foreach ($references as $index => $reference) {
-                $eventDeliveryId = "{$deliveryId}#{$binding->getKey()}#{$index}";
+            $this->recorder->recordItems(
+                $connection,
+                "{$delivery->delivery_id}#{$binding->getKey()}#",
+                $references,
+                function (CodeReference $reference, string $deliveryId) use ($connection, $projectId): IngestEvent {
+                    $outcome = $this->writer->write($reference);
 
-                $existing = IngestEvent::query()
-                    ->where('connection_id', $connection->getKey())
-                    ->where('delivery_id', $eventDeliveryId)
-                    ->exists();
-
-                if ($existing) {
-                    continue;
-                }
-
-                $outcome = $this->writer->write($reference);
-
-                $this->record($connection, $eventDeliveryId, $this->snapshot($reference, $outcome->changeRefs, $outcome->unknownKeys), $projectId, IngestStatus::Ingested, 'change-refs-recorded');
-            }
+                    return $this->record($connection, $deliveryId, $this->snapshot($reference, $outcome->changeRefs, $outcome->unknownKeys), $projectId, IngestStatus::Ingested, 'change-refs-recorded');
+                },
+            );
         }
 
-        return WebhookIngestOutcome::accepted('code-recorded');
+        $this->recorder->close($delivery, IngestStatus::Ingested, 'code-recorded');
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): void
+    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): IngestEvent
     {
-        IngestEvent::query()->create([
+        return IngestEvent::query()->create([
             'connection_id' => $connection->getKey(),
             'pipeline' => IngestPipeline::Code,
             'delivery_id' => $deliveryId,

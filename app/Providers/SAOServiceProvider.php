@@ -113,7 +113,8 @@ final class SAOServiceProvider extends ModuleServiceProvider
 
     /**
      * Schedule the inbound issue poll, the signal auto-open, the connection
-     * health probe and the census probe. Each is gated by its own config flag so
+     * health probe, the census probe, the retention prune and the stale webhook
+     * delivery sweep. Each but the sweep is gated by its own config flag so
      * an operator can keep it manual-only, and each is harmless when on with
      * nothing configured (a binding must opt into an inbound sync direction to be
      * polled; a signal must reach the threshold to open a ticket; the health
@@ -149,6 +150,12 @@ final class SAOServiceProvider extends ModuleServiceProvider
                     ->cron(config()->string('sao.probe.cron', '0 */6 * * *'))
                     ->withoutOverlapping();
             }
+
+            // Always on: re-queues push deliveries whose job was lost, and finds none otherwise.
+            $schedule->command('sao:ingest:resume-deliveries')
+                ->everyFiveMinutes()
+                ->withoutOverlapping()
+                ->onOneServer();
 
             if (config('sao.retention.enabled', false)) {
                 $schedule->command('sao:prune')

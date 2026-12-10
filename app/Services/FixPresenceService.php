@@ -6,12 +6,15 @@ namespace Modules\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Modules\SAO\Drivers\Contracts\VcsCapability;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\ChangeRefRelation;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
+use Modules\SAO\Jobs\CheckFixPresenceJob;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Models\FixPresence;
@@ -25,13 +28,27 @@ use Throwable;
  * first by id) through {@see VcsCapability::containsCommit()}, and the answer is
  * stored as a {@see FixPresence} for (change ref, environment, deployed commit).
  *
- * A pair whose row already holds a true or false answer is skipped: that answer
+ * Only fixes of tickets open, or changed within `sao.fix_presence.lookback_days`,
+ * are considered. A pair whose row already holds a true or false answer is skipped: that answer
  * never changes for the same commit. A null answer (the VCS could not tell, or the
  * driver failed) is stored as null and asked again on the next check; it is never
  * written as false, and never overwrites a true or false a concurrent check stored. A project without a usable `vcs` binding writes nothing.
+ *
+ * Every {@see VcsCapability::containsCommit()} call spends one of the
+ * `sao.fix_presence.vcs_rate_per_minute` calls of the {@see self::VCS_LIMITER_KEY}
+ * budget. When it is spent, or the VCS answers that it is rate limited, the check
+ * stops with a {@see RemoteUnavailableException}: the answers already stored stay,
+ * nothing is recorded for the pair in hand, and the caller retries later.
  */
 final readonly class FixPresenceService
 {
+    public const int REFS_PER_JOB = 50;
+
+    /**
+     * The rate-limiter key every VCS call spends, shared by all workers.
+     */
+    public const string VCS_LIMITER_KEY = 'sao-vcs';
+
     private const int CHUNK = 200;
 
     public function __construct(
@@ -62,6 +79,86 @@ final readonly class FixPresenceService
 
         $this->fixesOfProject((int) $environment->project_id)
             ->lazyById(self::CHUNK)
+            ->each(function (ChangeRef $changeRef) use ($vcs, $environment, $deployedCommit, $settled, &$written): void {
+                if (isset($settled[$changeRef->id])) {
+                    return;
+                }
+
+                $this->record($vcs['driver'], $vcs['context'], $changeRef, $environment, $deployedCommit);
+                $written++;
+            });
+
+        return $written;
+    }
+
+    /**
+     * Splits the environment's pending checks into queued jobs of
+     * {@see self::REFS_PER_JOB} fixes each, so no single job holds a whole project's
+     * VCS calls. Returns the number of jobs dispatched. Nothing is asked of the VCS
+     * here, and a fix already answered for the deployed commit is not queued.
+     */
+    public function dispatchEnvironmentChecks(Environment $environment): int
+    {
+        $deployedCommit = $this->deployedCommit($environment);
+
+        if ($deployedCommit === null || $this->vcsFor((int) $environment->project_id) === null) {
+            return 0;
+        }
+
+        $settled = $this->settledChangeRefIds($environment, $deployedCommit);
+        $batch = [];
+        $jobs = 0;
+
+        $this->fixesOfProject((int) $environment->project_id)
+            ->lazyById(self::CHUNK)
+            ->each(function (ChangeRef $changeRef) use ($environment, $settled, &$batch, &$jobs): void {
+                if (isset($settled[$changeRef->id])) {
+                    return;
+                }
+
+                $batch[] = (int) $changeRef->id;
+
+                if (count($batch) === self::REFS_PER_JOB) {
+                    dispatch(CheckFixPresenceJob::forChangeRefs((int) $environment->getKey(), $batch));
+                    $batch = [];
+                    $jobs++;
+                }
+            });
+
+        if ($batch !== []) {
+            dispatch(CheckFixPresenceJob::forChangeRefs((int) $environment->getKey(), $batch));
+            $jobs++;
+        }
+
+        return $jobs;
+    }
+
+    /**
+     * Checks the given fixes against one environment's deployed commit, skipping
+     * the ones already answered. Returns the number of rows written.
+     *
+     * @param  list<int>  $changeRefIds
+     */
+    public function checkChangeRefsInEnvironment(Environment $environment, array $changeRefIds): int
+    {
+        $deployedCommit = $this->deployedCommit($environment);
+
+        if ($deployedCommit === null) {
+            return 0;
+        }
+
+        $vcs = $this->vcsFor((int) $environment->project_id);
+
+        if ($vcs === null) {
+            return 0;
+        }
+
+        $settled = $this->settledChangeRefIds($environment, $deployedCommit);
+        $written = 0;
+
+        $this->fixesOfProject((int) $environment->project_id)
+            ->whereKey($changeRefIds)
+            ->orderBy('id')
             ->each(function (ChangeRef $changeRef) use ($vcs, $environment, $deployedCommit, $settled, &$written): void {
                 if (isset($settled[$changeRef->id])) {
                     return;
@@ -135,8 +232,12 @@ final readonly class FixPresenceService
      */
     private function record(VcsCapability $driver, BindingContext $context, ChangeRef $changeRef, Environment $environment, string $deployedCommit): void
     {
+        $this->spendVcsCall();
+
         try {
             $contained = $driver->containsCommit($context, (string) $changeRef->commit_sha, $deployedCommit);
+        } catch (RemoteUnavailableException $exception) {
+            throw $exception;
         } catch (Throwable $exception) {
             $contained = null;
 
@@ -173,6 +274,24 @@ final readonly class FixPresenceService
             ['change_ref_id', 'environment_id', 'deployed_commit'],
             ['contained', 'checked_at', 'deleted_at'],
         );
+    }
+
+    /**
+     * Takes one call off the shared per-minute VCS budget, or says when it refills.
+     *
+     * @throws RemoteUnavailableException
+     */
+    private function spendVcsCall(): void
+    {
+        $perMinute = max(1, (int) config('sao.fix_presence.vcs_rate_per_minute', 120));
+
+        if (! RateLimiter::attempt(self::VCS_LIMITER_KEY, $perMinute, static fn (): bool => true, 60)) {
+            throw new RemoteUnavailableException(
+                'The VCS call budget of this minute is spent.',
+                429,
+                max(1, RateLimiter::availableIn(self::VCS_LIMITER_KEY)),
+            );
+        }
     }
 
     /**
@@ -251,7 +370,9 @@ final readonly class FixPresenceService
             ->fixes()
             ->whereNotNull('commit_sha')
             ->where('commit_sha', '!=', '')
-            ->whereHas('ticket', static fn (Builder $ticket): Builder => $ticket->where('project_id', $projectId));
+            ->whereHas('ticket', static fn (Builder $ticket): Builder => $ticket
+                ->where('project_id', $projectId)
+                ->openOrChangedSince(now()->subDays(max(1, (int) config('sao.fix_presence.lookback_days', 90)))));
     }
 
     /**

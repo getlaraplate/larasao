@@ -83,7 +83,7 @@ final class ImportTrackerCommand extends Command
 
         if ($this->option('queue')) {
             foreach ($bindings as $binding) {
-                ImportTrackerHistoryJob::dispatch($binding, $scope, $cutover);
+                dispatch(ImportTrackerHistoryJob::start($binding, $scope, $cutover));
             }
 
             $this->info("Dispatched {$bindings->count()} import job(s).");

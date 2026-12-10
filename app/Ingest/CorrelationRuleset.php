@@ -7,7 +7,6 @@ namespace Modules\SAO\Ingest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\CorrelationTarget;
 use Modules\SAO\Models\CorrelationRule;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\ProjectBinding;
@@ -34,40 +33,19 @@ final class CorrelationRuleset
      */
     public function correlate(array $canonical, CorrelationScope $scope): array
     {
-        $logsBindings = $scope->logsBindingRequired ? $this->logsBindings($scope) : null;
-        $logsProjectIds = $logsBindings === null ? null : array_map(static fn (ProjectBinding $binding): int => (int) $binding->project_id, $logsBindings);
+        return $this->forScope($scope)->correlate($canonical);
+    }
 
-        foreach ($this->rulesInScope($scope) as $rule) {
-            if ($logsProjectIds !== null && ! in_array($rule->project_id, $logsProjectIds, true)) {
-                continue;
-            }
-
-            $value = $rule->target->valueFrom($canonical);
-
-            if ($value === null || ! $rule->match->matches($rule->pattern, $value)) {
-                continue;
-            }
-
-            if ($rule->project instanceof Project) {
-                return $this->result($canonical, $rule->project, "rule:{$rule->id}", $rule->environment);
-            }
-        }
-
-        $projectKey = CorrelationTarget::ProjectKey->valueFrom($canonical);
-
-        if ($projectKey !== null) {
-            $project = Project::query()->where('key_prefix', $projectKey)->first();
-
-            if ($project instanceof Project && ($logsProjectIds === null || in_array($project->id, $logsProjectIds, true))) {
-                return $this->result($canonical, $project, 'project_key', null);
-            }
-        }
-
-        if ($logsBindings !== null && count($logsBindings) === 1 && $logsBindings[0]->project instanceof Project) {
-            return $this->result($canonical, $logsBindings[0]->project, 'binding', null);
-        }
-
-        return $this->result($canonical, null, null, null);
+    /**
+     * Load the rules of a scope (and its `logs` bindings on the driver path)
+     * once, to correlate many events of one delivery against them.
+     */
+    public function forScope(CorrelationScope $scope): ScopedCorrelationRuleset
+    {
+        return new ScopedCorrelationRuleset(
+            array_values($this->rulesInScope($scope)->all()),
+            $scope->logsBindingRequired ? $this->logsBindings($scope) : null,
+        );
     }
 
     /**
@@ -111,34 +89,5 @@ final class CorrelationRuleset
             ->where('capability', Capability::Logs)
             ->get()
             ->all());
-    }
-
-    /**
-     * @param  array<string, mixed>  $canonical
-     * @return array{project: ?Project, rule: ?string, environment: ?string}
-     */
-    private function result(array $canonical, ?Project $project, ?string $rule, ?string $ruleEnvironment): array
-    {
-        return [
-            'project' => $project,
-            'rule' => $rule,
-            'environment' => $ruleEnvironment ?? $this->fallbackEnvironment($canonical),
-        ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $canonical
-     */
-    private function fallbackEnvironment(array $canonical): ?string
-    {
-        foreach (['environment', 'server_host'] as $field) {
-            $value = $canonical[$field] ?? null;
-
-            if (is_string($value) && $value !== '') {
-                return $value;
-            }
-        }
-
-        return null;
     }
 }

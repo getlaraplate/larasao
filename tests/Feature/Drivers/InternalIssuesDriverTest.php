@@ -84,7 +84,7 @@ test('the internal issues driver passes the issues conformance battery', functio
         Ticket::factory()->forProject($project)->create();
     }
 
-    IssuesConformance::assert(app(InternalIssuesDriver::class), internal_driver_context($project, $type));
+    IssuesConformance::assert(app(InternalIssuesDriver::class), internal_driver_context($project, $type), overHttp: false);
 });
 
 test('writes create real, ACL-scoped tickets readable back through the driver', function (): void {

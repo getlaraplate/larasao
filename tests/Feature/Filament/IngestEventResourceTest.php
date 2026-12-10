@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use Filament\Notifications\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Modules\Core\Tests\Support\HttpContext;
 use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
 use Modules\SAO\Filament\Resources\IngestEvents\IngestEventResource;
 use Modules\SAO\Filament\Resources\IngestEvents\Pages\ListIngestEvents;
+use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
 use Modules\SAO\Models\IngestEvent;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\SourceProfile;
@@ -127,6 +129,30 @@ test('the reprocess row action ingests the row and reports the outcome', functio
     expect($row->status)->toBe(IngestStatus::Ingested)
         ->and($row->reprocessed_at)->not->toBeNull()
         ->and(IngestEvent::query()->count())->toBe(1);
+});
+
+test('the reprocess row action queues the job of a failed push delivery again', function (): void {
+    Queue::fake();
+    $delivery = IngestEvent::factory()->create([
+        'pipeline' => IngestPipeline::Delivery,
+        'payload' => [IngestEvent::RAW_BODY_KEY => '{}'],
+        'status' => IngestStatus::Failed,
+        'outcome' => RuntimeException::class,
+    ]);
+    $received = IngestEvent::factory()->create([
+        'pipeline' => IngestPipeline::Delivery,
+        'payload' => [IngestEvent::RAW_BODY_KEY => '{}'],
+        'status' => IngestStatus::Received,
+    ]);
+    HttpContext::panelActorWithoutApproval(new IngestEvent, ['select', 'reprocess']);
+
+    Livewire::test(ListIngestEvents::class)
+        ->loadTable()
+        ->assertTableActionHidden('reprocess', $received)
+        ->callTableAction('reprocess', $delivery)
+        ->assertNotified();
+
+    Queue::assertPushed(ProcessWebhookDeliveryJob::class, static fn (ProcessWebhookDeliveryJob $job): bool => $job->ingestEventId === $delivery->id);
 });
 
 /**

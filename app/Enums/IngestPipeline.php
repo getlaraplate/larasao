@@ -7,7 +7,10 @@ namespace Modules\SAO\Enums;
 /**
  * Which ingest path recorded an `IngestEvent`. Reprocessing replays an event
  * through the path that recorded it, so the marker decides what can be replayed:
- * only the pipelines that turn a payload into a signal.
+ * the pipelines that turn a payload into a signal. A `delivery` is a push webhook
+ * as received, before its job splits it into the events of the `logs`, `deploy`
+ * or `code` pipeline: it is never replayed as an event itself, reprocessing it
+ * queues its job again.
  */
 enum IngestPipeline: string
 {
@@ -15,6 +18,7 @@ enum IngestPipeline: string
     case Logs = 'logs';
     case Deploy = 'deploy';
     case Code = 'code';
+    case Delivery = 'delivery';
 
     public static function validationRule(): string
     {
@@ -32,7 +36,7 @@ enum IngestPipeline: string
     public function isReprocessable(): bool
     {
         return match ($this) {
-            self::Profile, self::Logs => true,
+            self::Profile, self::Logs, self::Delivery => true,
             self::Deploy, self::Code => false,
         };
     }

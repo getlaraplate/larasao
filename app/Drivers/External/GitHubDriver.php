@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\External;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\BlameCapability;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
@@ -22,6 +24,8 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -108,18 +112,20 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $page = $cursor === null ? 1 : (int) $cursor;
 
-        $response = $this->connection($context)->get($this->repoPath($context) . '/issues', [
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get($this->repoPath($context) . '/issues', array_filter([
             'state' => 'all',
             'per_page' => $this->pageSize($context),
             'page' => $page,
-        ]);
+            'since' => $updatedSince?->utc()->format('Y-m-d\TH:i:s\Z'),
+        ], static fn (mixed $value): bool => $value !== null)));
 
-        /** @var list<array<string, mixed>> $rows */
-        $rows = $response->json() ?? [];
+        RemoteRejectedException::throwUnlessSuccessful($response);
+
+        $rows = $this->rowsOf($response->json());
 
         $items = [];
 
@@ -351,6 +357,7 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
      * contains the commit, `behind` or `diverged` that it does not. GitHub answers 404
      * (or 422 for a ref it cannot resolve) for an unknown side; with any other error,
      * a network failure or a status it does not document, the answer is null.
+     * A 429, a 5xx or a rate-limited 403 is no answer: it throws {@see RemoteUnavailableException}.
      * A sha that is not hexadecimal is not asked about.
      */
     #[Override]
@@ -366,6 +373,17 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
             );
         } catch (ConnectionException) {
             return null;
+        }
+
+        // A rate limit or an outage is no answer about the commit: it must not be
+        // stored as "unknown", it must be retried. Any other refusal (a plain 403)
+        // stays an unknown answer.
+        if (RemoteUnavailableException::isUnavailable($response)) {
+            throw new RemoteUnavailableException(
+                "GitHub refused the compare call with HTTP {$response->status()}.",
+                $response->status(),
+                RemoteUnavailableException::retryAfterSeconds($response),
+            );
         }
 
         if (! $response->successful()) {
@@ -384,11 +402,14 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
      * ({@see containsCommit()} is true; a tag it cannot tell about is skipped).
      * GitHub exposes no single "tags containing commit" endpoint; recent tags are the
      * useful set.
+     *
+     * @param  list<array<string, mixed>>|null  $tags  the tags to look through, when the caller already
+     *                                                 read them (a scan reads them once for all its commits)
      */
     #[Override]
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
-        foreach ($this->tags($context)->items as $tag) {
+        foreach ($tags ?? $this->tags($context)->items as $tag) {
             $name = self::stringOr($tag['tag'] ?? '');
 
             if ($name !== '' && $this->containsCommit($context, $commitSha, $name) === true) {

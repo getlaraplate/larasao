@@ -6,6 +6,7 @@ namespace Modules\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Services\FixPresenceService;
@@ -26,7 +27,7 @@ final class CheckFixPresenceCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Record whether each environment contains each fix <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Record whether each environment contains each fix; stops with FAILURE when the VCS call budget is spent, rerun after the wait it reports <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
 
     public function handle(FixPresenceService $service): int
     {
@@ -43,14 +44,20 @@ final class CheckFixPresenceCommand extends Command
 
         $written = 0;
 
-        Environment::query()
-            ->when($project instanceof Project, static fn (Builder $query): Builder => $query->where('project_id', $project?->getKey()))
-            ->whereNotNull('current_commit')
-            ->where('current_commit', '!=', '')
-            ->orderBy('id')
-            ->each(static function (Environment $environment) use ($service, &$written): void {
-                $written += $service->checkEnvironment($environment);
-            });
+        try {
+            Environment::query()
+                ->when($project instanceof Project, static fn (Builder $query): Builder => $query->where('project_id', $project?->getKey()))
+                ->whereNotNull('current_commit')
+                ->where('current_commit', '!=', '')
+                ->orderBy('id')
+                ->each(static function (Environment $environment) use ($service, &$written): void {
+                    $written += $service->checkEnvironment($environment);
+                });
+        } catch (RemoteUnavailableException $exception) {
+            $this->warn("Stopped, the VCS call budget is spent. Run the command again in {$exception->retryAfterSeconds} second(s); answers already stored are kept: {$exception->getMessage()}");
+
+            return self::FAILURE;
+        }
 
         $this->info("{$written} fix presence row(s) written.");
 

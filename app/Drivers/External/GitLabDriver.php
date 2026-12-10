@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\External;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -22,6 +24,8 @@ use Modules\SAO\Drivers\Support\ReadsCommitShas;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
 
@@ -108,17 +112,19 @@ final readonly class GitLabDriver implements DriverInterface, IssuesCapability, 
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $page = $cursor === null ? 1 : (int) $cursor;
 
-        $response = $this->connection($context)->get($this->issuesPath($context), [
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get($this->issuesPath($context), array_filter([
             'per_page' => $this->pageSize($context),
             'page' => $page,
-        ]);
+            'updated_after' => $updatedSince?->utc()->format('Y-m-d\TH:i:s\Z'),
+        ], static fn (mixed $value): bool => $value !== null)));
 
-        /** @var list<array<string, mixed>> $rows */
-        $rows = $response->json() ?? [];
+        RemoteRejectedException::throwUnlessSuccessful($response);
+
+        $rows = $this->rowsOf($response->json());
 
         $items = array_map(
             fn (array $issue): array => $this->normalize($context, $issue)->toArray(),
@@ -306,6 +312,7 @@ final readonly class GitLabDriver implements DriverInterface, IssuesCapability, 
      * commit (the repository merge-base endpoint, `id` in the answer). GitLab answers
      * 404 for an unknown commit or ref, and also when two histories share no base, so
      * those, any other error, a network failure and an answer without an `id` are null.
+     * A 429, a 5xx or a rate-limited 403 is no answer: it throws {@see RemoteUnavailableException}.
      * A sha shorter than seven characters or not hexadecimal is not asked about; a
      * shorter sha matches the full merge base by prefix.
      */
@@ -326,6 +333,16 @@ final readonly class GitLabDriver implements DriverInterface, IssuesCapability, 
             return null;
         }
 
+        // A rate limit or an outage is no answer about the commit: it must be retried,
+        // not stored as unknown. Any other refusal stays an unknown answer.
+        if (RemoteUnavailableException::isUnavailable($response)) {
+            throw new RemoteUnavailableException(
+                "GitLab refused the merge-base call with HTTP {$response->status()}.",
+                $response->status(),
+                RemoteUnavailableException::retryAfterSeconds($response),
+            );
+        }
+
         $mergeBase = $response->successful() ? self::stringOrNull($response->json('id')) : null;
 
         return $mergeBase === null ? null : self::sameCommit($sha, $mergeBase);
@@ -335,11 +352,14 @@ final readonly class GitLabDriver implements DriverInterface, IssuesCapability, 
      * Best-effort over the first page of tags: the first tag that contains the commit
      * ({@see containsCommit()} is true; a tag it cannot tell about is skipped).
      * GitLab exposes no single "tags containing commit" endpoint.
+     *
+     * @param  list<array<string, mixed>>|null  $tags  the tags to look through, when the caller already
+     *                                                 read them (a scan reads them once for all its commits)
      */
     #[Override]
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
-        foreach ($this->tags($context)->items as $tag) {
+        foreach ($tags ?? $this->tags($context)->items as $tag) {
             $name = self::stringOr($tag['tag'] ?? '');
 
             if ($name !== '' && $this->containsCommit($context, $commitSha, $name) === true) {

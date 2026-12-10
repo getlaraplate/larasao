@@ -7,6 +7,7 @@ use Modules\Core\Support\CrudApiExposure;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\DeploymentStatus;
 use Modules\SAO\Enums\IngestPipeline;
+use Modules\SAO\Enums\IngestStatus;
 use Modules\SAO\Models\Connection;
 use Modules\SAO\Models\Deployment;
 use Modules\SAO\Models\Environment;
@@ -63,7 +64,7 @@ test('a signed deploy delivery records a deployment and advances the census', fu
         'X-Delivery-Id' => 'del-1',
     ]);
 
-    $response->assertStatus(202)->assertJson(['result' => 'deployments-recorded']);
+    $response->assertStatus(202)->assertJson(['result' => 'received']);
 
     $deployment = Deployment::query()->where('project_id', $project->id)->firstOrFail();
     $environment = Environment::query()->where('project_id', $project->id)->where('name', 'production')->first();
@@ -72,8 +73,9 @@ test('a signed deploy delivery records a deployment and advances the census', fu
         ->and($deployment->status)->toBe(DeploymentStatus::Succeeded)
         ->and($deployment->connection_id)->toBe($connection->id)
         ->and($environment->current_version)->toBe('1.4.0')
-        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('status', 'ingested')->count())->toBe(1)
-        ->and(IngestEvent::query()->sole()->pipeline)->toBe(IngestPipeline::Deploy);
+        ->and(sao_webhook_delivery('del-1')->outcome)->toBe('deployments-recorded')
+        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('pipeline', IngestPipeline::Deploy)->where('status', 'ingested')->count())->toBe(1)
+        ->and(IngestEvent::query()->where('delivery_id', 'like', 'del-1#%')->sole()->pipeline)->toBe(IngestPipeline::Deploy);
 });
 
 test('a forged deploy delivery is rejected and stores nothing', function (): void {
@@ -100,10 +102,12 @@ test('a re-delivered deploy is recorded once', function (): void {
     $headers = ['X-Deploy-Token' => 'shared', 'X-Delivery-Id' => 'del-1'];
 
     $this->postJson(sao_deploy_url($connection), sao_deploy_body(), $headers)->assertStatus(202);
-    $this->postJson(sao_deploy_url($connection), sao_deploy_body(), $headers)->assertStatus(202);
+    $this->postJson(sao_deploy_url($connection), sao_deploy_body(), $headers)
+        ->assertStatus(202)
+        ->assertJson(['result' => 'already-received']);
 
     expect(Deployment::query()->where('project_id', $project->id)->count())->toBe(1)
-        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('status', 'ingested')->count())->toBe(1);
+        ->and(IngestEvent::query()->where('connection_id', $connection->id)->where('pipeline', IngestPipeline::Deploy)->where('status', 'ingested')->count())->toBe(1);
 });
 
 test('a deploy delivery to a connection with no deploy binding is accepted and discarded', function (): void {
@@ -114,8 +118,14 @@ test('a deploy delivery to a connection with no deploy binding is accepted and d
         'X-Delivery-Id' => 'del-1',
     ]);
 
-    $response->assertStatus(202)->assertJson(['result' => 'no-deploy-binding']);
+    $response->assertStatus(202)->assertJson(['result' => 'received']);
+
+    $delivery = IngestEvent::query()->sole();
 
     expect(Deployment::query()->count())->toBe(0)
-        ->and(IngestEvent::query()->where('status', 'discarded')->count())->toBe(1);
+        ->and($delivery->delivery_id)->toBe('del-1')
+        ->and($delivery->pipeline)->toBe(IngestPipeline::Deploy)
+        ->and($delivery->status)->toBe(IngestStatus::Discarded)
+        ->and($delivery->outcome)->toBe('no-deploy-binding')
+        ->and($delivery->payload)->toBe(sao_deploy_body());
 });

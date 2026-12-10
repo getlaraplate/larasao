@@ -64,7 +64,7 @@ final class FakeReleasesDriver implements DriverInterface, ReleasesCapability
     }
 
     #[Override]
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
         return null;
     }

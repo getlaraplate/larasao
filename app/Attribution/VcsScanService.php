@@ -12,8 +12,10 @@ use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\ChangeRefRelation;
 use Modules\SAO\Enums\ChangeRefType;
+use Modules\SAO\Enums\TicketReleaseState;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\ProjectBinding;
+use Modules\SAO\Models\TicketRelease;
 
 /**
  * The pull transport for code-to-work attribution: it walks a `vcs` binding's
@@ -56,6 +58,8 @@ final readonly class VcsScanService
         $mentionLinks = 0;
         $releasesAttributed = 0;
         $unknownKeys = [];
+        $tags = null;
+        $shippedTicketIds = [];
         $pages = 0;
         $truncated = false;
         $cursor = null;
@@ -93,7 +97,7 @@ final readonly class VcsScanService
                 foreach ($outcome->changeRefs as $changeRef) {
                     if ($changeRef->relation === ChangeRefRelation::Fixes) {
                         $fixLinks++;
-                        $releasesAttributed += $this->attributeRelease($changeRef, $sha, $releases, $context);
+                        $releasesAttributed += $this->attributeRelease($changeRef, $sha, $releases, $context, $tags, $shippedTicketIds);
                     } else {
                         $mentionLinks++;
                     }
@@ -115,14 +119,43 @@ final readonly class VcsScanService
         );
     }
 
-    private function attributeRelease(ChangeRef $changeRef, string $sha, ?ReleasesCapability $releases, BindingContext $context): int
+    /**
+     * The tags are read on the first fixing commit and kept for the rest of the scan; a ticket that already has a
+     * shipped attribution is not attributed again, since a shipped attribution is never walked back.
+     *
+     * @param  list<array<string, mixed>>|null  $tags
+     * @param  array<int, true>  $shippedTicketIds  tickets known to carry a shipped attribution
+     */
+    private function attributeRelease(ChangeRef $changeRef, string $sha, ?ReleasesCapability $releases, BindingContext $context, ?array &$tags, array &$shippedTicketIds): int
     {
         if ($releases === null || $changeRef->ticket === null) {
             return 0;
         }
 
-        $ticketRelease = $this->releaseAttribution->attribute($changeRef->ticket, $sha, $releases, $context);
+        $ticketId = (int) $changeRef->ticket->getKey();
+
+        if (isset($shippedTicketIds[$ticketId]) || $this->hasShippedAttribution($ticketId)) {
+            $shippedTicketIds[$ticketId] = true;
+
+            return 0;
+        }
+
+        $tags ??= $releases->tags($context)->items;
+
+        $ticketRelease = $this->releaseAttribution->attribute($changeRef->ticket, $sha, $releases, $context, $tags);
+
+        if ($ticketRelease?->state === TicketReleaseState::Shipped) {
+            $shippedTicketIds[$ticketId] = true;
+        }
 
         return $ticketRelease !== null ? 1 : 0;
+    }
+
+    private function hasShippedAttribution(int $ticketId): bool
+    {
+        return TicketRelease::query()
+            ->where('ticket_id', $ticketId)
+            ->where('state', TicketReleaseState::Shipped->value)
+            ->exists();
     }
 }
