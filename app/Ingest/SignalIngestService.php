@@ -63,7 +63,7 @@ final readonly class SignalIngestService
      *
      * @param  array<string, mixed>  $payload
      * @param  CarbonInterface|null  $occurredAt  When the error originally happened; defaults to now. It widens the seen window both ways.
-     * @param  bool|null  $isReplay  Whether the occurrence replays a stored event: a replay never reopens a resolved signal, since an old event says nothing about the error being back, and is never rate limited. Defaults to whether an occurrence time is given; a live delivery processed after receipt passes its receipt time and false, or true once it is past the stale window.
+     * @param  bool|null  $isReplay  Whether the occurrence replays a stored event: a replay never reopens a resolved signal, since an old event says nothing about the error being back. It is still rate limited. Defaults to whether an occurrence time is given; a live delivery processed after receipt passes its receipt time and false, or true once it is past the stale window.
      */
     public function ingest(Project $project, array $payload, ?CarbonInterface $occurredAt = null, ?bool $isReplay = null): Signal
     {
@@ -73,24 +73,27 @@ final readonly class SignalIngestService
     /**
      * Same as {@see self::ingest()}, saying whether the rate limit dropped the occurrence.
      *
-     * The limit counts live occurrences per signal and window in a cache counter
+     * The limit counts occurrences per signal and window in a cache counter
      * (`sao:signal:{id}:{window}`, fixed windows of `signals.window_minutes`), incremented before any lock:
      * past `signals.max_occurrences_per_window` the occurrence is dropped with no transaction, no row lock
-     * and no write, and the signal is returned as it is. A replay is neither counted nor dropped, so
-     * reprocessing a stored event never loses data to a flood that happened after it. The counter is
-     * approximate: a retried ingest counts twice, and the occurrence that creates a signal is counted by the
-     * creating ingest only.
+     * and no write, and the signal is returned as it is. A replay counts and is dropped like a live
+     * occurrence: a backlogged queue, the later chunks of a large delivery and a delivery recovered past the
+     * stale window are replays, and a loop is exactly what produces them. Only the operator's explicit
+     * reprocess ({@see IngestReprocessService}) is neither counted nor dropped, so reprocessing a stored event
+     * never loses data to a flood that happened after it. The counter is approximate: a retried ingest
+     * counts twice, and the occurrence that creates a signal is counted by the creating ingest only.
      *
      * @param  array<string, mixed>  $payload
+     * @param  bool  $isReprocess  Whether the operator reprocesses a stored event; set by {@see IngestReprocessService} only.
      */
-    public function ingestOrCap(Project $project, array $payload, ?CarbonInterface $occurredAt = null, ?bool $isReplay = null): SignalIngestResult
+    public function ingestOrCap(Project $project, array $payload, ?CarbonInterface $occurredAt = null, ?bool $isReplay = null, bool $isReprocess = false): SignalIngestResult
     {
         $isReplay ??= $occurredAt instanceof CarbonInterface;
         $occurredAt ??= now();
         $groupKey = $this->groupKeyResolver->resolve($payload);
         $signalId = $this->signalIdFor($project, $groupKey);
 
-        if ($signalId !== null && ! $isReplay && $this->rateLimitReached($signalId)) {
+        if ($signalId !== null && ! $isReprocess && $this->rateLimitReached($signalId)) {
             $signal = Signal::query()->find($signalId);
 
             if ($signal instanceof Signal) {
@@ -99,7 +102,7 @@ final readonly class SignalIngestService
         }
 
         $signal = (new Signal)->getConnection()->transaction(
-            fn (): Signal => $this->recordIn($project, $payload, $occurredAt, $isReplay, $groupKey, $signalId),
+            fn (): Signal => $this->recordIn($project, $payload, $occurredAt, $isReplay, $isReprocess, $groupKey, $signalId),
             self::TRANSACTION_ATTEMPTS,
         );
 
@@ -113,15 +116,16 @@ final readonly class SignalIngestService
      * ({@see SignalRecurrenceCommenter}).
      *
      * @param  array<string, mixed>  $payload
+     * @param  bool  $isReprocess  Whether the operator reprocesses a stored event, which the rate limit does not count.
      * @param  int|null  $signalId  The signal found by the lookup before the rate limit check, null when none existed.
      */
-    private function recordIn(Project $project, array $payload, CarbonInterface $occurredAt, bool $isReplay, string $groupKey, ?int $signalId): Signal
+    private function recordIn(Project $project, array $payload, CarbonInterface $occurredAt, bool $isReplay, bool $isReprocess, string $groupKey, ?int $signalId): Signal
     {
         $signal = ($signalId === null ? null : $this->lockedSignalBy(Signal::query()->whereKey($signalId)))
             ?? $this->createSignal($project, $groupKey, $payload, $occurredAt);
 
-        if ($signal->wasRecentlyCreated && ! $isReplay) {
-            $this->countOccurrence((int) $signal->getKey());
+        if ($signal->wasRecentlyCreated && ! $isReprocess) {
+            $this->countOccurrence($signal->id);
         }
 
         $this->recordOccurrenceOn($signal, $occurredAt, $isReplay);
@@ -299,7 +303,7 @@ final readonly class SignalIngestService
     }
 
     /**
-     * Counts one live occurrence of the signal in the current window and says whether it is past the cap.
+     * Counts one occurrence of the signal in the current window and says whether it is past the cap.
      */
     private function rateLimitReached(int $signalId): bool
     {

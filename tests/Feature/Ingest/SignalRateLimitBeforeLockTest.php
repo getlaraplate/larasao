@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,6 +18,11 @@ use Modules\SAO\Models\SignalOccurrence;
 use Modules\SAO\Models\SourceProfile;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function (): void {
+    // The start of a window of every length up to an hour: no test crosses a window boundary.
+    $this->travelTo(CarbonImmutable::parse('2026-01-05 10:00:00', 'UTC'));
+});
 
 /**
  * @return array<string, mixed>
@@ -56,16 +62,37 @@ test('an occurrence past the cap is dropped before any transaction, lock or writ
         ->and(SignalOccurrence::query()->count())->toBe(3);
 });
 
-test('a replay is neither counted nor dropped by the cap', function (): void {
+test('a replay is still counted and capped', function (): void {
     config()->set('sao.signals.max_occurrences_per_window', 1);
     $project = Project::factory()->create();
     $service = app(SignalIngestService::class);
 
     $service->ingest($project, sao_capped_payload());
-    $service->ingest($project, sao_capped_payload(), now()->subHour(), true);
-    $service->ingest($project, sao_capped_payload(), null, true);
+    $backdated = $service->ingestOrCap($project, sao_capped_payload(), now()->subHour(), true);
+    $pastStaleWindow = $service->ingestOrCap($project, sao_capped_payload(), now()->subMinutes(20), true);
 
-    expect(SignalOccurrence::query()->count())->toBe(3);
+    expect($backdated->capped)->toBeTrue()
+        ->and($pastStaleWindow->capped)->toBeTrue()
+        ->and(SignalOccurrence::query()->count())->toBe(1);
+});
+
+test('an explicit reprocess is neither counted nor capped', function (): void {
+    config()->set('sao.signals.max_occurrences_per_window', 2);
+    $project = Project::factory()->create();
+    $service = app(SignalIngestService::class);
+
+    $service->ingest($project, sao_capped_payload());
+    $reprocessed = [
+        $service->ingestOrCap($project, sao_capped_payload(), now()->subHour(), true, isReprocess: true),
+        $service->ingestOrCap($project, sao_capped_payload(), now()->subHour(), true, isReprocess: true),
+    ];
+    $secondLive = $service->ingestOrCap($project, sao_capped_payload());
+    $thirdLive = $service->ingestOrCap($project, sao_capped_payload());
+
+    expect(array_map(static fn (SignalIngestResult $result): bool => $result->capped, $reprocessed))->toBe([false, false])
+        ->and($secondLive->capped)->toBeFalse()
+        ->and($thirdLive->capped)->toBeTrue()
+        ->and(SignalOccurrence::query()->count())->toBe(4);
 });
 
 test('a capped delivery is recorded with the capped outcome, no payload and no occurrence', function (): void {

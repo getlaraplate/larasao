@@ -83,10 +83,11 @@ final readonly class DriverWebhookIngestService
      * signature is checked only at receipt, never here.
      *
      * @param  CarbonInterface|null  $occurredAt  The original delivery time on a replay; null on a live delivery.
+     * @param  bool  $isReprocess  Whether the operator reprocesses the stored row, which the rate limit neither counts nor drops.
      */
-    public function process(IngestEvent $event, Connection $connection, ?CarbonInterface $occurredAt = null): IngestEvent
+    public function process(IngestEvent $event, Connection $connection, ?CarbonInterface $occurredAt = null, bool $isReprocess = false): IngestEvent
     {
-        return $this->processItem($event, $this->rulesetFor($connection), $occurredAt, $occurredAt instanceof CarbonInterface);
+        return $this->processItem($event, $this->rulesetFor($connection), $occurredAt, $occurredAt instanceof CarbonInterface, $isReprocess);
     }
 
     private function handleDelivery(IngestEvent $delivery, Connection $connection): void
@@ -156,8 +157,9 @@ final readonly class DriverWebhookIngestService
     /**
      * @param  ScopedCorrelationRuleset|null  $ruleset  The delivery's rules and bindings; null when the connection has no `logs` binding.
      * @param  bool  $isReplay  Whether the occurrence replays a stored event (it never reopens a resolved signal).
+     * @param  bool  $isReprocess  Whether the operator reprocesses the stored row (the rate limit neither counts nor drops it).
      */
-    private function processItem(IngestEvent $event, ?ScopedCorrelationRuleset $ruleset, ?CarbonInterface $occurredAt, bool $isReplay): IngestEvent
+    private function processItem(IngestEvent $event, ?ScopedCorrelationRuleset $ruleset, ?CarbonInterface $occurredAt, bool $isReplay, bool $isReprocess = false): IngestEvent
     {
         $item = $event->payload;
 
@@ -174,7 +176,7 @@ final readonly class DriverWebhookIngestService
 
         $item['environment'] = $correlation['environment'];
 
-        $result = $this->signalIngest->ingestOrCap($project, $item, $occurredAt, $isReplay);
+        $result = $this->signalIngest->ingestOrCap($project, $item, $occurredAt, $isReplay, $isReprocess);
         $event->payload = $result->capped ? [] : $item;
 
         // getKey() is declared mixed on every Eloquent model; both of these

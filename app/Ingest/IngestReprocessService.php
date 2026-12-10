@@ -31,7 +31,9 @@ use Throwable;
  * A dry run executes the very same code and rolls it back, so what it reports
  * is what a real run would do. An exception during a real run rolls back the
  * partial work and marks the row `failed`, with the exception class as outcome.
- * Everything runs inside the {@see PipelineContext}, like the live ingest.
+ * Everything runs inside the {@see PipelineContext}, like the live ingest. A
+ * replayed event is neither counted nor dropped by the per-signal rate limit
+ * ({@see SignalIngestService::ingestOrCap()}): this is the only path exempt.
  *
  * A push `delivery` row is not replayed: reprocessing it queues its
  * {@see ProcessWebhookDeliveryJob} again, when it is `failed` or still `received`
@@ -168,8 +170,8 @@ final readonly class IngestReprocessService
         $locked->reprocessed_at = now();
 
         $processed = $locked->pipeline === IngestPipeline::Logs && $connection instanceof Connection
-            ? $this->logsIngest->process($locked, $connection, $occurredAt)
-            : $this->profileIngest->process($locked, $occurredAt);
+            ? $this->logsIngest->process($locked, $connection, $occurredAt, isReprocess: true)
+            : $this->profileIngest->process($locked, $occurredAt, isReprocess: true);
 
         return new ReprocessOutcome($eventId, $before, $processed->status, $processed->winning_rule, ! $dryRun);
     }

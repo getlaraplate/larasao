@@ -45,8 +45,9 @@ final readonly class WebhookIngestService
      * attempt left on a stored row survives.
      *
      * @param  CarbonInterface|null  $occurredAt  The original delivery time on a replay; null on a live delivery.
+     * @param  bool  $isReprocess  Whether the operator reprocesses the stored row, which the rate limit neither counts nor drops.
      */
-    public function process(IngestEvent $event, ?CarbonInterface $occurredAt = null): IngestEvent
+    public function process(IngestEvent $event, ?CarbonInterface $occurredAt = null, bool $isReprocess = false): IngestEvent
     {
         $payload = $event->payload;
 
@@ -73,7 +74,7 @@ final readonly class WebhookIngestService
 
         $canonical['environment'] = $correlation['environment'];
 
-        $result = $this->signalIngest->ingestOrCap($correlation['project'], $canonical, $occurredAt);
+        $result = $this->signalIngest->ingestOrCap($correlation['project'], $canonical, $occurredAt, isReprocess: $isReprocess);
 
         $event->project_id = $correlation['project']->id;
         $event->winning_rule = $correlation['rule'];
