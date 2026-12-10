@@ -31,6 +31,7 @@ return new class extends Migration
             MigrateUtils::timestamps($table, hasCreateUpdate: true, hasSoftDelete: true);
 
             $table->index(['signal_id', 'occurred_at'], "{$table_name}_signal_time_IDX");
+            $table->index('occurred_at', "{$table_name}_occurred_at_idx");
         });
     }
 

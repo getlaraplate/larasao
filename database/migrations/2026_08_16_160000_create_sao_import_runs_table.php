@@ -33,6 +33,11 @@ return new class extends Migration
             $table->unsignedInteger('pages')->default(0)->comment('Total pages walked across every resume of this run');
             $table->boolean('truncated')->default(false)->comment('The last invocation hit the per-run page cap and stopped short');
 
+            $table->timestamp('failed_at')->nullable()
+                ->comment('When the queued import chain stopped on a failure; null while it runs or after a restart');
+            $table->string('failure', 500)->nullable()
+                ->comment('Why the queued import chain stopped; the run keeps its cursor and a new start resumes it');
+
             MigrateUtils::timestamps($table, hasCreateUpdate: true, hasSoftDelete: true);
 
             $table->index(['binding_id', 'scope', 'status'], "{$table_name}_binding_scope_status_IDX");

@@ -15,16 +15,3 @@ it('indexes the signal occurrence time and the signal state with its ticket for 
     expect($occurrences)->toContain(['occurred_at'])
         ->and($signals)->toContain(['state', 'ticket_id']);
 });
-
-it('re-runs the sweep index migration safely', function (): void {
-    $migration = require base_path('Modules/SAO/database/migrations/2026_12_10_000300_add_sao_sweep_indexes.php');
-
-    $migration->up();
-    $migration->down();
-
-    expect(Schema::hasIndex(SAOTables::Signals->value, 'sao_signals_state_ticket_idx'))->toBeFalse();
-
-    $migration->up();
-
-    expect(Schema::hasIndex(SAOTables::Signals->value, 'sao_signals_state_ticket_idx'))->toBeTrue();
-});

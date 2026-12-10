@@ -27,6 +27,9 @@ return new class extends Migration
             $table->json('priority_map')->nullable();
             $table->json('config')->nullable()->comment('Binding-scoped non-secret configuration');
 
+            $table->timestamp('issues_synced_until')->nullable()
+                ->comment('Poll watermark: the start of the last inbound issue poll that walked every page; the next poll asks only for issues updated since');
+
             MigrateUtils::timestamps($table, hasCreateUpdate: true, hasSoftDelete: true);
 
             MigrateUtils::prefixIndex($table, 'connection_id');

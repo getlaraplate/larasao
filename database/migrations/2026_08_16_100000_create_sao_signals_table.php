@@ -41,6 +41,7 @@ return new class extends Migration
 
             $table->unique(['project_id', 'group_key'], "{$table_name}_project_key_UN");
             $table->index('group_key', "{$table_name}_key_IDX");
+            $table->index(['state', 'ticket_id'], "{$table_name}_state_ticket_idx");
         });
     }
 
