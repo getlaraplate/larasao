@@ -62,8 +62,9 @@ final readonly class DriverWebhookIngestService
      * Process a received delivery: record each of its events, then close the
      * delivery as `ingested`, or as `discarded` with `no-logs-binding` when its
      * events were all discarded for want of a `logs` binding. Each occurrence
-     * takes the time the delivery was received, not the time the job ran. The
-     * signature was checked at receipt and is not checked again.
+     * takes the time the delivery was received, not the time the job ran, and
+     * counts as a replay when the job ran past the stale window. The signature
+     * was checked at receipt and is not checked again.
      */
     public function processDelivery(IngestEvent $delivery, Connection $connection): void
     {
@@ -101,27 +102,30 @@ final readonly class DriverWebhookIngestService
         $items = $driver->unpack($this->recorder->context($connection), $delivery->rawBody())->items;
         $ruleset = $this->rulesetFor($connection);
         $receivedAt = $delivery->created_at;
+        // Processed near receipt, an event is live; recovered after the stale
+        // window (a failed or lost job), it is a replay: it keeps its time but
+        // neither reopens a resolved signal nor moves the census.
+        $isReplay = $receivedAt->lessThan(IngestReprocessService::staleDeliveryCutoff());
 
         $hasSignal = false;
         $discarded = false;
 
-        $this->recorder->eachItem(
+        // Idempotency: an item a previous run recorded is never re-correlated,
+        // so a rule added since cannot move it.
+        $this->recorder->recordItems(
             $connection,
             "{$delivery->delivery_id}#",
             $items,
-            function (array $item, string $deliveryId, ?IngestEvent $recorded) use ($connection, $ruleset, $receivedAt, &$hasSignal, &$discarded): void {
-                // Idempotency: an item a previous run recorded is never re-correlated,
-                // so a rule added since cannot move it.
-                $recorded ??= $this->processItem(new IngestEvent([
-                    'connection_id' => $connection->getKey(),
-                    'pipeline' => IngestPipeline::Logs,
-                    'delivery_id' => $deliveryId,
-                    'payload' => $item,
-                    'status' => IngestStatus::Received,
-                ]), $ruleset, $receivedAt, false);
-
-                $hasSignal = $hasSignal || $recorded->signal_id !== null;
-                $discarded = $discarded || $recorded->status === IngestStatus::Discarded;
+            fn (array $item, string $deliveryId): IngestEvent => $this->processItem(new IngestEvent([
+                'connection_id' => $connection->getKey(),
+                'pipeline' => IngestPipeline::Logs,
+                'delivery_id' => $deliveryId,
+                'payload' => $item,
+                'status' => IngestStatus::Received,
+            ]), $ruleset, $receivedAt, $isReplay),
+            static function (IngestEvent $row) use (&$hasSignal, &$discarded): void {
+                $hasSignal = $hasSignal || $row->signal_id !== null;
+                $discarded = $discarded || $row->status === IngestStatus::Discarded;
             },
         );
 

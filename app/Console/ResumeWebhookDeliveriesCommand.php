@@ -15,9 +15,10 @@ use Modules\SAO\Models\IngestEvent;
  * Re-queue the push deliveries still `received` past the stale window
  * (`sao.ingest.stale_delivery_minutes`): their job was lost before it ran (a
  * flushed queue, a crashed dispatch after the claim). Scheduled every five
- * minutes on one server. Safe to run at any time: the job is unique per
- * delivery, so one still pending or running is not queued twice, and it records
- * each event of the delivery once however often it runs.
+ * minutes on one server. Safe to run at any time: a delivery whose job is still
+ * queued or running is not queued twice (the unique lock), two copies never run
+ * at once (the overlap guard), and each event is recorded once with its side
+ * effects however often the job runs.
  */
 final class ResumeWebhookDeliveriesCommand extends Command
 {
@@ -42,8 +43,9 @@ final class ResumeWebhookDeliveriesCommand extends Command
             ->select(['id'])
             ->lazyById()
             ->each(static function (IngestEvent $delivery) use (&$count): void {
-                ProcessWebhookDeliveryJob::dispatch($delivery->id);
-                $count++;
+                if (ProcessWebhookDeliveryJob::requeue($delivery->id)) {
+                    $count++;
+                }
             });
 
         $this->info("{$count} stale delivery(ies) re-queued.");

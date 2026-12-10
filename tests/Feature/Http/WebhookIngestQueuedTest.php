@@ -7,12 +7,14 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Modules\Core\Support\CrudApiExposure;
+use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\CorrelationTarget;
 use Modules\SAO\Enums\IngestPipeline;
@@ -25,11 +27,14 @@ use Modules\SAO\Ingest\IngestReprocessService;
 use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
 use Modules\SAO\Models\Connection;
 use Modules\SAO\Models\CorrelationRule;
+use Modules\SAO\Models\Environment;
 use Modules\SAO\Models\IngestEvent;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\ProjectBinding;
+use Modules\SAO\Models\Release;
 use Modules\SAO\Models\Signal;
 use Modules\SAO\Models\SignalOccurrence;
+use Modules\SAO\Tests\Support\Drivers\VersionedLogsDriver;
 
 uses(RefreshDatabase::class);
 
@@ -395,8 +400,9 @@ test('a delivery processed late keeps its receipt time on the signal and its occ
         ->and(SignalOccurrence::query()->sole()->occurred_at->equalTo($receivedAt))->toBeTrue();
 });
 
-test('a delivery processed late is not a replay: it reopens a resolved signal', function (): void {
+test('a delivery processed within the stale window is live: it reopens a resolved signal', function (): void {
     Queue::fake();
+    config(['sao.ingest.stale_delivery_minutes' => 15]);
     $project = Project::factory()->create();
     $connection = queued_glitchtip_connection();
     queued_bind_logs($connection, $project);
@@ -410,7 +416,7 @@ test('a delivery processed late is not a replay: it reopens a resolved signal', 
 
     queued_post_glitchtip($connection)->assertStatus(202);
 
-    $this->travel(20)->minutes();
+    $this->travel(10)->minutes();
 
     queued_run_delivery(IngestEvent::query()->where('delivery_id', 'del-1')->sole());
 
@@ -526,8 +532,14 @@ test('reprocessing a failed delivery queues its job instead of replaying it as a
     $dryRun = app(IngestReprocessService::class)->reprocess($delivery->fresh(), dryRun: true);
     $outcome = app(IngestReprocessService::class)->reprocess($delivery->fresh());
 
+    $again = app(IngestReprocessService::class)->reprocess($delivery->fresh());
+
     expect($dryRun->applied)->toBeFalse()
+        ->and($dryRun->requeue)->toBeTrue()
         ->and($outcome->applied)->toBeTrue()
+        ->and($outcome->requeue)->toBeTrue()
+        ->and($again->applied)->toBeFalse()
+        ->and($again->requeue)->toBeTrue()
         ->and($outcome->before)->toBe(IngestStatus::Failed)
         ->and(IngestEvent::query()->where('delivery_id', 'like', 'd1#%')->count())->toBe(0);
 
@@ -545,7 +557,7 @@ test('sao:ingest:reprocess runs a failed delivery through its job', function ():
         ->and(IngestEvent::query()->where('delivery_id', 'd1#0')->sole()->status)->toBe(IngestStatus::Ingested);
 });
 
-test('the sweep re-queues only deliveries left received past the stale window, once', function (): void {
+test('the sweep re-queues only deliveries left received past the stale window, and two sweeps while its lock is held queue one job', function (): void {
     Queue::fake();
     config(['sao.ingest.stale_delivery_minutes' => 15]);
     $connection = queued_graylog_connection();
@@ -593,4 +605,116 @@ test('the sweep is scheduled every five minutes on one server', function (): voi
         ->and($event->expression)->toBe('*/5 * * * *')
         ->and($event->onOneServer)->toBeTrue()
         ->and($event->withoutOverlapping)->toBeTrue();
+});
+
+test('a failed delivery recovered after the stale window is a replay: no resolved signal reopens and the census does not move', function (): void {
+    config(['sao.ingest.stale_delivery_minutes' => 15]);
+    app(DriverRegistry::class)->register(new VersionedLogsDriver);
+    $project = Project::factory()->create();
+    $connection = Connection::factory()->create([
+        'driver_key' => 'versioned-logs',
+        'capabilities' => [Capability::Logs],
+        'credential' => ['secret' => 'shared'],
+        'base_url' => null,
+    ]);
+    queued_bind_logs($connection, $project);
+    Release::factory()->for($project)->create(['version' => '1.0.0']);
+    $environment = Environment::factory()->for($project)->create(['name' => 'production', 'current_version' => '2.0.0']);
+    $resolved = Signal::factory()->create([
+        'project_id' => $project->getKey(),
+        'group_key' => 'versioned-logs:e-1',
+        'state' => SignalState::Resolved,
+        'first_seen_at' => now()->subDays(3),
+        'last_seen_at' => now()->subDays(2),
+    ]);
+    $delivery = IngestEvent::factory()->create([
+        'connection_id' => $connection->getKey(),
+        'pipeline' => IngestPipeline::Delivery,
+        'delivery_id' => 'd1',
+        'payload' => [IngestEvent::RAW_BODY_KEY => (string) json_encode(['id' => 'e-1', 'message' => 'Boom', 'environment' => 'production', 'version' => '1.0.0'])],
+        'status' => IngestStatus::Failed,
+        'outcome' => RuntimeException::class,
+    ]);
+
+    $this->travel(2)->hours();
+
+    queued_run_delivery($delivery);
+
+    expect($delivery->fresh()->status)->toBe(IngestStatus::Ingested)
+        ->and($resolved->fresh()->state)->toBe(SignalState::Resolved)
+        ->and(SignalOccurrence::query()->where('signal_id', $resolved->getKey())->sole()->occurred_at->equalTo($delivery->created_at))->toBeTrue()
+        ->and($environment->fresh()->current_version)->toBe('2.0.0');
+});
+
+test('an item row another run recorded meanwhile rolls back this run\'s side effects for it', function (): void {
+    Queue::fake();
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: one', 'LogicException: two']), queued_graylog_headers())->assertStatus(202);
+
+    // After the first item is recorded, and after the chunk looked up its rows,
+    // a "concurrent" run records the second one: this run's insert of it hits
+    // the unique delivery id.
+    Event::listen('eloquent.created: ' . IngestEvent::class, static function (IngestEvent $created) use ($connection): void {
+        if ($created->delivery_id !== 'd1#0') {
+            return;
+        }
+
+        IngestEvent::factory()->create([
+            'connection_id' => $connection->getKey(),
+            'pipeline' => IngestPipeline::Logs,
+            'delivery_id' => 'd1#1',
+            'payload' => ['recorded' => 'elsewhere'],
+            'status' => IngestStatus::Ingested,
+            'outcome' => 'signal-recorded',
+        ]);
+    });
+
+    queued_run_delivery(IngestEvent::query()->where('delivery_id', 'd1')->sole());
+
+    $second = IngestEvent::query()->where('delivery_id', 'd1#1')->sole();
+
+    expect(SignalOccurrence::query()->count())->toBe(1)
+        ->and(Signal::query()->count())->toBe(1)
+        ->and($second->payload)->toBe(['recorded' => 'elsewhere'])
+        ->and(IngestEvent::query()->where('delivery_id', 'd1')->sole()->status)->toBe(IngestStatus::Ingested);
+});
+
+test('the job runs one copy per delivery at a time and a copy that finds it running just ends', function (): void {
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+    $delivery = queued_stored_delivery($connection, IngestStatus::Received);
+    $job = new ProcessWebhookDeliveryJob($delivery->id);
+    $middleware = $job->middleware()[0];
+
+    expect($middleware->releaseAfter)->toBeNull()
+        ->and($middleware->expiresAfter)->toBe(85 + 30);
+
+    $running = Cache::lock($middleware->getLockKey($job), 60);
+    $running->get();
+
+    dispatch_sync($job);
+
+    expect($delivery->fresh()->status)->toBe(IngestStatus::Received)
+        ->and(IngestEvent::query()->where('delivery_id', 'like', 'd1#%')->count())->toBe(0);
+
+    $running->release();
+    dispatch_sync(new ProcessWebhookDeliveryJob($delivery->id));
+    dispatch_sync(new ProcessWebhookDeliveryJob($delivery->id));
+
+    expect($delivery->fresh()->status)->toBe(IngestStatus::Ingested)
+        ->and(IngestEvent::query()->where('delivery_id', 'like', 'd1#%')->count())->toBe(1)
+        ->and(SignalOccurrence::query()->count())->toBe(1);
+});
+
+test('sao:ingest:reprocess lists a failed delivery as would requeue and leaves closed deliveries out', function (): void {
+    $connection = queued_graylog_connection();
+    $failed = queued_stored_delivery($connection, IngestStatus::Failed);
+    $closed = queued_stored_delivery($connection, IngestStatus::Discarded, deliveryId: 'd2');
+
+    $this->artisan('sao:ingest:reprocess', ['--dry-run' => true])
+        ->expectsOutputToContain("#{$failed->id} failed -> failed - [would requeue]")
+        ->doesntExpectOutputToContain("#{$closed->id} ")
+        ->assertSuccessful();
 });

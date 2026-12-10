@@ -99,18 +99,14 @@ final readonly class CodeWebhookIngestService
         foreach ($bindings as $binding) {
             $projectId = $binding->project?->getKey();
 
-            $this->recorder->eachItem(
+            $this->recorder->recordItems(
                 $connection,
                 "{$delivery->delivery_id}#{$binding->getKey()}#",
                 $references,
-                function (CodeReference $reference, string $deliveryId, ?IngestEvent $recorded) use ($connection, $projectId): void {
-                    if ($recorded instanceof IngestEvent) {
-                        return;
-                    }
-
+                function (CodeReference $reference, string $deliveryId) use ($connection, $projectId): IngestEvent {
                     $outcome = $this->writer->write($reference);
 
-                    $this->record($connection, $deliveryId, $this->snapshot($reference, $outcome->changeRefs, $outcome->unknownKeys), $projectId, IngestStatus::Ingested, 'change-refs-recorded');
+                    return $this->record($connection, $deliveryId, $this->snapshot($reference, $outcome->changeRefs, $outcome->unknownKeys), $projectId, IngestStatus::Ingested, 'change-refs-recorded');
                 },
             );
         }
@@ -121,9 +117,9 @@ final readonly class CodeWebhookIngestService
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): void
+    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): IngestEvent
     {
-        IngestEvent::query()->create([
+        return IngestEvent::query()->create([
             'connection_id' => $connection->getKey(),
             'pipeline' => IngestPipeline::Code,
             'delivery_id' => $deliveryId,

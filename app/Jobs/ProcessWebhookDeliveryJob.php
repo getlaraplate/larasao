@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Modules\SAO\Jobs;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
 use Modules\SAO\Ingest\WebhookDeliveryRouter;
@@ -22,7 +26,10 @@ use Throwable;
  * capability ({@see WebhookDeliveryRouter}). It carries the event id, not the
  * body, so a large delivery never travels through the queue.
  *
- * One job per delivery at a time. A delivery that is no longer `received` (or
+ * One job per delivery at a time: the unique lock keeps a second copy out of
+ * the queue, and the overlap guard keeps two copies from running at once even
+ * after that lock expired (a copy that finds the delivery running just ends;
+ * the stale delivery sweep queues it again if it is still unprocessed). A delivery that is no longer `received` (or
  * `failed`, for a `queue:retry`) was processed already and is left alone; a
  * retry after a partial run records only the events the first run did not, as
  * each event is deduped on its own delivery id, so an attempt cut by the
@@ -64,9 +71,42 @@ final class ProcessWebhookDeliveryJob implements ShouldBeUnique, ShouldQueue
         $this->onQueue('default');
     }
 
+    /**
+     * Queue the job of a delivery unless one is already queued or running for
+     * it (its unique lock is held): what a plain dispatch does, telling the
+     * caller which of the two happened.
+     */
+    public static function requeue(int $ingestEventId): bool
+    {
+        $job = new self($ingestEventId);
+        $lock = new UniqueLock(resolve(Cache::class));
+
+        if (! $lock->acquire($job)) {
+            return false;
+        }
+
+        try {
+            resolve(Dispatcher::class)->dispatch($job);
+        } catch (Throwable $exception) {
+            $lock->release($job);
+
+            throw $exception;
+        }
+
+        return true;
+    }
+
     public function uniqueId(): string
     {
         return (string) $this->ingestEventId;
+    }
+
+    /**
+     * @return list<WithoutOverlapping>
+     */
+    public function middleware(): array
+    {
+        return [new WithoutOverlapping((string) $this->ingestEventId)->dontRelease()->expireAfter($this->timeout + 30)];
     }
 
     public function handle(WebhookDeliveryRouter $router): void

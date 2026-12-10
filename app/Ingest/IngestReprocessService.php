@@ -97,22 +97,25 @@ final readonly class IngestReprocessService
     }
 
     /**
-     * Queue an eligible delivery's job again. The outcome reports the status the
-     * row has once the job is queued (already processed on a synchronous queue).
+     * Queue an eligible delivery's job again, unless one is already queued or
+     * running for it. The outcome reports the status the row has once the job is
+     * queued (already processed on a synchronous queue).
      */
     private function requeue(IngestEvent $event, bool $dryRun): ReprocessOutcome
     {
         $before = $event->status;
 
-        if ($dryRun || ! self::isEligible($event)) {
+        if (! self::isEligible($event)) {
             return new ReprocessOutcome($event->id, $before, $before, null, false);
         }
 
-        ProcessWebhookDeliveryJob::dispatch($event->id);
+        if ($dryRun || ! ProcessWebhookDeliveryJob::requeue($event->id)) {
+            return new ReprocessOutcome($event->id, $before, $before, null, false, requeue: true);
+        }
 
         $after = IngestEvent::query()->find($event->id)?->status ?? $before;
 
-        return new ReprocessOutcome($event->id, $before, $after, null, true);
+        return new ReprocessOutcome($event->id, $before, $after, null, true, requeue: true);
     }
 
     private function attempt(IngestEvent $event, bool $dryRun): ReprocessOutcome

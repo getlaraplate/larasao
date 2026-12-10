@@ -6,6 +6,7 @@ namespace Modules\SAO\Console;
 
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
@@ -18,9 +19,9 @@ use Modules\SAO\Models\IngestEvent;
  * recorded them, after a rule, profile or binding was fixed (see
  * {@see IngestReprocessService}). Without an event id it takes every eligible
  * event (`profile` or `logs`, discarded, uncorrelated or failed), narrowed by
- * `--status`, `--connection` and `--since`. A failed push `delivery` (or, with
- * `--status=received`, one received past the stale window) has its processing
- * job queued again instead. `--dry-run` reports what each event
+ * `--status`, `--connection` and `--since`. A push `delivery` that failed, or is
+ * still received past the stale window, has its processing job queued again
+ * instead (a closed one is not taken). `--dry-run` reports what each event
  * would become and writes nothing. Unlike `sao:ingest:replay`, which inspects
  * one event against a chosen profile, this updates the events.
  */
@@ -71,7 +72,17 @@ final class ReprocessIngestEventsCommand extends Command
 
             $query->where('status', $status);
         } elseif ($event_id === null) {
-            $query->whereIn('status', IngestReprocessService::eligibleStatuses());
+            $query->where(static fn (Builder $events): Builder => $events
+                ->where(static fn (Builder $replayable): Builder => $replayable
+                    ->where('pipeline', '!=', IngestPipeline::Delivery)
+                    ->whereIn('status', IngestReprocessService::eligibleStatuses()))
+                ->orWhere(static fn (Builder $deliveries): Builder => $deliveries
+                    ->where('pipeline', IngestPipeline::Delivery)
+                    ->where(static fn (Builder $stuck): Builder => $stuck
+                        ->where('status', IngestStatus::Failed)
+                        ->orWhere(static fn (Builder $stale): Builder => $stale
+                            ->where('status', IngestStatus::Received)
+                            ->where('created_at', '<=', IngestReprocessService::staleDeliveryCutoff())))));
         }
 
         $connection_option = $this->option('connection');
@@ -122,6 +133,9 @@ final class ReprocessIngestEventsCommand extends Command
     private function describe(ReprocessOutcome $outcome, bool $dryRun): string
     {
         $label = match (true) {
+            $outcome->requeue && $dryRun => 'would requeue',
+            $outcome->requeue && $outcome->applied => 'requeued',
+            $outcome->requeue => 'already queued',
             $outcome->applied => 'reprocessed',
             $dryRun && $outcome->before !== $outcome->after => 'would change',
             $dryRun => 'would stay',

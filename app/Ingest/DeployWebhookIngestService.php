@@ -103,18 +103,14 @@ final readonly class DeployWebhookIngestService
                 continue;
             }
 
-            $this->recorder->eachItem(
+            $this->recorder->recordItems(
                 $connection,
                 "{$delivery->delivery_id}#{$binding->getKey()}#",
                 $events,
-                function (DeployEvent $event, string $deliveryId, ?IngestEvent $recorded) use ($connection, $project): void {
-                    if ($recorded instanceof IngestEvent) {
-                        return;
-                    }
-
+                function (DeployEvent $event, string $deliveryId) use ($connection, $project): IngestEvent {
                     $deployment = $this->deploymentIngest->ingest($project, $event, $connection);
 
-                    $this->record($connection, $deliveryId, $this->snapshot($event, $deployment), $project->getKey(), IngestStatus::Ingested, 'deployment-recorded');
+                    return $this->record($connection, $deliveryId, $this->snapshot($event, $deployment), $project->getKey(), IngestStatus::Ingested, 'deployment-recorded');
                 },
             );
         }
@@ -125,9 +121,9 @@ final readonly class DeployWebhookIngestService
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): void
+    private function record(Connection $connection, string $deliveryId, array $payload, ?int $projectId, IngestStatus $status, string $outcome): IngestEvent
     {
-        IngestEvent::query()->create([
+        return IngestEvent::query()->create([
             'connection_id' => $connection->getKey(),
             'pipeline' => IngestPipeline::Deploy,
             'delivery_id' => $deliveryId,
