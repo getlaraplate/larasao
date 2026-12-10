@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Tests\Support\Drivers;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
 use Modules\SAO\Drivers\Support\BindingContext;
@@ -14,6 +15,7 @@ use Modules\SAO\Drivers\Support\NormalizedIssue;
 use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 
 /**
@@ -25,6 +27,18 @@ use Override;
 final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
 {
     public int $pageReads = 0;
+
+    /**
+     * The `updatedSince` argument of every list() call, in order.
+     *
+     * @var list<CarbonImmutable|null>
+     */
+    public array $updatedSinceSeen = [];
+
+    /**
+     * The 1-based read that answers as a rate-limited remote (429), or null for never.
+     */
+    public ?int $unavailableOnRead = null;
 
     public function __construct(private readonly int $total = 3) {}
 
@@ -74,9 +88,14 @@ final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         $this->pageReads++;
+        $this->updatedSinceSeen[] = $updatedSince;
+
+        if ($this->unavailableOnRead === $this->pageReads) {
+            throw new RemoteUnavailableException('rate limited', 429, 7);
+        }
 
         $index = $cursor === null ? 0 : (int) $cursor;
         $number = $index + 1;

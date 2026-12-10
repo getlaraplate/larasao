@@ -62,7 +62,50 @@ final readonly class TrackerImportService
         private IssueSyncService $sync,
     ) {}
 
+    /**
+     * Walks the whole import in this process, one persisted page at a time, up to
+     * the per-invocation page cap. The queued path runs one {@see importPage()} per
+     * job instead.
+     */
     public function import(ProjectBinding $binding, ImportScope $scope): TrackerImportReport
+    {
+        if ($binding->capability !== Capability::Issues) {
+            return TrackerImportReport::skipped();
+        }
+
+        $run = $this->startRun($binding, $scope);
+        $report = TrackerImportReport::skipped();
+        $pagesThisInvocation = 0;
+
+        while ($run->status === ImportRunStatus::Running) {
+            if ($pagesThisInvocation >= self::MAX_PAGES_PER_INVOCATION) {
+                $run->truncated = true;
+                $run->save();
+
+                return $this->report($run);
+            }
+
+            $report = $this->importPage($binding, $run);
+            $pagesThisInvocation++;
+
+            if (! $report->processed) {
+                return $report;
+            }
+        }
+
+        return $report;
+    }
+
+    /**
+     * Imports exactly one page of the run: reads the page at the run's cursor,
+     * upserts its issues, and only then persists the next cursor with the counts.
+     * A crash before that save re-reads this same page on the next attempt and
+     * skips nothing; the page is idempotent (links are matched by remote id, and a
+     * ticket is created with its link in one transaction), so the re-run adds no
+     * duplicate. The run flips to {@see ImportRunStatus::Completed} when the page
+     * had no successor.
+     */
+    public function importPage(ProjectBinding $binding, ImportRun $run): TrackerImportReport
     {
         if ($binding->capability !== Capability::Issues) {
             return TrackerImportReport::skipped();
@@ -76,55 +119,63 @@ final readonly class TrackerImportService
 
         $context = $binding->bindingContext($this->resolver);
         $history = $driver instanceof IssueHistoryCapability ? $driver : null;
-        $run = $this->runFor($binding, $scope);
+        $scope = $run->scope;
 
-        $cursor = $run->cursor;
-        $pagesThisInvocation = 0;
-        $truncated = false;
+        $page = $driver->list($context, $run->cursor);
+        $run->pages++;
 
-        do {
-            if ($pagesThisInvocation >= self::MAX_PAGES_PER_INVOCATION) {
-                $truncated = true;
+        $links = $this->sync->preloadLinks($binding, $page->items);
 
-                break;
+        foreach ($page->items as $issue) {
+            if ($scope === ImportScope::Open && $this->isTerminal($binding, $issue)) {
+                $run->filtered_count++;
+
+                continue;
             }
 
-            $page = $driver->list($context, $cursor);
-            $pagesThisInvocation++;
-            $run->pages++;
+            $outcome = $this->sync->import($binding, $issue, $links);
 
-            foreach ($page->items as $issue) {
-                if ($scope === ImportScope::Open && $this->isTerminal($binding, $issue)) {
-                    $run->filtered_count++;
+            match ($outcome) {
+                SyncOutcome::Created => $run->created_count++,
+                SyncOutcome::Updated => $run->updated_count++,
+                default => $run->skipped_count++,
+            };
 
-                    continue;
-                }
-
-                $outcome = $this->sync->import($binding, $issue);
-
-                match ($outcome) {
-                    SyncOutcome::Created => $run->created_count++,
-                    SyncOutcome::Updated => $run->updated_count++,
-                    default => $run->skipped_count++,
-                };
-
-                if ($history !== null && $outcome !== SyncOutcome::NotFound) {
-                    [$comments, $attachments] = $this->importHistory($history, $context, $binding, $issue);
-                    $run->comment_count += $comments;
-                    $run->attachment_count += $attachments;
-                }
+            if ($history !== null && $outcome !== SyncOutcome::NotFound) {
+                [$comments, $attachments] = $this->importHistory($history, $context, $binding, $issue, $links);
+                $run->comment_count += $comments;
+                $run->attachment_count += $attachments;
             }
+        }
 
-            $cursor = $page->nextCursor;
-            $run->cursor = $cursor;
-            $run->truncated = false;
-            $run->save();
-        } while ($cursor !== null);
+        $run->cursor = $page->nextCursor;
+        $run->truncated = false;
 
-        $run->truncated = $truncated;
-        $run->status = $truncated ? ImportRunStatus::Running : ImportRunStatus::Completed;
+        if ($page->nextCursor === null) {
+            $run->status = ImportRunStatus::Completed;
+        }
+
         $run->save();
 
+        return $this->report($run);
+    }
+
+    /**
+     * The resumable run for this (binding, scope): the still-`Running` one if an
+     * earlier invocation was interrupted, otherwise a fresh run. A completed run is
+     * never reused, so re-importing a finished migration re-walks deterministically.
+     */
+    public function startRun(ProjectBinding $binding, ImportScope $scope): ImportRun
+    {
+        return ImportRun::query()->firstOrCreate([
+            'binding_id' => $binding->getKey(),
+            'scope' => $scope,
+            'status' => ImportRunStatus::Running,
+        ]);
+    }
+
+    private function report(ImportRun $run): TrackerImportReport
+    {
         return new TrackerImportReport(
             processed: true,
             created: $run->created_count,
@@ -139,31 +190,18 @@ final readonly class TrackerImportService
     }
 
     /**
-     * The resumable run for this (binding, scope): the still-`Running` one if an
-     * earlier invocation was interrupted, otherwise a fresh run. A completed run is
-     * never reused, so re-importing a finished migration re-walks deterministically.
-     */
-    private function runFor(ProjectBinding $binding, ImportScope $scope): ImportRun
-    {
-        return ImportRun::query()->firstOrCreate([
-            'binding_id' => $binding->getKey(),
-            'scope' => $scope,
-            'status' => ImportRunStatus::Running,
-        ]);
-    }
-
-    /**
      * Import one issue's comments and attachments onto its SAO ticket, both
      * idempotent by the tracker's stable remote ids.
      *
      * @param  array<string, mixed>  $issue
+     * @param  array<string, TicketLink>  $links  The page's links as they were before this issue was imported.
      * @return array{0: int, 1: int} [comments imported, attachments imported]
      */
-    private function importHistory(IssueHistoryCapability $history, BindingContext $context, ProjectBinding $binding, array $issue): array
+    private function importHistory(IssueHistoryCapability $history, BindingContext $context, ProjectBinding $binding, array $issue, array $links): array
     {
         $remoteId = self::stringOr($issue['remote_id'] ?? null);
 
-        $link = TicketLink::query()
+        $link = $links[$remoteId] ?? TicketLink::query()
             ->where('connection_id', $binding->connection_id)
             ->where('remote_id', $remoteId)
             ->first();

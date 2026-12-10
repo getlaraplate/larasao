@@ -9,6 +9,7 @@ use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\SAO\Models\Deployment;
+use Modules\SAO\Models\FixPresence;
 use Modules\SAO\Models\IngestEvent;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\SignalOccurrence;
@@ -61,6 +62,22 @@ final readonly class RetentionService
         $query = Deployment::query()
             ->where('started_at', '<', $this->cutoff($days))
             ->when($latestIds !== [], fn (Builder $builder): Builder => $builder->whereNotIn('id', $latestIds));
+
+        return $this->purge($query->toBase(), $dryRun);
+    }
+
+    /**
+     * Prune fix presences about a commit the environment no longer runs: each
+     * deploy supersedes the answers of the previous commit, and nothing reads
+     * them again. An environment that reports no commit keeps its rows.
+     */
+    public function pruneSupersededFixPresences(bool $dryRun): int
+    {
+        $query = FixPresence::query()
+            ->withTrashed()
+            ->whereHas('environment', static fn (Builder $environment): Builder => $environment
+                ->whereNotNull('current_commit')
+                ->whereColumn($environment->qualifyColumn('current_commit'), '!=', (new FixPresence)->qualifyColumn('deployed_commit')));
 
         return $this->purge($query->toBase(), $dryRun);
     }

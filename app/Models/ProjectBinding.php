@@ -39,6 +39,7 @@ use Override;
  * @property array<string, string>|null $status_map Remote status name → canonical category
  * @property array<string, string>|null $priority_map
  * @property array<string, mixed>|null $config Binding-scoped non-secret configuration
+ * @property \Carbon\CarbonImmutable|null $issues_synced_until Poll watermark: start of the last inbound poll that walked every page
  */
 final class ProjectBinding extends Model implements IsPartOfParent
 {
@@ -209,6 +210,7 @@ final class ProjectBinding extends Model implements IsPartOfParent
             'status_map' => 'array',
             'priority_map' => 'array',
             'config' => 'array',
+            'issues_synced_until' => 'datetime',
         ];
     }
 }

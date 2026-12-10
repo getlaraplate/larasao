@@ -4,40 +4,60 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Jobs;
 
+use DateTimeInterface;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\RateLimited;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Services\FixPresenceService;
 
 /**
- * Checks the fix presences one change affects: every fix of a project against an
- * environment whose `current_commit` changed ({@see self::forEnvironment()}), or one
- * fixing change ref against every environment of its project
- * ({@see self::forChangeRef()}). It carries an id, not the model, so a record
- * deleted before the job runs makes it a no-op instead of a failure.
+ * Checks the fix presences one change affects, in three shapes:
  *
- * Dispatched after commit by the `Environment` and `ChangeRef` `created` and
- * `updated` hooks. Rerunning it is safe: a known answer is not asked again.
+ * - {@see self::forEnvironment()}: an environment whose `current_commit` changed.
+ *   It asks nothing of the VCS; it splits the project's pending fixes into
+ *   {@see self::forChangeRefs()} jobs of 50.
+ * - {@see self::forChangeRefs()}: up to 50 fixes against one environment, the only
+ *   shape that spends VCS calls in bulk.
+ * - {@see self::forChangeRef()}: one new fixing change ref against every
+ *   environment of its project.
+ *
+ * Every shape is unique per its target until it starts processing, so a flood of
+ * saves queues one waiting job, yet a change arriving mid-run still queues a new
+ * one. The jobs that call the VCS pass through the `sao-vcs` rate limiter and are
+ * released, not failed, when it is full. Ids, not models, are carried: a record
+ * deleted before the job runs makes it a no-op. Rerunning is safe: a known answer
+ * is not asked again.
  */
-final class CheckFixPresenceJob implements ShouldQueue
+final class CheckFixPresenceJob implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
     use Dispatchable;
     use InteractsWithQueue;
     use Queueable;
 
-    public int $tries = 3;
+    /**
+     * Below the Horizon default supervisor timeout (90s).
+     */
+    public int $timeout = 80;
+
+    public int $maxExceptions = 3;
 
     /**
      * @var array<int, int>
      */
     public array $backoff = [30, 120, 300];
 
+    /**
+     * @param  list<int>  $changeRefIds
+     */
     private function __construct(
         public readonly ?int $environmentId,
         public readonly ?int $changeRefId,
+        public readonly array $changeRefIds = [],
     ) {}
 
     public static function forEnvironment(int $id): self
@@ -50,14 +70,59 @@ final class CheckFixPresenceJob implements ShouldQueue
         return new self(environmentId: null, changeRefId: $id);
     }
 
+    /**
+     * @param  list<int>  $changeRefIds
+     */
+    public static function forChangeRefs(int $environmentId, array $changeRefIds): self
+    {
+        return new self(environmentId: $environmentId, changeRefId: null, changeRefIds: array_values($changeRefIds));
+    }
+
+    public function uniqueId(): string
+    {
+        if ($this->changeRefIds !== []) {
+            return 'sao-fix-presence:env:' . $this->environmentId . ':refs:' . md5(implode(',', $this->changeRefIds));
+        }
+
+        return $this->environmentId !== null
+            ? 'sao-fix-presence:env:' . $this->environmentId
+            : 'sao-fix-presence:ref:' . $this->changeRefId;
+    }
+
+    /**
+     * Rate-limit releases would exhaust a fixed number of tries, so the deadline decides.
+     */
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addHours(6);
+    }
+
+    /**
+     * @return list<RateLimited>
+     */
+    public function middleware(): array
+    {
+        $spendsVcsCalls = $this->changeRefIds !== [] || $this->changeRefId !== null;
+
+        return $spendsVcsCalls ? [new RateLimited('sao-vcs')] : [];
+    }
+
     public function handle(FixPresenceService $service): void
     {
         if ($this->environmentId !== null) {
             $environment = Environment::query()->find($this->environmentId);
 
-            if ($environment instanceof Environment) {
-                $service->checkEnvironment($environment);
+            if (! $environment instanceof Environment) {
+                return;
             }
+
+            if ($this->changeRefIds !== []) {
+                $service->checkChangeRefsInEnvironment($environment, $this->changeRefIds);
+
+                return;
+            }
+
+            $service->dispatchEnvironmentChecks($environment);
 
             return;
         }

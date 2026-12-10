@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Tests\Support\Conformance;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
 use Modules\SAO\Drivers\Support\BindingContext;
 
@@ -16,6 +17,7 @@ final class IssuesConformance
     public static function assert(IssuesCapability $driver, BindingContext $context): void
     {
         self::assertPaginatesBeyondOnePage($driver, $context);
+        self::assertAcceptsUpdatedSince($driver, $context);
         self::assertLookup($driver, $context);
         self::assertWrites($driver, $context);
         self::assertStatusTranslationUsesTheMap($driver);
@@ -42,6 +44,15 @@ final class IssuesConformance
         expect($pages)->toBeGreaterThan(1)
             ->and($ids)->toBe(array_values(array_unique($ids)))
             ->and($ids)->not->toContain(null);
+    }
+
+    private static function assertAcceptsUpdatedSince(IssuesCapability $driver, BindingContext $context): void
+    {
+        $page = $driver->list($context, null, CarbonImmutable::now()->subDay());
+
+        // A driver that can filter by update time may return less, one that cannot returns all; either is a valid page.
+        expect($page->items)->toBeArray()
+            ->and(array_column($page->items, 'remote_id'))->not->toContain(null);
     }
 
     private static function assertLookup(IssuesCapability $driver, BindingContext $context): void

@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\SAO\Exceptions;
+
+use Illuminate\Http\Client\Response;
+use RuntimeException;
+
+/**
+ * The remote tracker or VCS refused to answer right now: rate limited (429) or
+ * failing on its side (5xx). A page walk that meets it must stop where it is and
+ * be retried later, never read the error body as an empty page and carry on, so
+ * the cursor or watermark behind it does not advance.
+ */
+final class RemoteUnavailableException extends RuntimeException
+{
+    public function __construct(string $message, public readonly int $status, public readonly ?int $retryAfterSeconds = null)
+    {
+        parent::__construct($message);
+    }
+
+    /**
+     * Throws when the response is a 429 or a 5xx; returns otherwise.
+     */
+    public static function throwIfUnavailable(Response $response): void
+    {
+        $status = $response->status();
+
+        if ($status !== 429 && $status < 500) {
+            return;
+        }
+
+        $retryAfter = $response->header('Retry-After');
+
+        throw new self(
+            "The remote answered HTTP {$status}.",
+            $status,
+            is_numeric($retryAfter) ? max(1, (int) $retryAfter) : null,
+        );
+    }
+}

@@ -143,6 +143,16 @@ return [
         'closed_project_days' => (int) env('SAO_RETENTION_CLOSED_PROJECT_DAYS', 30),
     ],
 
+    // Fix presence (FixPresenceService). Only fixes of tickets still open, or
+    // closed within `lookback_days`, are checked against an environment; older
+    // answers are history nobody acts on. The checks run in unique queued jobs of
+    // 50 fixes each, throttled to `vcs_rate_per_minute` VCS calls per minute across
+    // all workers (the `sao-vcs` rate limiter).
+    'fix_presence' => [
+        'lookback_days' => (int) env('SAO_FIX_PRESENCE_LOOKBACK_DAYS', 90),
+        'vcs_rate_per_minute' => (int) env('SAO_VCS_RATE_PER_MINUTE', 120),
+    ],
+
     'drivers' => [
         // list<class-string<Modules\SAO\Drivers\Contracts\DriverInterface>>
         'registered' => [

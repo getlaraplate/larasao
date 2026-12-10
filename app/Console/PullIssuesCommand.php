@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\SyncOutcome;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\ProjectBinding;
 use Modules\SAO\Services\IssueSyncPoller;
 
@@ -54,7 +55,13 @@ final class PullIssuesCommand extends Command
         $rows = [];
 
         foreach ($bindings as $binding) {
-            $report = $poller->poll($binding);
+            try {
+                $report = $poller->poll($binding);
+            } catch (RemoteUnavailableException $exception) {
+                $this->warn("Binding [{$binding->getKey()}] skipped, to be retried by the next poll: {$exception->getMessage()}");
+
+                continue;
+            }
 
             if (! $report->processed) {
                 continue;

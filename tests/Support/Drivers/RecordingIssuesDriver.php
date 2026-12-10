@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Tests\Support\Drivers;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
 use Modules\SAO\Drivers\Support\BindingContext;
@@ -92,7 +93,7 @@ final class RecordingIssuesDriver implements DriverInterface, IssuesCapability
     }
 
     #[Override]
-    public function list(BindingContext $context, ?string $cursor = null): Page
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page
     {
         return new Page(array_values($this->remote), nextCursor: null);
     }

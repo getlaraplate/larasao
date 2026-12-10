@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Services;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Data\SyncReport;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
 use Modules\SAO\Drivers\DriverRegistry;
@@ -21,6 +22,14 @@ use Modules\SAO\Models\ProjectBinding;
  * that never terminates, and hitting it is reported (never a silent stop). A
  * binding that does not sync inbound, or whose driver is not an issues driver,
  * is reported as unprocessed rather than touched.
+ *
+ * The poll is incremental. The binding's `issues_synced_until` watermark is the
+ * start time of the last poll that walked every page; the next poll hands it to
+ * the driver as `updatedSince`, so a driver that can filter returns only what
+ * changed. The watermark advances only once the walk is complete, so a crash or a
+ * truncated walk re-reads from the old one: the reconcile is idempotent by
+ * `TicketLink`, and nothing is ever skipped. Each page's links are loaded with
+ * their tickets in two queries rather than one lookup per issue.
  */
 final readonly class IssueSyncPoller
 {
@@ -45,6 +54,10 @@ final readonly class IssueSyncPoller
         }
 
         $context = $binding->bindingContext($this->resolver);
+        $startedAt = CarbonImmutable::now();
+        $updatedSince = $binding->issues_synced_until === null
+            ? null
+            : CarbonImmutable::instance($binding->issues_synced_until);
 
         $outcomes = [];
         $pages = 0;
@@ -58,17 +71,58 @@ final readonly class IssueSyncPoller
                 break;
             }
 
-            $page = $driver->list($context, $cursor);
+            $page = $driver->list($context, $cursor, $updatedSince);
             $pages++;
 
-            foreach ($page->items as $issue) {
-                $outcome = $this->sync->reconcile($binding, $issue);
+            $items = $this->distinctByRemoteId($page->items);
+            $links = $this->sync->preloadLinks($binding, $items);
+
+            foreach ($items as $issue) {
+                $outcome = $this->sync->reconcile($binding, $issue, $links);
                 $outcomes[$outcome->value] = ($outcomes[$outcome->value] ?? 0) + 1;
             }
 
             $cursor = $page->nextCursor;
         } while ($cursor !== null);
 
+        if (! $truncated) {
+            $this->advanceWatermark($binding, $startedAt);
+        }
+
         return new SyncReport($outcomes, $pages, processed: true, truncated: $truncated);
+    }
+
+    private function advanceWatermark(ProjectBinding $binding, CarbonImmutable $until): void
+    {
+        ProjectBinding::query()->whereKey($binding->getKey())->update(['issues_synced_until' => $until]);
+
+        $binding->setAttribute('issues_synced_until', $until);
+        $binding->syncOriginalAttribute('issues_synced_until');
+    }
+
+    /**
+     * A page that lists one remote issue twice would otherwise create it twice,
+     * since the preloaded links cannot see the first copy.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     */
+    private function distinctByRemoteId(array $items): array
+    {
+        $seen = [];
+        $distinct = [];
+
+        foreach ($items as $item) {
+            $remoteId = (string) ($item['remote_id'] ?? '');
+
+            if ($remoteId !== '' && isset($seen[$remoteId])) {
+                continue;
+            }
+
+            $seen[$remoteId] = true;
+            $distinct[] = $item;
+        }
+
+        return $distinct;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Drivers\Contracts;
 
+use Carbon\CarbonImmutable;
 use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\Page;
 
@@ -20,7 +21,13 @@ interface IssuesCapability
      */
     public function lookup(BindingContext $context, string $remoteId): ?array;
 
-    public function list(BindingContext $context, ?string $cursor = null): Page;
+    /**
+     * One page of the tracker's issues. A driver whose API can filter by update
+     * time returns only the issues changed at or after `$updatedSince` (the poll
+     * watermark); one that cannot ignores it and returns everything, which the
+     * idempotent reconcile absorbs.
+     */
+    public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page;
 
     /**
      * @param  array<string, mixed>  $attributes
