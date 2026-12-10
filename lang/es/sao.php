@@ -228,6 +228,7 @@ return [
     'help' => [
         'bindingCapability' => 'Debe ser una capacidad que ofrece la conexión elegida.',
         'chooseAProject' => 'Elige un proyecto',
+        'boardMore' => ':count más sin mostrar (:shown de :total). Acota la vista en la lista de tickets.',
         'conditionConfig' => 'p. ej. days = 14 para las condiciones basadas en duración.',
         'conditions' => 'Deben cumplirse todas las condiciones (Y). Un conjunto vacío nunca cierra.',
         'connectionCapabilities' => 'Debe ser un subconjunto de lo que declara el controlador elegido.',

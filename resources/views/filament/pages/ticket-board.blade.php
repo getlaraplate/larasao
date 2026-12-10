@@ -4,6 +4,7 @@
     </form>
 
     @php($columns = $this->columns())
+    @php($transitions = $this->transitionsByTypeAndStatus())
 
     @if ($columns->isEmpty())
         <x-filament::section>
@@ -21,12 +22,12 @@
                             {{ $column->status->name }}
                         </span>
                         <span class="rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">
-                            {{ $column->tickets->count() }}
+                            {{ $column->total }}
                         </span>
                     </div>
 
                     @foreach ($column->tickets as $ticket)
-                        @php($moves = $this->transitionsFor($ticket->id))
+                        @php($moves = $transitions[$ticket->ticket_type_id][$ticket->ticket_status_id] ?? [])
                         <div wire:key="card-{{ $ticket->id }}"
                              class="rounded-lg bg-white p-3 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
                             <div class="flex items-center justify-between gap-2">
@@ -61,6 +62,12 @@
                             @endif
                         </div>
                     @endforeach
+
+                    @if ($column->hiddenCount() > 0)
+                        <p class="px-1 text-xs text-gray-500 dark:text-gray-400">
+                            {{ __('sao.help.boardMore', ['count' => $column->hiddenCount(), 'shown' => $column->tickets->count(), 'total' => $column->total]) }}
+                        </p>
+                    @endif
                 </div>
             @endforeach
         </div>

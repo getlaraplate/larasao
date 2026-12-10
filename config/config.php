@@ -5,6 +5,12 @@ declare(strict_types=1);
 return [
     'name' => 'SAO',
 
+    // Ticket board: the most cards one status column renders; the column header
+    // still shows the real total and a footer says how many are not shown.
+    'board' => [
+        'max_cards_per_column' => (int) env('SAO_BOARD_MAX_CARDS_PER_COLUMN', 100),
+    ],
+
     // Driver framework (phase 3a). The registry is open: a driver is registered
     // code, a connection is a configured instance of it. Register a driver by
     // listing its class here, or from any service provider's boot() via

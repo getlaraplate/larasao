@@ -228,6 +228,7 @@ return [
     'help' => [
         'bindingCapability' => 'Must be a capability the chosen connection exposes.',
         'chooseAProject' => 'Choose a project',
+        'boardMore' => ':count more not shown (:shown of :total). Narrow the view in the ticket list.',
         'conditionConfig' => 'e.g. days = 14 for the duration-based conditions.',
         'conditions' => 'All conditions must hold (AND). An empty set never closes.',
         'connectionCapabilities' => 'Must be a subset of what the chosen driver declares.',

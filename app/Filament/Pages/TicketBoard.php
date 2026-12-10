@@ -19,7 +19,6 @@ use Modules\SAO\Exceptions\TransitionNotAllowedException;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\Ticket;
 use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\WorkflowTransition;
 use Modules\SAO\Services\TicketBoardService;
 use Modules\SAO\Services\TicketQueryService;
 use Modules\SAO\Services\WorkflowService;
@@ -57,6 +56,11 @@ final class TicketBoard extends Page
 
     #[Override]
     protected string $view = 'sao::filament.pages.ticket-board';
+
+    /**
+     * Per-request memo of the selected project, so columns and transitions share one lookup.
+     */
+    private ?Project $resolvedProject = null;
 
     public static function getSlug(?\Filament\Panel $panel = null): string
     {
@@ -96,13 +100,7 @@ final class TicketBoard extends Page
      */
     public function columns(): Collection
     {
-        $projectId = $this->resolveProjectId();
-
-        if ($projectId === null) {
-            return collect();
-        }
-
-        $project = Project::query()->find($projectId);
+        $project = $this->currentProject();
 
         if (! $project instanceof Project) {
             return collect();
@@ -112,22 +110,18 @@ final class TicketBoard extends Page
     }
 
     /**
-     * The transitions a given ticket may take right now, for the card menu.
+     * The moves each card menu offers, resolved once per render for the whole
+     * project: `[ticket type id => [from status id => [to status id => label]]]`.
      *
-     * @return array<int, string>
+     * @return array<int, array<int, array<int, string>>>
      */
-    public function transitionsFor(int $ticketId): array
+    public function transitionsByTypeAndStatus(): array
     {
-        $ticket = app(TicketQueryService::class)->visible()->find($ticketId);
+        $project = $this->currentProject();
 
-        if (! $ticket instanceof Ticket) {
-            return [];
-        }
-
-        return app(WorkflowService::class)
-            ->availableTransitions($ticket)
-            ->mapWithKeys(static fn (WorkflowTransition $transition): array => [$transition->to_status_id => $transition->label])
-            ->all();
+        return $project instanceof Project
+            ? app(TicketBoardService::class)->transitionsByTypeAndStatus($project)
+            : [];
     }
 
     public function move(int $ticketId, int $toStatusId): void
@@ -162,6 +156,21 @@ final class TicketBoard extends Page
     public function getTitle(): string
     {
         return (string) __('sao.pages.board');
+    }
+
+    private function currentProject(): ?Project
+    {
+        $projectId = $this->resolveProjectId();
+
+        if ($projectId === null) {
+            return null;
+        }
+
+        if ($projectId !== $this->resolvedProject?->getKey()) {
+            $this->resolvedProject = Project::query()->find($projectId);
+        }
+
+        return $this->resolvedProject;
     }
 
     private function resolveProjectId(): ?int

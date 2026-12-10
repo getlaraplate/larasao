@@ -79,6 +79,7 @@ floored at 1 where they are read, so a stored `0` behaves as `1`; the one except
 
 | Setting | Default | Purpose |
 |---------|---------|---------|
+| `board.max_cards_per_column` | `100` | Most cards one status column of the ticket board renders (read as at least `1`); the column header keeps the real total and a footer says how many are not shown. |
 | `signals.max_occurrences_per_window` | `1000` | Per-group occurrence cap within the rolling window (loop protection, layer 2); `0` or a negative value disables the cap. |
 | `signals.window_minutes` | `60` | Length of that rolling window, in minutes. |
 | `signals.auto_open.enabled` | `false` | Whether `sao:signals:auto-open` is registered on the scheduler (read when a console process boots). The command is always runnable manually. |
@@ -95,6 +96,7 @@ Environment variables (all optional; the defaults are production-safe):
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
+| `SAO_BOARD_MAX_CARDS_PER_COLUMN` | `100` | Cards per status column on the ticket board (config `sao.board.max_cards_per_column`). |
 | `SAO_SYNC_ENABLED` | `true` | Whether `sao:sync:issues` is registered on the scheduler. Set `false` to keep inbound polling manual-only. |
 | `SAO_SYNC_CRON` | `0 * * * *` | Cron expression for the scheduled inbound issue poll. |
 | `SAO_HEALTH_SCHEDULE` | `false` | Whether `sao:connection:health` runs on the scheduler. The command is always runnable manually. |
