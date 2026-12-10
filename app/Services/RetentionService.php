@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Modules\SAO\Services;
 
 use Carbon\CarbonInterface;
-use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Modules\SAO\Models\Deployment;
 use Modules\SAO\Models\FixPresence;
 use Modules\SAO\Models\IngestEvent;
@@ -28,10 +28,12 @@ use Modules\SAO\Models\Ticket;
  */
 final readonly class RetentionService
 {
+    private const int DELETE_CHUNK_SIZE = 5000;
+
     public function pruneSignalOccurrences(int $days, bool $dryRun): int
     {
         return $this->purge(
-            SignalOccurrence::query()->where('occurred_at', '<', $this->cutoff($days))->toBase(),
+            SignalOccurrence::query()->where('occurred_at', '<', $this->cutoff($days)),
             $dryRun,
         );
     }
@@ -39,7 +41,7 @@ final readonly class RetentionService
     public function pruneIngestEvents(int $days, bool $dryRun): int
     {
         return $this->purge(
-            IngestEvent::query()->where('created_at', '<', $this->cutoff($days))->toBase(),
+            IngestEvent::query()->where('created_at', '<', $this->cutoff($days)),
             $dryRun,
         );
     }
@@ -63,7 +65,7 @@ final readonly class RetentionService
             ->where('started_at', '<', $this->cutoff($days))
             ->when($latestIds !== [], fn (Builder $builder): Builder => $builder->whereNotIn('id', $latestIds));
 
-        return $this->purge($query->toBase(), $dryRun);
+        return $this->purge($query, $dryRun);
     }
 
     /**
@@ -79,7 +81,7 @@ final readonly class RetentionService
                 ->whereNotNull('current_commit')
                 ->whereColumn($environment->qualifyColumn('current_commit'), '!=', (new FixPresence)->qualifyColumn('deployed_commit')));
 
-        return $this->purge($query->toBase(), $dryRun);
+        return $this->purge($query, $dryRun);
     }
 
     /**
@@ -99,9 +101,9 @@ final readonly class RetentionService
         }
 
         $removed = 0;
-        $removed += $this->purge(\Modules\SAO\Models\Signal::query()->whereIn('project_id', $projectIds)->toBase(), $dryRun);
-        $removed += $this->purge(IngestEvent::query()->whereIn('project_id', $projectIds)->toBase(), $dryRun);
-        $removed += $this->purge(Deployment::query()->whereIn('project_id', $projectIds)->toBase(), $dryRun);
+        $removed += $this->purge(\Modules\SAO\Models\Signal::query()->whereIn('project_id', $projectIds), $dryRun);
+        $removed += $this->purge(IngestEvent::query()->whereIn('project_id', $projectIds), $dryRun);
+        $removed += $this->purge(Deployment::query()->whereIn('project_id', $projectIds), $dryRun);
         $removed += $this->purgeTickets($projectIds, $dryRun);
 
         return $removed;
@@ -134,9 +136,37 @@ final readonly class RetentionService
         return $removed;
     }
 
-    private function purge(QueryBuilder $query, bool $dryRun): int
+    /**
+     * Deletes in bounded statements: each round finds the key that closes the next
+     * chunk and deletes up to it, so a purge of millions of rows never runs as one
+     * statement and never binds a list of ids. The last round, with fewer rows left
+     * than a chunk, deletes the rest.
+     *
+     * @param  Builder<Model>  $query
+     */
+    private function purge(Builder $query, bool $dryRun): int
     {
-        return $dryRun ? $query->count() : $query->delete();
+        $base = $query->toBase();
+
+        if ($dryRun) {
+            return $base->count();
+        }
+
+        $key = $query->getModel()->getQualifiedKeyName();
+        $removed = 0;
+
+        do {
+            $boundary = (clone $base)->orderBy($key)->offset(self::DELETE_CHUNK_SIZE - 1)->limit(1)->value($key);
+            $statement = clone $base;
+
+            if ($boundary !== null) {
+                $statement->where($key, '<=', $boundary);
+            }
+
+            $removed += $statement->delete();
+        } while ($boundary !== null);
+
+        return $removed;
     }
 
     private function cutoff(int $days): CarbonInterface

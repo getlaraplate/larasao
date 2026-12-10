@@ -6,6 +6,7 @@ namespace Modules\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\SAO\Enums\ClosureAction;
 use Modules\SAO\Enums\StatusCategory;
 use Modules\SAO\Models\ClosurePolicy;
@@ -38,11 +39,11 @@ final class RunClosureCommand extends Command
         $reportingEnvironment = $this->option('env');
         $env = is_string($reportingEnvironment) && $reportingEnvironment !== '' ? $reportingEnvironment : null;
 
-        $projectIds = ClosurePolicy::query()->where('is_active', true)->pluck('project_id')->unique()->all();
+        $policiesByProject = ClosurePolicy::query()->where('is_active', true)->get()->groupBy('project_id');
 
         $query = Ticket::query()
-            ->with('project')
-            ->whereIn('project_id', $projectIds)
+            ->with(['project', 'status'])
+            ->whereIn('project_id', $policiesByProject->keys()->all())
             ->whereHas('status', static fn (Builder $status): Builder => $status->whereNotIn('category', [
                 StatusCategory::Closed->value,
                 StatusCategory::Rejected->value,
@@ -54,18 +55,19 @@ final class RunClosureCommand extends Command
             $query->whereHas('project', static fn (Builder $project): Builder => $project->where('name', $name));
         }
 
-        $tickets = $query->get();
-
+        $evaluated = 0;
         $proposed = 0;
         $closed = 0;
 
-        foreach ($tickets as $ticket) {
-            foreach ($coordinator->forTicket($ticket, $env) as $audit) {
+        $query->chunkById(200, function (Collection $tickets) use ($coordinator, $env, $policiesByProject, &$evaluated, &$proposed, &$closed): void {
+            $evaluated += $tickets->count();
+
+            foreach ($coordinator->forTickets($tickets, $env, $policiesByProject) as $audit) {
                 $audit->action === ClosureAction::Close ? $closed++ : $proposed++;
             }
-        }
+        });
 
-        $this->info("Closure evaluated {$tickets->count()} ticket(s): {$closed} closed, {$proposed} proposed.");
+        $this->info("Closure evaluated {$evaluated} ticket(s): {$closed} closed, {$proposed} proposed.");
 
         return self::SUCCESS;
     }

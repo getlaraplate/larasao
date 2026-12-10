@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SAO\Services;
 
 use Carbon\CarbonInterface;
+use Modules\SAO\Closure\ClosureContext;
 use Modules\SAO\Closure\ClosureEvaluator;
 use Modules\SAO\Data\ChangeContext;
 use Modules\SAO\Enums\ClosureAction;
@@ -41,8 +42,9 @@ final class ClosureApplicationService
         ClosurePolicy $policy,
         ?string $reportingEnvironment = null,
         ?CarbonInterface $now = null,
+        ?ClosureContext $context = null,
     ): ?ClosureAudit {
-        $context = $this->contextResolver->forTicket($ticket, $reportingEnvironment, $now);
+        $context ??= $this->contextResolver->forTicket($ticket, $reportingEnvironment, $now);
         $decision = $this->evaluator->evaluate($policy, $context);
 
         if (! $decision->satisfied || $decision->action === ClosureAction::NotifyOnly) {
@@ -54,6 +56,15 @@ final class ClosureApplicationService
         }
 
         return $this->audits->record($ticket, $decision, $reportingEnvironment, $policy);
+    }
+
+    /**
+     * The context a ticket's policies are evaluated against, resolved once so every
+     * policy of the ticket shares it.
+     */
+    public function contextFor(Ticket $ticket, ?string $reportingEnvironment = null, ?CarbonInterface $now = null): ClosureContext
+    {
+        return $this->contextResolver->forTicket($ticket, $reportingEnvironment, $now);
     }
 
     /**

@@ -153,7 +153,7 @@ final class InMemoryDriver implements DriverInterface, IssuesCapability, Release
     }
 
     #[Override]
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
         return $this->tags[0] ?? null;
     }

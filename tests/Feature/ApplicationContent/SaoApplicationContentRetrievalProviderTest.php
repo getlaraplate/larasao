@@ -86,7 +86,7 @@ function sao_retrieval_authorization(): ApplicationContentAuthorization
  * @param  list<array{id: string, score: float, source?: array<string, mixed>}>  $hits
  * @param  array<string, mixed>  $meta
  */
-function sao_retrieval_provider_with_hits(array $hits, array $meta = []): SaoApplicationContentRetrievalProvider
+function sao_retrieval_provider_with_hits(array $hits, array $meta = [], ?Throwable $failure = null): SaoApplicationContentRetrievalProvider
 {
     $hits = array_map(static function (array $hit): array {
         $hit['source'] = array_merge(['connection' => 'default'], $hit['source'] ?? []);
@@ -101,7 +101,7 @@ function sao_retrieval_provider_with_hits(array $hits, array $meta = []): SaoApp
     config()->set('scout.driver', 'sao-application-content-test');
 
     $ensemble = Mockery::mock(EnsembleSearchService::class);
-    $ensemble->shouldReceive('search')->andReturn(new AdvancedSearchResult(
+    $ensemble->shouldReceive('search')->andReturnUsing(static fn (): AdvancedSearchResult => $failure instanceof Throwable ? throw $failure : new AdvancedSearchResult(
         hits: $hits,
         total: count($hits),
         page: 1,
@@ -176,7 +176,7 @@ it('returns ACL-authorized ticket evidence ranked by the engine', function (): v
         ->and($result->source)->toBe('sao.tickets');
 });
 
-it('falls back to a lexical DB search over visible() when the engine returns nothing', function (): void {
+it('falls back to a lexical DB search over visible() when the engine returns nothing in a degraded way', function (): void {
     $this->seed(SAOPermissionSeeder::class);
 
     $mine = Project::factory()->create(['key_prefix' => 'MINE']);
@@ -187,13 +187,28 @@ it('falls back to a lexical DB search over visible() when the engine returns not
 
     $this->actingAs(sao_retrieval_restrict_tickets_to($mine));
 
-    $provider = sao_retrieval_provider_with_hits([], ['strategies' => ['keyword']]);
+    $provider = sao_retrieval_provider_with_hits([], ['strategies' => ['keyword'], 'vector_disabled' => 'embedder_unavailable']);
 
     $result = $provider->retrieve(sao_retrieval_query(), sao_retrieval_authorization());
 
     expect($result->hits)->not->toBe([])
         ->and($result->strategy)->toBe('lexical')
         ->and(array_map(static fn ($hit) => $hit->recordKey, $result->hits))->toBe([$visible->key]);
+});
+
+it('falls back to a lexical DB search when the engine throws', function (): void {
+    $this->seed(SAOPermissionSeeder::class);
+
+    $mine = Project::factory()->create(['key_prefix' => 'MINE']);
+    $visible = Ticket::factory()->forProject($mine)->create(['title' => 'Deploy runbook update']);
+
+    $this->actingAs(sao_retrieval_restrict_tickets_to($mine));
+
+    $provider = sao_retrieval_provider_with_hits([], [], new RuntimeException('engine down'));
+
+    $result = $provider->retrieve(sao_retrieval_query(), sao_retrieval_authorization());
+
+    expect(array_map(static fn ($hit) => $hit->recordKey, $result->hits))->toBe([$visible->key]);
 });
 
 it('never returns a ticket outside visible() even if the engine matches it', function (): void {

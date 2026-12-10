@@ -341,11 +341,14 @@ final readonly class GitLabDriver implements DriverInterface, IssuesCapability, 
      * Best-effort over the first page of tags: the first tag that contains the commit
      * ({@see containsCommit()} is true; a tag it cannot tell about is skipped).
      * GitLab exposes no single "tags containing commit" endpoint.
+     *
+     * @param  list<array<string, mixed>>|null  $tags  the tags to look through, when the caller already
+     *                                                 read them (a scan reads them once for all its commits)
      */
     #[Override]
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
-        foreach ($this->tags($context)->items as $tag) {
+        foreach ($tags ?? $this->tags($context)->items as $tag) {
             $name = self::stringOr($tag['tag'] ?? '');
 
             if ($name !== '' && $this->containsCommit($context, $commitSha, $name) === true) {

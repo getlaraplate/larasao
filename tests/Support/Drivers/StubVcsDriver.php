@@ -156,7 +156,7 @@ final readonly class StubVcsDriver implements DriverInterface, ReleasesCapabilit
     }
 
     #[Override]
-    public function firstTagContaining(BindingContext $context, string $commitSha): ?string
+    public function firstTagContaining(BindingContext $context, string $commitSha, ?array $tags = null): ?string
     {
         if ($this->rateLimited) {
             throw new RemoteUnavailableException('rate limited', 429, 5);

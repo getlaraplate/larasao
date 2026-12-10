@@ -34,9 +34,12 @@ final readonly class ReleaseAttributionService
 {
     public function __construct(private ReleaseRegistrar $registrar) {}
 
-    public function attribute(Ticket $ticket, string $commitSha, ReleasesCapability $driver, BindingContext $context): ?TicketRelease
+    /**
+     * @param  list<array<string, mixed>>|null  $tags  the tags the scan already read, so they are not requested again per commit
+     */
+    public function attribute(Ticket $ticket, string $commitSha, ReleasesCapability $driver, BindingContext $context, ?array $tags = null): ?TicketRelease
     {
-        $tag = $driver->firstTagContaining($context, $commitSha);
+        $tag = $driver->firstTagContaining($context, $commitSha, $tags);
 
         if ($tag === null || $tag === '') {
             return null;

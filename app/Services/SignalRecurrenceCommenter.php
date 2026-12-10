@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Modules\SAO\Services;
 
 use Carbon\CarbonInterface;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Date;
 use Modules\SAO\Data\ChangeContext;
 use Modules\SAO\Models\Signal;
 use Modules\SAO\Models\SignalOccurrence;
@@ -25,6 +26,8 @@ use Modules\SAO\Models\TicketComment;
  */
 final readonly class SignalRecurrenceCommenter
 {
+    private const int MAX_LISTED = 10;
+
     /**
      * The source key of the comments about one signal; the cooldown is read back from it.
      */
@@ -68,17 +71,28 @@ final readonly class SignalRecurrenceCommenter
                 'created_at',
                 $previous instanceof TicketComment ? '>' : '>=',
                 $previous instanceof TicketComment ? $previous->created_at : $ticket->created_at,
-            )
-            ->orderBy('occurred_at')
-            ->get(['occurred_at', 'environment', 'affected_version']);
+            );
 
-        if ($span->isEmpty()) {
+        $totals = (clone $span)->toBase()->selectRaw(
+            'count(*) as span_count, min(' . $this->wrapped($span, 'occurred_at') . ') as span_first, max(' . $this->wrapped($span, 'occurred_at') . ') as span_last',
+        )->first();
+
+        $count = (int) ($totals->span_count ?? 0);
+
+        if ($count === 0) {
             return null;
         }
 
         return TicketComment::postFor(
             $ticket,
-            $this->body($span, $previous instanceof TicketComment),
+            $this->body(
+                $count,
+                $this->parsed($totals->span_first ?? null),
+                $this->parsed($totals->span_last ?? null),
+                $this->distinctValues($span, 'environment'),
+                $this->distinctValues($span, 'affected_version'),
+                $previous instanceof TicketComment,
+            ),
             ChangeContext::forAutomation($sourceKey),
         );
     }
@@ -94,12 +108,11 @@ final readonly class SignalRecurrenceCommenter
     }
 
     /**
-     * @param  Collection<int, SignalOccurrence>  $span
+     * @param  list<string>  $environments
+     * @param  list<string>  $versions
      */
-    private function body(Collection $span, bool $sincePreviousComment): string
+    private function body(int $count, ?CarbonInterface $first, ?CarbonInterface $last, array $environments, array $versions, bool $sincePreviousComment): string
     {
-        $count = $span->count();
-
         return implode("\n", [
             sprintf(
                 'This error recurred %d %s since %s.',
@@ -107,11 +120,44 @@ final readonly class SignalRecurrenceCommenter
                 $count === 1 ? 'time' : 'times',
                 $sincePreviousComment ? 'the previous recurrence comment' : 'the ticket was created',
             ),
-            'First occurrence in this span: ' . $this->formatted($span->first()?->occurred_at),
-            'Last occurrence in this span: ' . $this->formatted($span->last()?->occurred_at),
-            'Environments: ' . $this->distinct($span->pluck('environment')),
-            'Versions: ' . $this->distinct($span->pluck('affected_version')),
+            'First occurrence in this span: ' . $this->formatted($first),
+            'Last occurrence in this span: ' . $this->formatted($last),
+            'Environments: ' . $this->listed($environments),
+            'Versions: ' . $this->listed($versions),
         ]);
+    }
+
+    /**
+     * Up to {@see MAX_LISTED} distinct non-empty values of a column over the span, sorted, read by the database.
+     *
+     * @param  Builder<SignalOccurrence>  $span
+     * @return list<string>
+     */
+    private function distinctValues(Builder $span, string $column): array
+    {
+        return (clone $span)->toBase()
+            ->whereNotNull($column)
+            ->where($column, '!=', '')
+            ->distinct()
+            ->orderBy($column)
+            ->limit(self::MAX_LISTED)
+            ->pluck($column)
+            ->map(static fn (mixed $value): string => (string) $value)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Builder<SignalOccurrence>  $span
+     */
+    private function wrapped(Builder $span, string $column): string
+    {
+        return $span->getQuery()->getGrammar()->wrap($column);
+    }
+
+    private function parsed(mixed $value): ?CarbonInterface
+    {
+        return is_string($value) && $value !== '' ? Date::parse($value) : null;
     }
 
     private function formatted(?CarbonInterface $time): string
@@ -120,16 +166,10 @@ final readonly class SignalRecurrenceCommenter
     }
 
     /**
-     * @param  Collection<int, mixed>  $values
+     * @param  list<string>  $values
      */
-    private function distinct(Collection $values): string
+    private function listed(array $values): string
     {
-        $distinct = $values
-            ->filter(static fn (mixed $value): bool => is_string($value) && $value !== '')
-            ->unique()
-            ->sort()
-            ->values();
-
-        return $distinct->isEmpty() ? 'none recorded' : $distinct->implode(', ');
+        return $values === [] ? 'none recorded' : implode(', ', $values);
     }
 }
