@@ -90,7 +90,25 @@ final class ClosureApplicationService
         /** @var array<string, array{held: bool, evidence: array<string, mixed>}> $current */
         $current = json_decode((string) json_encode($decision->toEvidence()), true);
 
-        return $this->withoutClock($current) === $this->withoutClock($proposal->conditions_held);
+        return $this->normalized($this->withoutClock($current)) === $this->normalized($this->withoutClock($proposal->conditions_held));
+    }
+
+    /**
+     * Sorts the keys of every associative array, at any depth, and leaves lists in their order: a JSON column may
+     * hand its keys back in another order than they were written.
+     *
+     * @param  array<array-key, mixed>  $value
+     * @return array<array-key, mixed>
+     */
+    private function normalized(array $value): array
+    {
+        $value = array_map(fn (mixed $item): mixed => is_array($item) ? $this->normalized($item) : $item, $value);
+
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
     }
 
     /**

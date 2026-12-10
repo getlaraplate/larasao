@@ -77,7 +77,7 @@ test('auto-open opens the tickets of two projects and loads each default ticket 
 
     $typeLookups = 0;
     DB::listen(static function (QueryExecuted $query) use (&$typeLookups): void {
-        if (str_contains($query->sql, 'is_default" = ?')) {
+        if (str_contains($query->sql, 'is_default') && in_array(true, $query->bindings, true)) {
             $typeLookups++;
         }
     });
