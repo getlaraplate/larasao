@@ -22,9 +22,10 @@ use Modules\SAO\Models\Ticket;
  * closes the ticket through {@see ClosureApplicationService} (audited and
  * auto-reversible). Policies authored as `propose`/`notify_only` are unaffected.
  *
- * A proposal is recorded once: while an open proposal of the same policy exists for the
- * ticket and the reporting environment, the policy is not evaluated again. The open
- * proposals of a batch of tickets are read in one query.
+ * Every policy is evaluated on every run, and a proposal is recorded only when its outcome
+ * differs from the latest open proposal of the same policy for the ticket and the reporting
+ * environment (see {@see ClosureApplicationService::apply()}). The contexts, and the open
+ * proposals of a batch of tickets, are each read in a fixed number of queries.
  */
 final readonly class ClosureCoordinator
 {
@@ -57,11 +58,10 @@ final readonly class ClosureCoordinator
     {
         $autoClose = (bool) config('sao.closure.auto_close.enabled', false);
         $openProposals = $this->openProposals($tickets, $reportingEnvironment);
+        $contexts = $this->application->contextsFor($tickets, $reportingEnvironment);
         $audits = [];
 
         foreach ($tickets as $ticket) {
-            $pending = [];
-
             foreach ($policiesByProject->get($ticket->project_id, new Collection) as $policy) {
                 if (! $autoClose && $policy->action === ClosureAction::Close) {
                     // In-memory downgrade only, never persisted: the recorded audit is a
@@ -69,21 +69,13 @@ final readonly class ClosureCoordinator
                     $policy->action = ClosureAction::Propose;
                 }
 
-                if ($policy->action === ClosureAction::Propose && isset($openProposals[$ticket->getKey() . ':' . $policy->getKey()])) {
-                    continue;
-                }
-
-                $pending[] = $policy;
-            }
-
-            if ($pending === []) {
-                continue;
-            }
-
-            $context = $this->application->contextFor($ticket, $reportingEnvironment);
-
-            foreach ($pending as $policy) {
-                $audit = $this->application->apply($ticket, $policy, $reportingEnvironment, context: $context);
+                $audit = $this->application->apply(
+                    $ticket,
+                    $policy,
+                    $reportingEnvironment,
+                    context: $contexts[$ticket->getKey()],
+                    openProposal: $openProposals[$ticket->getKey() . ':' . $policy->getKey()] ?? null,
+                );
 
                 if ($audit instanceof ClosureAudit) {
                     $audits[] = $audit;
@@ -96,7 +88,7 @@ final readonly class ClosureCoordinator
 
     /**
      * @param  EloquentCollection<int, Ticket>  $tickets
-     * @return array<string, true> keyed by "ticket id:policy id"
+     * @return array<string, ClosureAudit> the latest open proposal, keyed by "ticket id:policy id"
      */
     private function openProposals(EloquentCollection $tickets, ?string $reportingEnvironment): array
     {
@@ -104,7 +96,7 @@ final readonly class ClosureCoordinator
             return [];
         }
 
-        $keys = [];
+        $latest = [];
 
         ClosureAudit::query()
             ->whereIn('ticket_id', $tickets->modelKeys())
@@ -116,11 +108,12 @@ final readonly class ClosureCoordinator
                 static fn (Builder $query): Builder => $query->whereNull('reporting_environment'),
                 static fn (Builder $query): Builder => $query->where('reporting_environment', $reportingEnvironment),
             )
-            ->get(['ticket_id', 'closure_policy_id'])
-            ->each(static function (ClosureAudit $audit) use (&$keys): void {
-                $keys[$audit->ticket_id . ':' . $audit->closure_policy_id] = true;
+            ->orderBy('id')
+            ->get()
+            ->each(static function (ClosureAudit $audit) use (&$latest): void {
+                $latest[$audit->ticket_id . ':' . $audit->closure_policy_id] = $audit;
             });
 
-        return $keys;
+        return $latest;
     }
 }

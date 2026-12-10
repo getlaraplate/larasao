@@ -6,9 +6,14 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Modules\SAO\Enums\SignalState;
+use Modules\SAO\Enums\StatusCategory;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Models\Signal;
 use Modules\SAO\Models\Ticket;
+use Modules\SAO\Models\TicketStatus;
+use Modules\SAO\Models\TicketType;
+use Modules\SAO\Models\WorkflowScheme;
+use Modules\SAO\Models\WorkflowTransition;
 
 uses(RefreshDatabase::class);
 
@@ -51,4 +56,35 @@ test('auto-open over many signals loads the default ticket type once per project
     expect(count($queries))->toBeLessThan(20)
         ->and(Ticket::query()->count())->toBe(0)
         ->and(Signal::query()->whereNull('ticket_id')->count())->toBe(500);
+});
+
+test('auto-open opens the tickets of two projects and loads each default ticket type once', function (): void {
+    config(['sao.signals.auto_open.min_occurrences' => 1]);
+
+    $open = TicketStatus::factory()->category(StatusCategory::Open)->create(['name' => 'Open']);
+    $scheme = WorkflowScheme::factory()->create(['name' => 'Simple']);
+    WorkflowTransition::factory()->for($scheme, 'scheme')->create(['from_status_id' => null, 'to_status_id' => $open->id, 'label' => 'Open']);
+
+    $projects = [];
+
+    foreach (['AOA', 'AOB'] as $prefix) {
+        $type = TicketType::factory()->create(['workflow_scheme_id' => $scheme->id]);
+        $project = Project::factory()->create(['key_prefix' => $prefix]);
+        $project->ticketTypes()->attach($type->id, ['is_default' => true]);
+        Signal::query()->insert(auto_open_rows($project, 3, mb_strtolower($prefix) . '-'));
+        $projects[] = $project;
+    }
+
+    $typeLookups = 0;
+    DB::listen(static function (QueryExecuted $query) use (&$typeLookups): void {
+        if (str_contains($query->sql, 'is_default" = ?')) {
+            $typeLookups++;
+        }
+    });
+
+    $this->artisan('sao:signals:auto-open')->assertSuccessful();
+
+    expect(Ticket::query()->count())->toBe(6)
+        ->and(Signal::query()->whereNull('ticket_id')->count())->toBe(0)
+        ->and($typeLookups)->toBe(2);
 });

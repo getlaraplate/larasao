@@ -7,10 +7,14 @@ namespace Modules\SAO\Services;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Date;
 use Modules\SAO\Closure\ClosureContext;
 use Modules\SAO\Enums\StatusCategory;
+use Modules\SAO\Models\Signal;
 use Modules\SAO\Models\SignalOccurrence;
 use Modules\SAO\Models\Ticket;
+use Modules\SAO\Models\TicketLink;
 
 /**
  * Assembles a {@see ClosureContext} for a ticket from persisted facts alone, so
@@ -23,38 +27,84 @@ final class ClosureContextResolver
 
     public function forTicket(Ticket $ticket, ?string $reportingEnvironment = null, ?CarbonInterface $now = null): ClosureContext
     {
-        $now ??= CarbonImmutable::now();
-        $fix = $this->fixStatus->forTicket($ticket, $reportingEnvironment);
-
-        return new ClosureContext(
-            pull_request_merged: $fix->pull_request_merged,
-            reporting_environment: $reportingEnvironment,
-            last_recurrence_at: $this->lastRecurrenceAt($ticket, $reportingEnvironment),
-            fix_released: $fix->fix_released,
-            fix_deployed_there: $fix->deployed_there ?? false,
-            resolved_at: $this->resolvedAt($ticket),
-            is_internal: $ticket->isInternal(),
-            now: $now,
-        );
+        return $this->forTickets(new Collection([$ticket]), $reportingEnvironment, $now)[$ticket->getKey()];
     }
 
     /**
-     * The most recent occurrence of any of the ticket's signals in the reporting
-     * environment. Scoping to the environment is what keeps "no recurrence" from
-     * counting silence on an unrelated stage as evidence.
+     * The contexts of a batch of tickets, read with a fixed number of queries whatever the batch size.
+     *
+     * @param  Collection<int, Ticket>  $tickets
+     * @return array<int, ClosureContext> keyed by ticket id
      */
-    private function lastRecurrenceAt(Ticket $ticket, ?string $reportingEnvironment): ?CarbonInterface
+    public function forTickets(Collection $tickets, ?string $reportingEnvironment = null, ?CarbonInterface $now = null): array
     {
-        $query = SignalOccurrence::query()
-            ->whereIn('signal_id', $ticket->signals()->select('id'))
+        if ($tickets->isEmpty()) {
+            return [];
+        }
+
+        $now ??= CarbonImmutable::now();
+        $fixes = $this->fixStatus->forTickets($tickets, $reportingEnvironment);
+        $recurrences = $this->lastRecurrences($tickets, $reportingEnvironment);
+        $linked = array_flip(TicketLink::query()->whereIn('ticket_id', $tickets->modelKeys())->distinct()->pluck('ticket_id')->all());
+        $contexts = [];
+
+        foreach ($tickets as $ticket) {
+            $fix = $fixes[$ticket->getKey()];
+
+            $contexts[$ticket->getKey()] = new ClosureContext(
+                pull_request_merged: $fix->pull_request_merged,
+                reporting_environment: $reportingEnvironment,
+                last_recurrence_at: $recurrences[$ticket->getKey()] ?? null,
+                fix_released: $fix->fix_released,
+                fix_deployed_there: $fix->deployed_there ?? false,
+                resolved_at: $this->resolvedAt($ticket),
+                is_internal: ! isset($linked[$ticket->getKey()]),
+                now: $now,
+            );
+        }
+
+        return $contexts;
+    }
+
+    /**
+     * The most recent occurrence of any of each ticket's signals in the reporting
+     * environment, in two queries. Scoping to the environment is what keeps "no recurrence"
+     * from counting silence on an unrelated stage as evidence.
+     *
+     * @param  Collection<int, Ticket>  $tickets
+     * @return array<int, CarbonInterface>
+     */
+    private function lastRecurrences(Collection $tickets, ?string $reportingEnvironment): array
+    {
+        $signalTickets = Signal::query()->whereIn('ticket_id', $tickets->modelKeys())->get(['id', 'ticket_id'])->pluck('ticket_id', 'id');
+
+        if ($signalTickets->isEmpty()) {
+            return [];
+        }
+
+        $occurrences = SignalOccurrence::query()
+            ->whereIn('signal_id', Signal::query()->whereIn('ticket_id', $tickets->modelKeys())->select('id'))
             ->when(
                 $reportingEnvironment !== null,
                 static fn (Builder $q): Builder => $q->where('environment', $reportingEnvironment),
-            );
+            )
+            ->toBase()
+            ->groupBy('signal_id')
+            ->selectRaw('signal_id, max(' . (new SignalOccurrence)->getConnection()->getQueryGrammar()->wrap('occurred_at') . ') as last_at')
+            ->get();
 
-        $occurrence = $query->orderByDesc('occurred_at')->first();
+        $last = [];
 
-        return $occurrence instanceof SignalOccurrence ? $occurrence->occurred_at : null;
+        foreach ($occurrences as $row) {
+            $ticketId = (int) $signalTickets[$row->signal_id];
+            $at = Date::parse($row->last_at);
+
+            if (! isset($last[$ticketId]) || $at->greaterThan($last[$ticketId])) {
+                $last[$ticketId] = $at;
+            }
+        }
+
+        return $last;
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Modules\SAO\Services;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\SAO\Data\FixStatus;
 use Modules\SAO\Enums\ReleaseStatus;
+use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Models\FixPresence;
 use Modules\SAO\Models\Release;
@@ -27,29 +28,83 @@ final class FixStatusResolver
      */
     public function forTicket(Ticket $ticket, ?string $reportingEnvironment = null): FixStatus
     {
-        $pullRequestMerged = $ticket->changeRefs()->mergedPullRequests()->fixes()->exists();
+        return $this->forTickets(new Collection([$ticket]), $reportingEnvironment)[$ticket->getKey()];
+    }
 
-        $environments = $ticket->project?->environments()->orderBy('name')->get() ?? new Collection;
-        [$contained, $notContained] = $this->containment($ticket, $environments);
-
-        $shippedRelease = $ticket->releases()
-            ->where('status', ReleaseStatus::Shipped->value)
-            ->orderByDesc('released_at')
-            ->first();
-
-        if (! $shippedRelease instanceof Release) {
-            return new FixStatus(
-                pull_request_merged: $pullRequestMerged,
-                fix_released: false,
-                released_version: null,
-                deployed_environments: [],
-                missing_environments: [],
-                deployed_there: $reportingEnvironment === null ? null : false,
-                contained_environments: $contained,
-                not_contained_environments: $notContained,
-            );
+    /**
+     * The fix status of a batch of tickets, read with a fixed number of queries whatever the batch size:
+     * the merged fix pull requests, the shipped releases, the environments of the projects and the
+     * presence rows are each read once for all the tickets.
+     *
+     * @param  Collection<int, Ticket>  $tickets
+     * @return array<int, FixStatus> keyed by ticket id
+     */
+    public function forTickets(Collection $tickets, ?string $reportingEnvironment = null): array
+    {
+        if ($tickets->isEmpty()) {
+            return [];
         }
 
+        $ticketIds = $tickets->modelKeys();
+
+        $mergedTicketIds = array_flip(ChangeRef::query()
+            ->whereIn('ticket_id', $ticketIds)
+            ->mergedPullRequests()
+            ->fixes()
+            ->pluck('ticket_id')
+            ->all());
+
+        $projectIds = $tickets->filter(static fn (Ticket $ticket): bool => $ticket->project !== null)->pluck('project_id')->unique()->all();
+        $environmentsByProject = $projectIds === []
+            ? new Collection
+            : Environment::query()->whereIn('project_id', $projectIds)->orderBy('name')->get()->groupBy('project_id');
+
+        $shippedByTicket = Ticket::query()
+            ->whereKey($ticketIds)
+            ->with(['releases' => static fn ($releases) => $releases
+                ->where('status', ReleaseStatus::Shipped->value)
+                ->orderByDesc('released_at')])
+            ->get()
+            ->mapWithKeys(static fn (Ticket $ticket): array => [$ticket->getKey() => $ticket->releases->first()]);
+
+        $running = $environmentsByProject->flatten()->filter(static fn (Environment $environment): bool => $environment->current_commit !== null);
+        $presences = $running->isEmpty() ? new Collection : $this->presenceRows($ticketIds, $running->pluck('id')->all());
+
+        $statuses = [];
+
+        foreach ($tickets as $ticket) {
+            $environments = $ticket->project === null
+                ? new Collection
+                : $environmentsByProject->get($ticket->project_id, new Collection);
+
+            [$contained, $notContained] = $this->containment($environments, $presences->get($ticket->getKey(), new Collection));
+            $shippedRelease = $shippedByTicket->get($ticket->getKey());
+            $merged = isset($mergedTicketIds[$ticket->getKey()]);
+
+            $statuses[$ticket->getKey()] = $shippedRelease instanceof Release
+                ? $this->shipped($merged, $shippedRelease, $environments, $reportingEnvironment, $contained, $notContained)
+                : new FixStatus(
+                    pull_request_merged: $merged,
+                    fix_released: false,
+                    released_version: null,
+                    deployed_environments: [],
+                    missing_environments: [],
+                    deployed_there: $reportingEnvironment === null ? null : false,
+                    contained_environments: $contained,
+                    not_contained_environments: $notContained,
+                );
+        }
+
+        return $statuses;
+    }
+
+    /**
+     * @param  Collection<int, Environment>  $environments
+     * @param  list<string>  $contained
+     * @param  list<string>  $notContained
+     */
+    private function shipped(bool $merged, Release $shippedRelease, Collection $environments, ?string $reportingEnvironment, array $contained, array $notContained): FixStatus
+    {
         $version = $shippedRelease->version;
 
         $deployed = $environments
@@ -65,7 +120,7 @@ final class FixStatusResolver
             ->all();
 
         return new FixStatus(
-            pull_request_merged: $pullRequestMerged,
+            pull_request_merged: $merged,
             fix_released: true,
             released_version: $version,
             deployed_environments: $deployed,
@@ -79,8 +134,30 @@ final class FixStatusResolver
     }
 
     /**
+     * The presence rows of the `Fixes` change refs of the tickets, grouped by ticket id.
+     *
+     * @param  list<int|string>  $ticketIds
+     * @param  list<int|string>  $environmentIds
+     * @return Collection<int|string, Collection<int, FixPresence>>
+     */
+    private function presenceRows(array $ticketIds, array $environmentIds): Collection
+    {
+        $refs = ChangeRef::query()->whereIn('ticket_id', $ticketIds)->fixes()->get(['id', 'ticket_id'])->pluck('ticket_id', 'id');
+
+        if ($refs->isEmpty()) {
+            return new Collection;
+        }
+
+        return FixPresence::query()
+            ->whereIn('change_ref_id', ChangeRef::query()->whereIn('ticket_id', $ticketIds)->fixes()->select('id'))
+            ->whereIn('environment_id', $environmentIds)
+            ->get(['change_ref_id', 'environment_id', 'deployed_commit', 'contained'])
+            ->groupBy(static fn (FixPresence $presence): int|string => $refs[$presence->change_ref_id]);
+    }
+
+    /**
      * Which environments contain the ticket's fix, read from the presence rows of its
-     * `Fixes` change refs in one query.
+     * `Fixes` change refs.
      *
      * Only rows whose `deployed_commit` is the environment's current commit count; a row for an
      * older commit says nothing about what runs now. Among those current rows, one `true` makes
@@ -89,9 +166,10 @@ final class FixStatusResolver
      * that are all `null` (the VCS could not tell) or absent put it in neither list.
      *
      * @param  Collection<int, Environment>  $environments  the ticket's project environments
+     * @param  Collection<int, FixPresence>  $presences  the presence rows of the ticket's fix refs
      * @return array{0: list<string>, 1: list<string>} contained and not contained environment names, sorted
      */
-    private function containment(Ticket $ticket, Collection $environments): array
+    private function containment(Collection $environments, Collection $presences): array
     {
         $running = $environments->filter(static fn (Environment $environment): bool => $environment->current_commit !== null);
 
@@ -99,12 +177,7 @@ final class FixStatusResolver
             return [[], []];
         }
 
-        $rows = FixPresence::query()
-            ->whereIn('change_ref_id', $ticket->changeRefs()->fixes()->select('id'))
-            ->whereIn('environment_id', $running->modelKeys())
-            ->get(['environment_id', 'deployed_commit', 'contained'])
-            ->groupBy('environment_id');
-
+        $rows = $presences->groupBy('environment_id');
         $contained = [];
         $notContained = [];
 

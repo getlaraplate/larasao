@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\SAO\Services;
 
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\SAO\Closure\ClosureContext;
+use Modules\SAO\Closure\ClosureDecision;
 use Modules\SAO\Closure\ClosureEvaluator;
 use Modules\SAO\Data\ChangeContext;
 use Modules\SAO\Enums\ClosureAction;
@@ -43,11 +45,16 @@ final class ClosureApplicationService
         ?string $reportingEnvironment = null,
         ?CarbonInterface $now = null,
         ?ClosureContext $context = null,
+        ?ClosureAudit $openProposal = null,
     ): ?ClosureAudit {
         $context ??= $this->contextResolver->forTicket($ticket, $reportingEnvironment, $now);
         $decision = $this->evaluator->evaluate($policy, $context);
 
         if (! $decision->satisfied || $decision->action === ClosureAction::NotifyOnly) {
+            return null;
+        }
+
+        if ($decision->action === ClosureAction::Propose && $openProposal instanceof ClosureAudit && $this->sameOutcome($openProposal, $decision)) {
             return null;
         }
 
@@ -59,12 +66,44 @@ final class ClosureApplicationService
     }
 
     /**
-     * The context a ticket's policies are evaluated against, resolved once so every
-     * policy of the ticket shares it.
+     * The contexts of a batch of tickets, resolved once for all the policies of each.
+     *
+     * @param  Collection<int, Ticket>  $tickets
+     * @return array<int, ClosureContext> keyed by ticket id
      */
-    public function contextFor(Ticket $ticket, ?string $reportingEnvironment = null, ?CarbonInterface $now = null): ClosureContext
+    public function contextsFor(Collection $tickets, ?string $reportingEnvironment = null, ?CarbonInterface $now = null): array
     {
-        return $this->contextResolver->forTicket($ticket, $reportingEnvironment, $now);
+        return $this->contextResolver->forTickets($tickets, $reportingEnvironment, $now);
+    }
+
+    /**
+     * Whether a recorded proposal already says what the decision says: the same action and, condition by condition,
+     * the same verdict and evidence. The `threshold` evidence key is the clock moved back by a window, so it differs on
+     * every run and is not part of the comparison.
+     */
+    private function sameOutcome(ClosureAudit $proposal, ClosureDecision $decision): bool
+    {
+        if ($proposal->action !== $decision->action) {
+            return false;
+        }
+
+        /** @var array<string, array{held: bool, evidence: array<string, mixed>}> $current */
+        $current = json_decode((string) json_encode($decision->toEvidence()), true);
+
+        return $this->withoutClock($current) === $this->withoutClock($proposal->conditions_held);
+    }
+
+    /**
+     * @param  array<string, array{held: bool, evidence: array<string, mixed>}>  $conditions
+     * @return array<string, array{held: bool, evidence: array<string, mixed>}>
+     */
+    private function withoutClock(array $conditions): array
+    {
+        foreach ($conditions as $key => $outcome) {
+            unset($conditions[$key]['evidence']['threshold']);
+        }
+
+        return $conditions;
     }
 
     /**
