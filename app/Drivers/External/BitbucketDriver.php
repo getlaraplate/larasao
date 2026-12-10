@@ -7,6 +7,7 @@ namespace Modules\SAO\Drivers\External;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
@@ -23,6 +24,7 @@ use Modules\SAO\Drivers\Support\ReadsCommitShas;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
 use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
@@ -115,16 +117,15 @@ final readonly class BitbucketDriver implements DriverInterface, IssuesCapabilit
     {
         $page = $cursor === null ? 1 : (int) $cursor;
 
-        $response = $this->connection($context)->get($this->issuesPath($context), array_filter([
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get($this->issuesPath($context), array_filter([
             'pagelen' => $this->pageSize($context),
             'page' => $page,
             'q' => $updatedSince === null ? null : 'updated_on >= ' . $updatedSince->utc()->format('Y-m-d\TH:i:s\Z'),
-        ], static fn (mixed $value): bool => $value !== null));
+        ], static fn (mixed $value): bool => $value !== null)));
 
-        RemoteUnavailableException::throwIfUnavailable($response);
+        RemoteRejectedException::throwUnlessSuccessful($response);
 
-        /** @var list<array<string, mixed>> $values */
-        $values = $response->json('values', []);
+        $values = $this->rowsOf($response->json('values'));
 
         $items = array_map(
             fn (array $issue): array => $this->normalize($context, $issue)->toArray(),

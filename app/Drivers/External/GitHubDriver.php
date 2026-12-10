@@ -7,6 +7,7 @@ namespace Modules\SAO\Drivers\External;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Modules\SAO\Drivers\Contracts\BlameCapability;
 use Modules\SAO\Drivers\Contracts\DriverInterface;
@@ -23,6 +24,7 @@ use Modules\SAO\Drivers\Support\Page;
 use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestMode;
+use Modules\SAO\Exceptions\RemoteRejectedException;
 use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 use Throwable;
@@ -114,17 +116,16 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
     {
         $page = $cursor === null ? 1 : (int) $cursor;
 
-        $response = $this->connection($context)->get($this->repoPath($context) . '/issues', array_filter([
+        $response = RemoteUnavailableException::around(fn (): Response => $this->connection($context)->get($this->repoPath($context) . '/issues', array_filter([
             'state' => 'all',
             'per_page' => $this->pageSize($context),
             'page' => $page,
             'since' => $updatedSince?->utc()->format('Y-m-d\TH:i:s\Z'),
-        ], static fn (mixed $value): bool => $value !== null));
+        ], static fn (mixed $value): bool => $value !== null)));
 
-        RemoteUnavailableException::throwIfUnavailable($response);
+        RemoteRejectedException::throwUnlessSuccessful($response);
 
-        /** @var list<array<string, mixed>> $rows */
-        $rows = $response->json() ?? [];
+        $rows = $this->rowsOf($response->json());
 
         $items = [];
 
@@ -371,6 +372,16 @@ final readonly class GitHubDriver implements BlameCapability, DriverInterface, I
             );
         } catch (ConnectionException) {
             return null;
+        }
+
+        // A rate limit or a refused token is no answer about the commit: it must
+        // not be stored as "unknown", it must be retried.
+        if (in_array($response->status(), [403, 429], true) || $response->serverError()) {
+            throw new RemoteUnavailableException(
+                "GitHub refused the compare call with HTTP {$response->status()}.",
+                $response->status(),
+                RemoteUnavailableException::retryAfterSeconds($response),
+            );
         }
 
         if (! $response->successful()) {

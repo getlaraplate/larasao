@@ -26,6 +26,12 @@ interface IssuesCapability
      * time returns only the issues changed at or after `$updatedSince` (the poll
      * watermark); one that cannot ignores it and returns everything, which the
      * idempotent reconcile absorbs.
+     *
+     * A driver must never return an error answer as a page: the poller advances the
+     * watermark after a walk that ends without an exception, so any non-2xx response
+     * has to throw. A 429, a 5xx, a rate-limited 403 and a connection failure throw
+     * {@see \Modules\SAO\Exceptions\RemoteUnavailableException}; any other 4xx
+     * throws {@see \Modules\SAO\Exceptions\RemoteRejectedException}.
      */
     public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page;
 

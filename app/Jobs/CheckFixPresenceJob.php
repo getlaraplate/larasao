@@ -10,7 +10,7 @@ use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\Middleware\RateLimited;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Services\FixPresenceService;
@@ -28,8 +28,10 @@ use Modules\SAO\Services\FixPresenceService;
  *
  * Every shape is unique per its target until it starts processing, so a flood of
  * saves queues one waiting job, yet a change arriving mid-run still queues a new
- * one. The jobs that call the VCS pass through the `sao-vcs` rate limiter and are
- * released, not failed, when it is full. Ids, not models, are carried: a record
+ * one. The lock lasts `$uniqueFor` seconds, so a lost job cannot hold it forever.
+ * Each VCS call spends the shared `sao-vcs` per-minute budget (see
+ * {@see FixPresenceService}); a job that finds it spent, or meets a rate-limited
+ * VCS, is released, not failed, and keeps the answers it already stored. Ids, not models, are carried: a record
  * deleted before the job runs makes it a no-op. Rerunning is safe: a known answer
  * is not asked again.
  */
@@ -45,6 +47,11 @@ final class CheckFixPresenceJob implements ShouldBeUniqueUntilProcessing, Should
     public int $timeout = 80;
 
     public int $maxExceptions = 3;
+
+    /**
+     * Covers a run, a release wait and a retry; the lock is dropped by then.
+     */
+    public int $uniqueFor = 300;
 
     /**
      * @var array<int, int>
@@ -97,17 +104,16 @@ final class CheckFixPresenceJob implements ShouldBeUniqueUntilProcessing, Should
         return now()->addHours(6);
     }
 
-    /**
-     * @return list<RateLimited>
-     */
-    public function middleware(): array
+    public function handle(FixPresenceService $service): void
     {
-        $spendsVcsCalls = $this->changeRefIds !== [] || $this->changeRefId !== null;
-
-        return $spendsVcsCalls ? [new RateLimited('sao-vcs')] : [];
+        try {
+            $this->check($service);
+        } catch (RemoteUnavailableException $exception) {
+            $this->release($exception->retryAfterSeconds ?? $this->backoff[min($this->attempts() - 1, count($this->backoff) - 1)]);
+        }
     }
 
-    public function handle(FixPresenceService $service): void
+    private function check(FixPresenceService $service): void
     {
         if ($this->environmentId !== null) {
             $environment = Environment::query()->find($this->environmentId);

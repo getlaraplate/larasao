@@ -6,12 +6,14 @@ namespace Modules\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Modules\SAO\Drivers\Contracts\VcsCapability;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Drivers\Support\BindingContext;
 use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\ChangeRefRelation;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Jobs\CheckFixPresenceJob;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Environment;
@@ -31,10 +33,21 @@ use Throwable;
  * never changes for the same commit. A null answer (the VCS could not tell, or the
  * driver failed) is stored as null and asked again on the next check; it is never
  * written as false, and never overwrites a true or false a concurrent check stored. A project without a usable `vcs` binding writes nothing.
+ *
+ * Every {@see VcsCapability::containsCommit()} call spends one of the
+ * `sao.fix_presence.vcs_rate_per_minute` calls of the {@see self::VCS_LIMITER_KEY}
+ * budget. When it is spent, or the VCS answers that it is rate limited, the check
+ * stops with a {@see RemoteUnavailableException}: the answers already stored stay,
+ * nothing is recorded for the pair in hand, and the caller retries later.
  */
 final readonly class FixPresenceService
 {
     public const int REFS_PER_JOB = 50;
+
+    /**
+     * The rate-limiter key every VCS call spends, shared by all workers.
+     */
+    public const string VCS_LIMITER_KEY = 'sao-vcs';
 
     private const int CHUNK = 200;
 
@@ -219,8 +232,12 @@ final readonly class FixPresenceService
      */
     private function record(VcsCapability $driver, BindingContext $context, ChangeRef $changeRef, Environment $environment, string $deployedCommit): void
     {
+        $this->spendVcsCall();
+
         try {
             $contained = $driver->containsCommit($context, (string) $changeRef->commit_sha, $deployedCommit);
+        } catch (RemoteUnavailableException $exception) {
+            throw $exception;
         } catch (Throwable $exception) {
             $contained = null;
 
@@ -257,6 +274,24 @@ final readonly class FixPresenceService
             ['change_ref_id', 'environment_id', 'deployed_commit'],
             ['contained', 'checked_at', 'deleted_at'],
         );
+    }
+
+    /**
+     * Takes one call off the shared per-minute VCS budget, or says when it refills.
+     *
+     * @throws RemoteUnavailableException
+     */
+    private function spendVcsCall(): void
+    {
+        $perMinute = max(1, (int) config('sao.fix_presence.vcs_rate_per_minute', 120));
+
+        if (! RateLimiter::attempt(self::VCS_LIMITER_KEY, $perMinute, static fn (): bool => true, 60)) {
+            throw new RemoteUnavailableException(
+                'The VCS call budget of this minute is spent.',
+                429,
+                max(1, RateLimiter::availableIn(self::VCS_LIMITER_KEY)),
+            );
+        }
     }
 
     /**

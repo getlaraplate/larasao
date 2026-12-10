@@ -6,8 +6,10 @@ namespace Modules\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\SyncOutcome;
+use Modules\SAO\Exceptions\RemoteRejectedException;
 use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\ProjectBinding;
 use Modules\SAO\Services\IssueSyncPoller;
@@ -57,8 +59,14 @@ final class PullIssuesCommand extends Command
         foreach ($bindings as $binding) {
             try {
                 $report = $poller->poll($binding);
-            } catch (RemoteUnavailableException $exception) {
-                $this->warn("Binding [{$binding->getKey()}] skipped, to be retried by the next poll: {$exception->getMessage()}");
+            } catch (RemoteUnavailableException|RemoteRejectedException $exception) {
+                Log::warning('sao.issue_sync.binding_failed', [
+                    'binding_id' => $binding->getKey(),
+                    'connection_id' => $binding->connection_id,
+                    'exception' => $exception::class,
+                    'message' => $exception->getMessage(),
+                ]);
+                $this->warn("Binding [{$binding->getKey()}] skipped, its watermark did not move, to be retried by the next poll: {$exception->getMessage()}");
 
                 continue;
             }

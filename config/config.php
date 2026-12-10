@@ -57,6 +57,14 @@ return [
         'cron' => (string) env('SAO_SYNC_CRON', '0 * * * *'),
     ],
 
+    // Inbound issue poll watermark. Each poll stores its start time minus this many
+    // minutes, so an issue the tracker stamped slightly in the past (clock skew,
+    // replica lag, a transaction that committed late) is still read by the next
+    // poll. The re-read is absorbed by the idempotent reconcile.
+    'issue_sync' => [
+        'watermark_overlap_minutes' => (int) env('SAO_ISSUE_SYNC_WATERMARK_OVERLAP_MINUTES', 10),
+    ],
+
     // Scheduled connection health probe (sao:connection:health). Opt-in: off by
     // default so no live probe runs unless an operator enables it; the command
     // stays runnable on demand regardless.
@@ -146,8 +154,9 @@ return [
     // Fix presence (FixPresenceService). Only fixes of tickets still open, or
     // closed within `lookback_days`, are checked against an environment; older
     // answers are history nobody acts on. The checks run in unique queued jobs of
-    // 50 fixes each, throttled to `vcs_rate_per_minute` VCS calls per minute across
-    // all workers (the `sao-vcs` rate limiter).
+    // 50 fixes each. Every VCS call (one `containsCommit` each) spends one of the
+    // `vcs_rate_per_minute` VCS calls per minute shared by all workers (the
+    // `sao-vcs` rate-limiter key); a job that finds the budget spent is released.
     'fix_presence' => [
         'lookback_days' => (int) env('SAO_FIX_PRESENCE_LOOKBACK_DAYS', 90),
         'vcs_rate_per_minute' => (int) env('SAO_VCS_RATE_PER_MINUTE', 120),

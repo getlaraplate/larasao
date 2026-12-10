@@ -35,6 +35,8 @@ use Override;
  * @property int $attachment_count Attachments imported for this run history
  * @property int $pages Total pages walked across every resume of this run
  * @property bool $truncated The last invocation hit the per-run page cap and stopped short
+ * @property \Carbon\CarbonImmutable|null $failed_at When the queued import chain stopped on a failure; the run stays resumable
+ * @property string|null $failure Why the queued import chain stopped
  * @property \Carbon\CarbonImmutable $created_at
  * @property \Carbon\CarbonImmutable $updated_at
  * @property \Carbon\CarbonImmutable|null $deleted_at
@@ -75,6 +77,8 @@ final class ImportRun extends Model implements IsPartOfParent
         'attachment_count',
         'pages',
         'truncated',
+        'failed_at',
+        'failure',
     ];
 
     /**
@@ -90,6 +94,17 @@ final class ImportRun extends Model implements IsPartOfParent
     public function parentRelation(): string
     {
         return 'binding';
+    }
+
+    /**
+     * Records that the queued chain behind this run stopped. The status and the
+     * cursor stay as they are: a new start reopens the run and resumes from there.
+     */
+    public function markFailed(string $reason): void
+    {
+        $this->failed_at = now()->toImmutable();
+        $this->failure = mb_substr($reason, 0, 500);
+        $this->save();
     }
 
     /**
@@ -143,6 +158,7 @@ final class ImportRun extends Model implements IsPartOfParent
             'attachment_count' => 'integer',
             'pages' => 'integer',
             'truncated' => 'boolean',
+            'failed_at' => 'immutable_datetime',
         ];
     }
 }

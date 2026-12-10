@@ -19,10 +19,11 @@ use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 
 /**
- * An issues driver that returns one issue per page, so a poller test can prove
- * the list loop follows `nextCursor` to the end instead of reading only the
- * first page. Each page carries a distinct remote id; `pageReads` counts how
- * many times the driver was asked for a page.
+ * An issues driver that returns `$perPage` issues per page (one by default), so a
+ * poller test can prove the list loop follows `nextCursor` to the end instead of
+ * reading only the first page. Each issue carries a distinct remote id; `pageReads`
+ * counts how many times the driver was asked for a page. `$total` is the number of
+ * issues, `$duplicateItems` lists every issue of a page twice.
  */
 final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
 {
@@ -40,7 +41,9 @@ final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
      */
     public ?int $unavailableOnRead = null;
 
-    public function __construct(private readonly int $total = 3) {}
+    public bool $duplicateItems = false;
+
+    public function __construct(private readonly int $total = 3, private readonly int $perPage = 1) {}
 
     #[Override]
     public function key(): string
@@ -97,12 +100,21 @@ final class PaginatingIssuesDriver implements DriverInterface, IssuesCapability
             throw new RemoteUnavailableException('rate limited', 429, 7);
         }
 
-        $index = $cursor === null ? 0 : (int) $cursor;
-        $number = $index + 1;
+        $first = $cursor === null ? 0 : (int) $cursor;
+        $last = min($first + $this->perPage, $this->total);
 
-        $item = (new NormalizedIssue(remoteId: "r-{$number}", title: "Issue {$number}"))->toArray();
+        $items = [];
 
-        return new Page([$item], nextCursor: $number < $this->total ? (string) $number : null);
+        for ($number = $first + 1; $number <= $last; $number++) {
+            $item = (new NormalizedIssue(remoteId: "r-{$number}", title: "Issue {$number}"))->toArray();
+            $items[] = $item;
+
+            if ($this->duplicateItems) {
+                $items[] = $item;
+            }
+        }
+
+        return new Page($items, nextCursor: $last < $this->total ? (string) $last : null);
     }
 
     /**

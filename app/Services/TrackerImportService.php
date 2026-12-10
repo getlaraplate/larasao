@@ -124,9 +124,10 @@ final readonly class TrackerImportService
         $page = $driver->list($context, $run->cursor);
         $run->pages++;
 
-        $links = $this->sync->preloadLinks($binding, $page->items);
+        $items = $this->sync->distinctByRemoteId($page->items);
+        $links = $this->sync->preloadLinks($binding, $items);
 
-        foreach ($page->items as $issue) {
+        foreach ($items as $issue) {
             if ($scope === ImportScope::Open && $this->isTerminal($binding, $issue)) {
                 $run->filtered_count++;
 
@@ -167,11 +168,17 @@ final readonly class TrackerImportService
      */
     public function startRun(ProjectBinding $binding, ImportScope $scope): ImportRun
     {
-        return ImportRun::query()->firstOrCreate([
+        $run = ImportRun::query()->firstOrCreate([
             'binding_id' => $binding->getKey(),
             'scope' => $scope,
             'status' => ImportRunStatus::Running,
         ]);
+
+        if ($run->failed_at !== null) {
+            $run->forceFill(['failed_at' => null, 'failure' => null])->save();
+        }
+
+        return $run;
     }
 
     private function report(ImportRun $run): TrackerImportReport

@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Drivers\External\BitbucketDriver;
 use Modules\SAO\Drivers\External\GitHubDriver;
@@ -16,6 +19,7 @@ use Modules\SAO\Drivers\Support\ConnectionContext;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\StatusCategory;
 use Modules\SAO\Enums\SyncDirection;
+use Modules\SAO\Exceptions\RemoteRejectedException;
 use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\Connection;
 use Modules\SAO\Models\Project;
@@ -31,23 +35,30 @@ use Modules\SAO\Tests\Support\Drivers\PaginatingIssuesDriver;
 
 uses(RefreshDatabase::class);
 
-function wm_binding(): ProjectBinding
+function wm_binding(string $prefix = 'SAO', string $driverKey = 'paginating'): ProjectBinding
 {
-    $open = TicketStatus::factory()->category(StatusCategory::Open)->create(['name' => 'Open']);
-    $scheme = WorkflowScheme::factory()->create(['name' => 'Simple']);
-    WorkflowTransition::factory()->for($scheme, 'scheme')->create([
-        'from_status_id' => null,
-        'to_status_id' => $open->id,
-        'label' => 'Open',
-    ]);
+    $open = TicketStatus::query()->where('name', 'Open')->first()
+        ?? TicketStatus::factory()->category(StatusCategory::Open)->create(['name' => 'Open']);
+    $scheme = WorkflowScheme::query()->where('name', 'Simple')->first()
+        ?? WorkflowScheme::factory()->create(['name' => 'Simple']);
+
+    if ($scheme->wasRecentlyCreated) {
+        WorkflowTransition::factory()->for($scheme, 'scheme')->create([
+            'from_status_id' => null,
+            'to_status_id' => $open->id,
+            'label' => 'Open',
+        ]);
+    }
+
     $type = TicketType::factory()->create(['workflow_scheme_id' => $scheme->id]);
-    $project = Project::factory()->create(['key_prefix' => 'SAO']);
+    $project = Project::factory()->create(['key_prefix' => $prefix]);
     $project->ticketTypes()->attach($type->id, ['is_default' => true]);
 
     $connection = Connection::factory()->create([
-        'driver_key' => 'paginating',
+        'driver_key' => $driverKey,
         'capabilities' => [Capability::Issues],
-        'credential' => ['token' => 'x'],
+        'base_url' => 'https://tracker.test',
+        'credential' => ['token' => 'x', 'username' => 'u', 'app_password' => 'p'],
     ]);
 
     return ProjectBinding::factory()->create([
@@ -61,43 +72,117 @@ function wm_binding(): ProjectBinding
     ]);
 }
 
-test('the second poll passes the first poll watermark to the driver', function (): void {
+test('the second poll passes the first poll watermark, taken the overlap margin before the poll started, to the driver', function (): void {
+    CarbonImmutable::setTestNow('2026-12-10 12:00:00');
     $driver = new PaginatingIssuesDriver(total: 2);
     app(DriverRegistry::class)->register($driver);
     $binding = wm_binding();
     $poller = app(IssueSyncPoller::class);
 
-    $before = CarbonImmutable::now()->subSecond();
     $poller->poll($binding);
     $watermark = $binding->refresh()->issues_synced_until;
 
+    CarbonImmutable::setTestNow('2026-12-10 12:30:00');
     $poller->poll($binding);
 
     expect($driver->updatedSinceSeen[0])->toBeNull()
-        ->and($watermark)->not->toBeNull()
-        ->and($watermark->greaterThanOrEqualTo($before))->toBeTrue()
+        ->and($watermark?->equalTo(CarbonImmutable::parse('2026-12-10 11:50:00')))->toBeTrue()
         ->and($driver->updatedSinceSeen[2]?->equalTo($watermark))->toBeTrue()
         ->and($driver->updatedSinceSeen[3]?->equalTo($watermark))->toBeTrue();
+
+    CarbonImmutable::setTestNow();
 });
 
-test('a page of known issues costs two link and ticket queries', function (): void {
-    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 3));
+test('the overlap margin is configurable', function (): void {
+    CarbonImmutable::setTestNow('2026-12-10 12:00:00');
+    config(['sao.issue_sync.watermark_overlap_minutes' => 30]);
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 1));
+    $binding = wm_binding();
+
+    app(IssueSyncPoller::class)->poll($binding);
+
+    expect($binding->refresh()->issues_synced_until?->equalTo(CarbonImmutable::parse('2026-12-10 11:30:00')))->toBeTrue();
+
+    CarbonImmutable::setTestNow();
+});
+
+test('an issue updated inside the overlap margin before the previous poll is read again by the next poll', function (): void {
+    CarbonImmutable::setTestNow('2026-12-10 12:00:00');
+    $driver = new PaginatingIssuesDriver(total: 1);
+    app(DriverRegistry::class)->register($driver);
     $binding = wm_binding();
     $poller = app(IssueSyncPoller::class);
+
     $poller->poll($binding);
 
+    // A remote update stamped 5 minutes before the first poll started (clock skew,
+    // replica lag, a late commit): it is later than the watermark, so the next poll asks for it.
+    $lateUpdate = CarbonImmutable::parse('2026-12-10 11:55:00');
+    CarbonImmutable::setTestNow('2026-12-10 12:10:00');
+    $poller->poll($binding);
+
+    expect($driver->updatedSinceSeen[1]?->lessThan($lateUpdate))->toBeTrue();
+
+    CarbonImmutable::setTestNow();
+});
+
+test('the watermark never moves backwards', function (): void {
+    CarbonImmutable::setTestNow('2026-12-10 12:00:00');
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 1));
+    $binding = wm_binding();
+    $ahead = CarbonImmutable::parse('2026-12-10 13:00:00');
+    ProjectBinding::query()->whereKey($binding->getKey())->update(['issues_synced_until' => $ahead]);
+
+    app(IssueSyncPoller::class)->poll($binding->refresh());
+
+    expect($binding->refresh()->issues_synced_until?->equalTo($ahead))->toBeTrue();
+
+    CarbonImmutable::setTestNow();
+});
+
+/**
+ * @return array{list<string>, list<string>}
+ */
+function wm_count_reads(Closure $work): array
+{
     $queries = [];
-    DB::listen(static function ($query) use (&$queries): void {
+    DB::listen(static function (QueryExecuted $query) use (&$queries): void {
         $queries[] = $query->sql;
     });
 
+    $work();
+
+    $reads = static fn (string $table): array => array_values(array_filter(
+        $queries,
+        static fn (string $sql): bool => str_starts_with($sql, 'select') && str_contains($sql, 'from "' . $table . '"'),
+    ));
+
+    return [$reads('sao_ticket_links'), $reads('sao_tickets')];
+}
+
+test('a page of known issues costs one link and one ticket query however many issues it holds', function (): void {
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 10, perPage: 5));
+    $binding = wm_binding();
+    $poller = app(IssueSyncPoller::class);
     $poller->poll($binding);
+    expect(Ticket::query()->count())->toBe(10);
 
-    $linkReads = count(array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select') && str_contains($sql, 'from "sao_ticket_links"')));
-    $ticketReads = count(array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select') && str_contains($sql, 'from "sao_tickets"')));
+    [$linkReads, $ticketReads] = wm_count_reads(static function () use ($poller, $binding): void {
+        $poller->poll($binding);
+    });
 
-    expect($linkReads)->toBe(3)
-        ->and($ticketReads)->toBe(3);
+    expect($linkReads)->toHaveCount(2)
+        ->and($ticketReads)->toHaveCount(2);
+});
+
+test('a page that lists one remote issue twice creates it once', function (): void {
+    $driver = new PaginatingIssuesDriver(total: 3, perPage: 3);
+    $driver->duplicateItems = true;
+    app(DriverRegistry::class)->register($driver);
+
+    app(IssueSyncPoller::class)->poll(wm_binding());
+
+    expect(Ticket::query()->count())->toBe(3);
 });
 
 test('a poll that meets a rate limit keeps the watermark and creates nothing twice on the retry', function (): void {
@@ -137,3 +222,62 @@ test('the github gitlab and bitbucket drivers send the watermark to the tracker'
     'gitlab' => [GitLabDriver::class, 'tracker.test/*', 'updated_after', '2026-12-01T10%3A30%3A00Z'],
     'bitbucket' => [BitbucketDriver::class, 'tracker.test/*', 'q', 'updated_on%20%3E%3D%202026-12-01T10%3A30%3A00Z'],
 ]);
+
+test('a bitbucket 401 with an error body throws and the watermark does not move', function (): void {
+    Http::fake(['tracker.test/*' => Http::response(['type' => 'error', 'error' => ['message' => 'Bad credentials']], 401)]);
+    $binding = wm_binding('SAO', 'bitbucket');
+
+    expect(static fn () => app(IssueSyncPoller::class)->poll($binding))->toThrow(RemoteRejectedException::class)
+        ->and($binding->refresh()->issues_synced_until)->toBeNull()
+        ->and(Ticket::query()->count())->toBe(0);
+});
+
+test('a github 403 with no rate limit left is an unavailable remote', function (): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'API rate limit exceeded'], 403, ['x-ratelimit-remaining' => '0'])]);
+
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
+
+    expect(static fn () => (new GitHubDriver)->list($context))->toThrow(RemoteUnavailableException::class);
+});
+
+test('an object error body from github or gitlab is a clean exception, not a TypeError', function (string $driverClass, int $status): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'Not Found'], $status)]);
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
+
+    expect(static fn () => (new $driverClass)->list($context))->toThrow(RemoteRejectedException::class);
+})->with([
+    'github 404' => [GitHubDriver::class, 404],
+    'github 401' => [GitHubDriver::class, 401],
+    'gitlab 404' => [GitLabDriver::class, 404],
+    'gitlab 401' => [GitLabDriver::class, 401],
+]);
+
+test('a 200 whose body is an object instead of a list yields an empty page', function (string $driverClass): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'unexpected'], 200)]);
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
+
+    expect((new $driverClass)->list($context)->items)->toBe([]);
+})->with([GitHubDriver::class, GitLabDriver::class]);
+
+test('a connection failure is an unavailable remote', function (string $driverClass): void {
+    Http::fake(['tracker.test/*' => Http::failedConnection()]);
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't', 'username' => 'u', 'app_password' => 'p']), remoteIdentifier: 'acme/widgets');
+
+    expect(static fn () => (new $driverClass)->list($context))->toThrow(RemoteUnavailableException::class);
+})->with([GitHubDriver::class, GitLabDriver::class, BitbucketDriver::class]);
+
+test('one failing binding does not stop the next one nor move its own watermark', function (): void {
+    $driver = new PaginatingIssuesDriver(total: 2);
+    $driver->unavailableOnRead = 1;
+    app(DriverRegistry::class)->register($driver);
+    $failing = wm_binding('AAA');
+    $healthy = wm_binding('BBB');
+    Log::spy();
+
+    $this->artisan('sao:sync:issues')->assertSuccessful();
+
+    expect($failing->refresh()->issues_synced_until)->toBeNull()
+        ->and($healthy->refresh()->issues_synced_until)->not->toBeNull()
+        ->and(Ticket::query()->count())->toBe(2);
+    Log::shouldHaveReceived('warning')->withArgs(static fn (string $message): bool => $message === 'sao.issue_sync.binding_failed')->once();
+});

@@ -146,6 +146,32 @@ final readonly class IssueSyncService
     }
 
     /**
+     * A page that lists one remote issue twice would otherwise create it twice,
+     * since the preloaded links cannot see the first copy. The first copy wins.
+     *
+     * @param  list<array<string, mixed>>  $issues
+     * @return list<array<string, mixed>>
+     */
+    public function distinctByRemoteId(array $issues): array
+    {
+        $seen = [];
+        $distinct = [];
+
+        foreach ($issues as $issue) {
+            $remoteId = (string) ($issue['remote_id'] ?? '');
+
+            if ($remoteId !== '' && isset($seen[$remoteId])) {
+                continue;
+            }
+
+            $seen[$remoteId] = true;
+            $distinct[] = $issue;
+        }
+
+        return $distinct;
+    }
+
+    /**
      * The existing links of a page of issues, with their tickets, keyed by remote
      * id: two queries for the whole page instead of one lookup per issue.
      *

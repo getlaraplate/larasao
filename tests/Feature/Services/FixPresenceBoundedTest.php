@@ -2,15 +2,18 @@
 
 declare(strict_types=1);
 
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Queue\Middleware\RateLimited;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Modules\SAO\Drivers\DriverRegistry;
+use Modules\SAO\Drivers\External\GitHubDriver;
+use Modules\SAO\Drivers\Support\BindingContext;
+use Modules\SAO\Drivers\Support\ConnectionContext;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\ChangeRefRelation;
 use Modules\SAO\Enums\StatusCategory;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Jobs\CheckFixPresenceJob;
 use Modules\SAO\Models\ChangeRef;
 use Modules\SAO\Models\Connection;
@@ -107,7 +110,7 @@ test('120 pending fixes are split into three unique jobs of at most 50', functio
         ->and($pushed->map(static fn (CheckFixPresenceJob $job): string => $job->uniqueId())->unique()->count())->toBe(3);
 });
 
-test('a chunk job writes its presences and the job passes through the sao-vcs limiter', function (): void {
+test('a chunk job writes its presences', function (): void {
     $project = fpb_project();
     $fix = fpb_fix($project, 'aaaaaaa1');
     $environment = Environment::factory()->create(['project_id' => $project->id, 'current_commit' => 'deadbeef00']);
@@ -116,12 +119,69 @@ test('a chunk job writes its presences and the job passes through the sao-vcs li
     $job->handle(app(FixPresenceService::class));
 
     expect(FixPresence::query()->sole()->contained)->toBeTrue()
-        ->and($job->middleware())->toHaveCount(1)
-        ->and($job->middleware()[0])->toBeInstanceOf(RateLimited::class)
-        ->and(CheckFixPresenceJob::forEnvironment($environment->id)->middleware())->toBe([])
-        ->and(RateLimiter::limiter('sao-vcs'))->not->toBeNull()
-        ->and((RateLimiter::limiter('sao-vcs'))())->toBeInstanceOf(Limit::class)
-        ->and($job->timeout)->toBeLessThan(90);
+        ->and($job->timeout)->toBeLessThan(90)
+        ->and($job->uniqueFor)->toBeGreaterThan(0);
+});
+
+test('the sao-vcs budget counts VCS calls, not jobs: a job that exhausts it releases and keeps what it settled', function (): void {
+    config(['sao.fix_presence.vcs_rate_per_minute' => 3]);
+    RateLimiter::clear('sao-vcs');
+    $project = fpb_project();
+    $ids = [];
+
+    for ($index = 0; $index < 5; $index++) {
+        $ids[] = fpb_fix($project, 'd' . mb_str_pad((string) $index, 7, '0', STR_PAD_LEFT))->id;
+    }
+
+    $environment = Environment::factory()->create(['project_id' => $project->id, 'current_commit' => 'deadbeef00']);
+    $queueJob = Mockery::mock(Illuminate\Contracts\Queue\Job::class);
+    $queueJob->shouldReceive('release')->once()->with(Mockery::type('int'));
+
+    $job = CheckFixPresenceJob::forChangeRefs($environment->id, $ids);
+    $job->setJob($queueJob);
+    $job->handle(app(FixPresenceService::class));
+
+    $driver = app(DriverRegistry::class)->get('stub-vcs');
+
+    expect($driver->containsCommitCallCount())->toBe(3)
+        ->and(FixPresence::query()->whereNotNull('contained')->count())->toBe(3);
+
+    // The retry after the window asks only for the two refs still unanswered.
+    RateLimiter::clear('sao-vcs');
+    $retry = CheckFixPresenceJob::forChangeRefs($environment->id, $ids);
+    $retry->handle(app(FixPresenceService::class));
+
+    expect($driver->containsCommitCallCount())->toBe(5)
+        ->and(FixPresence::query()->whereNotNull('contained')->count())->toBe(5);
+});
+
+test('every containsCommit call of the sync path spends the same VCS budget', function (): void {
+    config(['sao.fix_presence.vcs_rate_per_minute' => 2]);
+    RateLimiter::clear('sao-vcs');
+    $project = fpb_project();
+
+    for ($index = 0; $index < 4; $index++) {
+        fpb_fix($project, 'e' . mb_str_pad((string) $index, 7, '0', STR_PAD_LEFT));
+    }
+
+    $environment = Environment::factory()->create(['project_id' => $project->id, 'current_commit' => 'deadbeef00']);
+
+    expect(static fn (): int => app(FixPresenceService::class)->checkEnvironment($environment))->toThrow(RemoteUnavailableException::class)
+        ->and(app(DriverRegistry::class)->get('stub-vcs')->containsCommitCallCount())->toBe(2);
+});
+
+test('a github 403 or 429 from the compare call is an unavailable remote, never a recorded unknown', function (int $status): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'rate limited'], $status)]);
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
+
+    expect(static fn (): ?bool => (new GitHubDriver)->containsCommit($context, 'abc123', 'main'))->toThrow(RemoteUnavailableException::class);
+})->with([403, 429]);
+
+test('a github 404 from the compare call stays an unknown answer', function (): void {
+    Http::fake(['tracker.test/*' => Http::response(['message' => 'Not Found'], 404)]);
+    $context = new BindingContext(new ConnectionContext(baseUrl: 'https://tracker.test', credentials: ['token' => 't']), remoteIdentifier: 'acme/widgets');
+
+    expect((new GitHubDriver)->containsCommit($context, 'abc123', 'main'))->toBeNull();
 });
 
 test('retention prunes the presences of superseded commits only', function (): void {

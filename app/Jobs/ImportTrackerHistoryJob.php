@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Modules\SAO\Enums\ImportRunStatus;
@@ -20,6 +21,7 @@ use Modules\SAO\Models\ImportRun;
 use Modules\SAO\Models\ProjectBinding;
 use Modules\SAO\Services\BindingCutoverService;
 use Modules\SAO\Services\TrackerImportService;
+use Throwable;
 
 /**
  * Runs a tracker history import for one binding in the background, one page per
@@ -32,8 +34,13 @@ use Modules\SAO\Services\TrackerImportService;
  * same run while one is waiting is dropped, yet the running job can still queue
  * its successor. The binding is cut over only once the run is `Completed`.
  *
- * A 429 or 5xx from the tracker releases the job with a delay and leaves the
- * cursor where it was.
+ * The chain is serialised per run by {@see WithoutOverlapping} with `releaseAfter`,
+ * never `dontRelease`: a successor that is popped while its parent still runs is
+ * put back for later, not dropped. A 429 or 5xx from the tracker releases the job
+ * with a delay and leaves the cursor where it was. A page that cannot be read at
+ * all (the driver stopped being an issues driver) or a job that ran out of
+ * attempts ends the chain and records the failure on the run, which stays
+ * resumable from its cursor.
  */
 final class ImportTrackerHistoryJob implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -48,6 +55,11 @@ final class ImportTrackerHistoryJob implements ShouldBeUniqueUntilProcessing, Sh
     public int $timeout = 80;
 
     public int $maxExceptions = 3;
+
+    /**
+     * Covers a page, the overlap release wait and a retry; the unique lock is dropped by then.
+     */
+    public int $uniqueFor = 300;
 
     /**
      * @var array<int, int>
@@ -85,6 +97,22 @@ final class ImportTrackerHistoryJob implements ShouldBeUniqueUntilProcessing, Sh
         return now()->addDay();
     }
 
+    /**
+     * @return list<WithoutOverlapping>
+     */
+    public function middleware(): array
+    {
+        return [(new WithoutOverlapping((string) $this->importRunId))->releaseAfter(30)->expireAfter($this->timeout + 30)];
+    }
+
+    /**
+     * Ends the chain on a final failure (attempts or exceptions exhausted).
+     */
+    public function failed(Throwable $exception): void
+    {
+        $this->failRun($exception->getMessage());
+    }
+
     public function handle(TrackerImportService $importer, BindingCutoverService $cutoverService): void
     {
         $run = ImportRun::query()->find($this->importRunId);
@@ -97,6 +125,12 @@ final class ImportTrackerHistoryJob implements ShouldBeUniqueUntilProcessing, Sh
             $report = $importer->importPage($this->binding, $run);
         } catch (RemoteUnavailableException $exception) {
             $this->release($exception->retryAfterSeconds ?? $this->backoff[min($this->attempts() - 1, count($this->backoff) - 1)]);
+
+            return;
+        }
+
+        if (! $report->processed) {
+            $this->failRun('The binding\'s driver no longer exposes the issues capability.');
 
             return;
         }
@@ -121,6 +155,22 @@ final class ImportTrackerHistoryJob implements ShouldBeUniqueUntilProcessing, Sh
             'pages' => $report->pages,
             'truncated' => $report->truncated,
             'cutover' => $this->cutover?->value,
+        ]);
+    }
+
+    private function failRun(string $reason): void
+    {
+        $run = ImportRun::query()->find($this->importRunId);
+
+        if ($run instanceof ImportRun) {
+            $run->markFailed($reason);
+        }
+
+        Log::error('sao.tracker.import.failed', [
+            'binding_id' => $this->binding->getKey(),
+            'import_run_id' => $this->importRunId,
+            'scope' => $this->scope->value,
+            'reason' => $reason,
         ]);
     }
 }

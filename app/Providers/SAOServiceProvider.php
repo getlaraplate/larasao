@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Providers;
 
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\RateLimiter;
 use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
 use Modules\Core\Exceptions\ConfigurationException;
 use Modules\Core\Import\Support\EntityImporterRegistry;
@@ -95,8 +93,6 @@ final class SAOServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-
-        RateLimiter::for('sao-vcs', static fn (): Limit => Limit::perMinute(max(1, (int) config('sao.fix_presence.vcs_rate_per_minute', 120)))->by('sao-vcs'));
 
         $this->app
             ->make(ApplicationContentRetrievalProviderRegistryInterface::class)

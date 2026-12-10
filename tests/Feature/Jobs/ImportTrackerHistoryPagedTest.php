@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Modules\SAO\Drivers\DriverRegistry;
 use Modules\SAO\Enums\Capability;
@@ -24,6 +28,7 @@ use Modules\SAO\Models\WorkflowTransition;
 use Modules\SAO\Services\BindingCutoverService;
 use Modules\SAO\Services\TrackerImportService;
 use Modules\SAO\Tests\Support\Drivers\PaginatingIssuesDriver;
+use Modules\SAO\Tests\Support\Drivers\StubVcsDriver;
 
 uses(RefreshDatabase::class);
 
@@ -174,4 +179,102 @@ test('the job is unique per import run and stays below the worker timeout', func
 
     expect($first->uniqueId())->toBe($second->uniqueId())
         ->and($first->timeout)->toBeLessThan(90);
+});
+
+test('a page whose driver is no longer an issues driver stops the chain and fails the run', function (): void {
+    Queue::fake();
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 2));
+    app(DriverRegistry::class)->register(new StubVcsDriver(key: 'stub-vcs'));
+    $binding = ip_binding();
+    // The connection's driver was swapped for one without the issues capability after the run began.
+    Connection::query()->whereKey($binding->connection_id)->update(['driver_key' => 'stub-vcs']);
+    $binding->unsetRelation('remoteConnection');
+    Log::spy();
+
+    $job = ImportTrackerHistoryJob::start($binding, ImportScope::All, SyncDirection::Disabled);
+    ip_run_job($job);
+
+    $run = ImportRun::query()->sole();
+
+    expect($run->failed_at)->not->toBeNull()
+        ->and($run->failure)->toBeString()
+        ->and($binding->refresh()->sync_direction)->toBe(SyncDirection::Inbound);
+    Queue::assertNothingPushed();
+    Log::shouldHaveReceived('error')->withArgs(static fn (string $message): bool => $message === 'sao.tracker.import.failed')->once();
+});
+
+test('the failed hook marks the run failed and logs it', function (): void {
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 2));
+    $binding = ip_binding();
+    Log::spy();
+
+    $job = ImportTrackerHistoryJob::start($binding, ImportScope::All);
+    $job->failed(new RuntimeException('boom'));
+
+    expect(ImportRun::query()->sole()->failure)->toContain('boom');
+    Log::shouldHaveReceived('error')->withArgs(static fn (string $message): bool => $message === 'sao.tracker.import.failed')->once();
+});
+
+test('a restarted run clears the failure and resumes from its cursor', function (): void {
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 2));
+    $binding = ip_binding();
+
+    $job = ImportTrackerHistoryJob::start($binding, ImportScope::All);
+    $job->failed(new RuntimeException('boom'));
+    ImportTrackerHistoryJob::start($binding, ImportScope::All);
+
+    $run = ImportRun::query()->sole();
+
+    expect($run->failed_at)->toBeNull()
+        ->and($run->failure)->toBeNull();
+});
+
+test('the chain is serialised per run without dropping a successor, and both jobs expire their lock', function (): void {
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 1));
+    $job = ImportTrackerHistoryJob::start(ip_binding(), ImportScope::All);
+
+    $middleware = $job->middleware();
+
+    expect($middleware)->toHaveCount(1)
+        ->and($middleware[0])->toBeInstanceOf(WithoutOverlapping::class)
+        ->and($middleware[0]->releaseAfter)->toBe(30)
+        ->and($job->uniqueFor)->toBeGreaterThan($job->timeout + 30);
+});
+
+test('a page listing one remote issue twice imports it once', function (): void {
+    $driver = new PaginatingIssuesDriver(total: 3, perPage: 3);
+    $driver->duplicateItems = true;
+    app(DriverRegistry::class)->register($driver);
+    $binding = ip_binding();
+    $importer = app(TrackerImportService::class);
+
+    $report = $importer->importPage($binding, $importer->startRun($binding, ImportScope::All));
+
+    expect(Ticket::query()->count())->toBe(3)
+        ->and($report->created)->toBe(3)
+        ->and($report->skipped)->toBe(0);
+});
+
+test('re-importing a page of five known issues costs one link and one ticket query', function (): void {
+    app(DriverRegistry::class)->register(new PaginatingIssuesDriver(total: 10, perPage: 5));
+    $binding = ip_binding();
+    $importer = app(TrackerImportService::class);
+    $importer->import($binding, ImportScope::All);
+    expect(Ticket::query()->count())->toBe(10);
+
+    $run = $importer->startRun($binding, ImportScope::All);
+    $queries = [];
+    DB::listen(static function (QueryExecuted $query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
+
+    $importer->importPage($binding, $run);
+
+    $reads = static fn (string $table): int => count(array_filter(
+        $queries,
+        static fn (string $sql): bool => str_starts_with($sql, 'select') && str_contains($sql, 'from "' . $table . '"'),
+    ));
+
+    expect($reads('sao_ticket_links'))->toBe(1)
+        ->and($reads('sao_tickets'))->toBe(1);
 });

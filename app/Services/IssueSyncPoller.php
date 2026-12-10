@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SAO\Services;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\SAO\Data\SyncReport;
 use Modules\SAO\Drivers\Contracts\IssuesCapability;
 use Modules\SAO\Drivers\DriverRegistry;
@@ -24,11 +25,14 @@ use Modules\SAO\Models\ProjectBinding;
  * is reported as unprocessed rather than touched.
  *
  * The poll is incremental. The binding's `issues_synced_until` watermark is the
- * start time of the last poll that walked every page; the next poll hands it to
- * the driver as `updatedSince`, so a driver that can filter returns only what
- * changed. The watermark advances only once the walk is complete, so a crash or a
- * truncated walk re-reads from the old one: the reconcile is idempotent by
- * `TicketLink`, and nothing is ever skipped. Each page's links are loaded with
+ * start time of the last poll that walked every page, set back by
+ * `sao.issue_sync.watermark_overlap_minutes` so clock skew, replica lag or a late
+ * commit on the tracker cannot make an issue slip between two polls; the next
+ * poll hands it to the driver as `updatedSince`, so a driver that can filter
+ * returns only what changed. The watermark advances only once the walk is
+ * complete and never moves backwards, so a crash, an error answer (a driver
+ * throws on every non-2xx) or a truncated walk re-reads from the old one: the
+ * reconcile is idempotent by `TicketLink`, and nothing is ever skipped. Each page's links are loaded with
  * their tickets in two queries rather than one lookup per issue.
  */
 final readonly class IssueSyncPoller
@@ -74,7 +78,7 @@ final readonly class IssueSyncPoller
             $page = $driver->list($context, $cursor, $updatedSince);
             $pages++;
 
-            $items = $this->distinctByRemoteId($page->items);
+            $items = $this->sync->distinctByRemoteId($page->items);
             $links = $this->sync->preloadLinks($binding, $items);
 
             foreach ($items as $issue) {
@@ -86,43 +90,30 @@ final readonly class IssueSyncPoller
         } while ($cursor !== null);
 
         if (! $truncated) {
-            $this->advanceWatermark($binding, $startedAt);
+            $this->advanceWatermark($binding, $startedAt->subMinutes(max(0, (int) config('sao.issue_sync.watermark_overlap_minutes', 10))));
         }
 
         return new SyncReport($outcomes, $pages, processed: true, truncated: $truncated);
     }
 
+    /**
+     * Moves the watermark forward only: a stored value that is already as new as
+     * `$until` (a longer-running poll finished later, an operator set it) stays.
+     */
     private function advanceWatermark(ProjectBinding $binding, CarbonImmutable $until): void
     {
-        ProjectBinding::query()->whereKey($binding->getKey())->update(['issues_synced_until' => $until]);
+        $moved = ProjectBinding::query()
+            ->whereKey($binding->getKey())
+            ->where(static fn (Builder $query): Builder => $query
+                ->whereNull('issues_synced_until')
+                ->orWhere('issues_synced_until', '<', $until))
+            ->update(['issues_synced_until' => $until]);
+
+        if ($moved === 0) {
+            return;
+        }
 
         $binding->setAttribute('issues_synced_until', $until);
         $binding->syncOriginalAttribute('issues_synced_until');
-    }
-
-    /**
-     * A page that lists one remote issue twice would otherwise create it twice,
-     * since the preloaded links cannot see the first copy.
-     *
-     * @param  list<array<string, mixed>>  $items
-     * @return list<array<string, mixed>>
-     */
-    private function distinctByRemoteId(array $items): array
-    {
-        $seen = [];
-        $distinct = [];
-
-        foreach ($items as $item) {
-            $remoteId = (string) ($item['remote_id'] ?? '');
-
-            if ($remoteId !== '' && isset($seen[$remoteId])) {
-                continue;
-            }
-
-            $seen[$remoteId] = true;
-            $distinct[] = $item;
-        }
-
-        return $distinct;
     }
 }

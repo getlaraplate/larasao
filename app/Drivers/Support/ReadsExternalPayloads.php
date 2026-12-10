@@ -22,6 +22,22 @@ namespace Modules\SAO\Drivers\Support;
 trait ReadsExternalPayloads
 {
     /**
+     * The rows of a decoded list response. Anything else (an error object, a
+     * scalar, a null) is no rows, and a non-array row is dropped, so a malformed
+     * body can never reach a typed normaliser as a `TypeError`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    protected static function rowsOf(mixed $payload): array
+    {
+        if (! is_array($payload) || ! array_is_list($payload)) {
+            return [];
+        }
+
+        return array_values(array_filter($payload, is_array(...)));
+    }
+
+    /**
      * The value as a string, or null when the payload does not carry a usable one.
      */
     protected static function stringOrNull(mixed $value): ?string

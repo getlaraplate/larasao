@@ -6,6 +6,7 @@ namespace Modules\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\SAO\Exceptions\RemoteUnavailableException;
 use Modules\SAO\Models\Environment;
 use Modules\SAO\Models\Project;
 use Modules\SAO\Services\FixPresenceService;
@@ -43,14 +44,20 @@ final class CheckFixPresenceCommand extends Command
 
         $written = 0;
 
-        Environment::query()
-            ->when($project instanceof Project, static fn (Builder $query): Builder => $query->where('project_id', $project?->getKey()))
-            ->whereNotNull('current_commit')
-            ->where('current_commit', '!=', '')
-            ->orderBy('id')
-            ->each(static function (Environment $environment) use ($service, &$written): void {
-                $written += $service->checkEnvironment($environment);
-            });
+        try {
+            Environment::query()
+                ->when($project instanceof Project, static fn (Builder $query): Builder => $query->where('project_id', $project?->getKey()))
+                ->whereNotNull('current_commit')
+                ->where('current_commit', '!=', '')
+                ->orderBy('id')
+                ->each(static function (Environment $environment) use ($service, &$written): void {
+                    $written += $service->checkEnvironment($environment);
+                });
+        } catch (RemoteUnavailableException $exception) {
+            $this->warn("Stopped, to be run again later (answers already stored are kept): {$exception->getMessage()}");
+
+            return self::FAILURE;
+        }
 
         $this->info("{$written} fix presence row(s) written.");
 
