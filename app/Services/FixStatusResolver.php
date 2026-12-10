@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SAO\Services;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Modules\SAO\Data\FixStatus;
 use Modules\SAO\Enums\ReleaseStatus;
 use Modules\SAO\Models\ChangeRef;
@@ -61,7 +62,7 @@ final class FixStatusResolver
 
         $shippedByTicket = Ticket::query()
             ->whereKey($ticketIds)
-            ->with(['releases' => static fn ($releases) => $releases
+            ->with(['releases' => static fn (Relation $releases) => $releases
                 ->where('status', ReleaseStatus::Shipped->value)
                 ->orderByDesc('released_at')])
             ->get()
