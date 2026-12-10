@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.1] - 2026-12-10
+
+### 🐛 Bug Fixes
+
+- *(sao)* Recover failed webhook deliveries and keep the receipt time
+- *(sao)* Make webhook delivery processing safe to run twice
+- *(sao)* Never lose issue sync data and count VCS calls against the rate limit
+- *(sao)* Isolate failing bindings per poll and scan, retry GitHub rate limits only
+- *(sao)* Keep replays rate limited and exempt only the operator reprocess
+- *(sao)* Dedupe closure proposals by outcome and batch fix status and context reads
+- *(sao)* Compare closure proposal evidence independent of key order
+- *(sao)* Stop tracker listings reading error pages as empty, never version IngestEvent, fix docs
+
+### ⚡ Performance
+
+- *(sao)* Searchable reporter and assignee selects
+- *(sao)* Claim webhook deliveries and process them in a queued job
+- *(sao)* Skip saving an unchanged ticket on issue sync
+- *(sao)* Index signal occurrences by time and signals by state and ticket
+- *(sao)* Bound the ticket board columns and resolve transitions once per type and status
+- *(sao)* Bound and resume issue sync, tracker import and fix presence checks
+- *(sao)* Rate limit signal ingest from a cache counter before the row lock
+- *(sao)* Chunk retention deletes, closure runs and auto-open, cache scan tags, aggregate recurrence comments, lexical fallback only on failure
+
+### ⚙️ Miscellaneous Tasks
+
+- *(sao)* Order the boardMore lang key alphabetically
+
 ## [1.7.0] - 2026-12-09
 
 ### 🚀 Features
