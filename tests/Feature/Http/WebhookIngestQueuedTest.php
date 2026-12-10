@@ -2,10 +2,14 @@
 
 declare(strict_types=1);
 
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Modules\Core\Support\CrudApiExposure;
@@ -15,6 +19,8 @@ use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
 use Modules\SAO\Enums\MatchType;
 use Modules\SAO\Enums\SAOTables;
+use Modules\SAO\Enums\SignalState;
+use Modules\SAO\Ingest\GroupKeyResolver;
 use Modules\SAO\Ingest\IngestReprocessService;
 use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
 use Modules\SAO\Models\Connection;
@@ -109,7 +115,7 @@ test('an authentic delivery is answered 202 and only recorded as received until 
     Queue::assertPushed(ProcessWebhookDeliveryJob::class, 1);
     Queue::assertPushed(ProcessWebhookDeliveryJob::class, static fn (ProcessWebhookDeliveryJob $job): bool => $job->ingestEventId === $delivery->id
         && $job->queue === 'default'
-        && $job->timeout === 300
+        && $job->timeout === 85
         && $job->uniqueId() === (string) $delivery->id);
 });
 
@@ -187,6 +193,7 @@ test('running the job produces the signals, occurrences and item outcomes of the
 
     expect($delivery->fresh()->status)->toBe(IngestStatus::Ingested)
         ->and($delivery->fresh()->outcome)->toBe('ingested')
+        ->and($delivery->fresh()->payload)->toBe([])
         ->and($items->pluck('delivery_id')->all())->toBe(['d1#0', 'd1#1', 'd1#2'])
         ->and($items->every(static fn (IngestEvent $item): bool => $item->status === IngestStatus::Ingested
             && $item->pipeline === IngestPipeline::Logs
@@ -195,6 +202,12 @@ test('running the job produces the signals, occurrences and item outcomes of the
         ->and($items[0]->signal_id)->toBe($items[1]->signal_id)
         ->and($items[2]->signal_id)->not->toBe($items[0]->signal_id)
         ->and($signals)->toHaveCount(2)
+        ->and($signals->pluck('id')->all())->toBe([$items[0]->signal_id, $items[2]->signal_id])
+        ->and($signals->pluck('group_key')->all())->toBe([
+            app(GroupKeyResolver::class)->resolve($items[0]->payload),
+            app(GroupKeyResolver::class)->resolve($items[2]->payload),
+        ])
+        ->and($signals[0]->group_key)->not->toBe($signals[1]->group_key)
         ->and($signals->pluck('occurrence_count')->all())->toBe([2, 1])
         ->and(SignalOccurrence::query()->count())->toBe(3)
         ->and(SignalOccurrence::query()->pluck('environment')->unique()->values()->all())->toBe(['web-01']);
@@ -278,7 +291,7 @@ test('a job for a missing delivery is a no-op', function (): void {
         ->and(Signal::query()->count())->toBe(0);
 });
 
-test('a delivery whose job failed for good is marked failed, never reprocessed as an event, and processed by a queue retry', function (): void {
+test('a delivery whose job failed for good is marked failed, keeps its body, and is processed by a queue retry', function (): void {
     Queue::fake();
     $connection = queued_graylog_connection();
     queued_bind_logs($connection, Project::factory()->create());
@@ -293,7 +306,8 @@ test('a delivery whose job failed for good is marked failed, never reprocessed a
 
     expect($failed->status)->toBe(IngestStatus::Failed)
         ->and($failed->outcome)->toBe(RuntimeException::class)
-        ->and(IngestReprocessService::isEligible($failed))->toBeFalse();
+        ->and($failed->rawBody())->toBe($delivery->rawBody())
+        ->and(IngestReprocessService::isEligible($failed))->toBeTrue();
 
     queued_run_delivery($delivery);
 
@@ -316,4 +330,267 @@ test('a delivery whose connection was deleted before its job ran is discarded', 
     expect($delivery->fresh()->status)->toBe(IngestStatus::Discarded)
         ->and($delivery->fresh()->outcome)->toBe('no-connection')
         ->and(Signal::query()->count())->toBe(0);
+});
+
+function queued_glitchtip_connection(): Connection
+{
+    return Connection::factory()->create([
+        'driver_key' => 'glitchtip',
+        'capabilities' => [Capability::Logs],
+        'credential' => ['secret' => 'shared'],
+        'base_url' => null,
+    ]);
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function queued_glitchtip_body(): array
+{
+    return ['data' => ['issue' => ['id' => 'i-1', 'title' => 'TypeError x', 'level' => 'error']]];
+}
+
+function queued_post_glitchtip(Connection $connection, string $deliveryId = 'del-1'): TestResponse
+{
+    return test()->postJson(queued_url($connection), queued_glitchtip_body(), ['X-GlitchTip-Token' => 'shared', 'X-Delivery-Id' => $deliveryId]);
+}
+
+/**
+ * A delivery row as the endpoint claims it, in the given state, with no job queued for it.
+ *
+ * @param  list<string>  $messages
+ */
+function queued_stored_delivery(Connection $connection, IngestStatus $status, array $messages = ['RuntimeException: one'], string $deliveryId = 'd1'): IngestEvent
+{
+    return IngestEvent::factory()->create([
+        'connection_id' => $connection->getKey(),
+        'pipeline' => IngestPipeline::Delivery,
+        'delivery_id' => $deliveryId,
+        'payload' => [IngestEvent::RAW_BODY_KEY => (string) json_encode(queued_graylog_body($messages))],
+        'status' => $status,
+        'outcome' => $status === IngestStatus::Failed ? RuntimeException::class : null,
+    ]);
+}
+
+test('a delivery processed late keeps its receipt time on the signal and its occurrence', function (): void {
+    Queue::fake();
+    $project = Project::factory()->create();
+    $connection = queued_glitchtip_connection();
+    queued_bind_logs($connection, $project);
+    $this->freezeSecond();
+
+    queued_post_glitchtip($connection)->assertStatus(202);
+
+    $delivery = IngestEvent::query()->where('delivery_id', 'del-1')->sole();
+    $receivedAt = $delivery->created_at;
+
+    $this->travel(20)->minutes();
+
+    queued_run_delivery($delivery);
+
+    $signal = Signal::query()->where('project_id', $project->getKey())->sole();
+
+    expect($signal->first_seen_at->equalTo($receivedAt))->toBeTrue()
+        ->and($signal->last_seen_at->equalTo($receivedAt))->toBeTrue()
+        ->and(SignalOccurrence::query()->sole()->occurred_at->equalTo($receivedAt))->toBeTrue();
+});
+
+test('a delivery processed late is not a replay: it reopens a resolved signal', function (): void {
+    Queue::fake();
+    $project = Project::factory()->create();
+    $connection = queued_glitchtip_connection();
+    queued_bind_logs($connection, $project);
+    $resolved = Signal::factory()->create([
+        'project_id' => $project->getKey(),
+        'group_key' => 'glitchtip:i-1',
+        'state' => SignalState::Resolved,
+        'first_seen_at' => now()->subDays(3),
+        'last_seen_at' => now()->subDays(2),
+    ]);
+
+    queued_post_glitchtip($connection)->assertStatus(202);
+
+    $this->travel(20)->minutes();
+
+    queued_run_delivery(IngestEvent::query()->where('delivery_id', 'del-1')->sole());
+
+    expect($resolved->fresh()->state)->toBe(SignalState::Open)
+        ->and(SignalOccurrence::query()->where('signal_id', $resolved->getKey())->count())->toBe(1);
+});
+
+test('a closed delivery drops its raw body, a discarded one too', function (): void {
+    Queue::fake();
+    $connection = queued_graylog_connection();
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: one']), queued_graylog_headers())->assertStatus(202);
+
+    $delivery = IngestEvent::query()->where('delivery_id', 'd1')->sole();
+
+    expect($delivery->rawBody())->not->toBe('');
+
+    queued_run_delivery($delivery);
+
+    $closed = $delivery->fresh();
+
+    expect($closed->status)->toBe(IngestStatus::Discarded)
+        ->and($closed->outcome)->toBe('no-logs-binding')
+        ->and($closed->payload)->toBe([])
+        ->and($closed->rawBody())->toBe('');
+});
+
+test('a body that is not UTF-8 is answered 422 and stores nothing', function (): void {
+    Queue::fake();
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+
+    $this->call('POST', queued_url($connection), [], [], [], [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_X_GRAYLOG_TOKEN' => 'shared',
+        'HTTP_X_DELIVERY_ID' => 'd1',
+    ], "{\"backlog\": \"\xff\xfe\"}")
+        ->assertStatus(422)
+        ->assertExactJson(['result' => 'body-not-utf8']);
+
+    expect(IngestEvent::query()->count())->toBe(0);
+
+    Queue::assertNothingPushed();
+});
+
+test('a re-delivery of a failed delivery queues its job again and is answered received', function (): void {
+    Queue::fake();
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+    $delivery = queued_stored_delivery($connection, IngestStatus::Failed);
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: one']), queued_graylog_headers())
+        ->assertStatus(202)
+        ->assertExactJson(['result' => 'received']);
+
+    expect(IngestEvent::query()->count())->toBe(1);
+
+    Queue::assertPushed(ProcessWebhookDeliveryJob::class, 1);
+    Queue::assertPushed(ProcessWebhookDeliveryJob::class, static fn (ProcessWebhookDeliveryJob $job): bool => $job->ingestEventId === $delivery->id);
+});
+
+test('a dispatch failure whose clean-up also fails reports the clean-up and rethrows the dispatch failure', function (): void {
+    Exceptions::fake();
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+
+    $this->mock(Dispatcher::class, static function (Mockery\MockInterface $mock): void {
+        $mock->shouldReceive('dispatch')
+            ->once()
+            ->with(Mockery::type(ProcessWebhookDeliveryJob::class))
+            ->andThrow(new RuntimeException('queue unavailable'));
+    });
+    Event::listen('eloquent.forceDeleting: ' . IngestEvent::class, static function (): never {
+        throw new LogicException('clean-up failed');
+    });
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: one']), queued_graylog_headers())
+        ->assertStatus(500);
+
+    Exceptions::assertReported(static fn (LogicException $exception): bool => $exception->getMessage() === 'clean-up failed');
+    Exceptions::assertReported(static fn (RuntimeException $exception): bool => $exception->getMessage() === 'queue unavailable');
+
+    expect(IngestEvent::query()->where('delivery_id', 'd1')->sole()->status)->toBe(IngestStatus::Received);
+});
+
+test('only a failed delivery or one received past the stale window is eligible for reprocessing', function (): void {
+    Queue::fake();
+    config(['sao.ingest.stale_delivery_minutes' => 15]);
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: one']), queued_graylog_headers())->assertStatus(202);
+
+    $delivery = IngestEvent::query()->where('delivery_id', 'd1')->sole();
+
+    expect(IngestReprocessService::isEligible($delivery))->toBeFalse();
+
+    $this->travel(16)->minutes();
+
+    expect(IngestReprocessService::isEligible($delivery->fresh()))->toBeTrue();
+
+    queued_run_delivery($delivery);
+
+    expect(IngestReprocessService::isEligible($delivery->fresh()))->toBeFalse();
+});
+
+test('reprocessing a failed delivery queues its job instead of replaying it as an event', function (): void {
+    Queue::fake();
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+    $delivery = queued_stored_delivery($connection, IngestStatus::Failed);
+
+    $dryRun = app(IngestReprocessService::class)->reprocess($delivery->fresh(), dryRun: true);
+    $outcome = app(IngestReprocessService::class)->reprocess($delivery->fresh());
+
+    expect($dryRun->applied)->toBeFalse()
+        ->and($outcome->applied)->toBeTrue()
+        ->and($outcome->before)->toBe(IngestStatus::Failed)
+        ->and(IngestEvent::query()->where('delivery_id', 'like', 'd1#%')->count())->toBe(0);
+
+    Queue::assertPushed(ProcessWebhookDeliveryJob::class, 1);
+});
+
+test('sao:ingest:reprocess runs a failed delivery through its job', function (): void {
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+    $delivery = queued_stored_delivery($connection, IngestStatus::Failed);
+
+    $this->artisan('sao:ingest:reprocess')->assertSuccessful();
+
+    expect($delivery->fresh()->status)->toBe(IngestStatus::Ingested)
+        ->and(IngestEvent::query()->where('delivery_id', 'd1#0')->sole()->status)->toBe(IngestStatus::Ingested);
+});
+
+test('the sweep re-queues only deliveries left received past the stale window, once', function (): void {
+    Queue::fake();
+    config(['sao.ingest.stale_delivery_minutes' => 15]);
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: old']), queued_graylog_headers('old'))->assertStatus(202);
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: done']), queued_graylog_headers('done'))->assertStatus(202);
+    queued_run_delivery(IngestEvent::query()->where('delivery_id', 'done')->sole());
+
+    $this->travel(16)->minutes();
+
+    $this->postJson(queued_url($connection), queued_graylog_body(['RuntimeException: fresh']), queued_graylog_headers('fresh'))->assertStatus(202);
+
+    $stale = IngestEvent::query()->where('delivery_id', 'old')->sole();
+    Queue::fake();
+
+    $this->artisan('sao:ingest:resume-deliveries')->expectsOutputToContain('1 stale delivery(ies) re-queued.')->assertSuccessful();
+    $this->artisan('sao:ingest:resume-deliveries')->assertSuccessful();
+
+    Queue::assertPushed(ProcessWebhookDeliveryJob::class, 1);
+    Queue::assertPushed(ProcessWebhookDeliveryJob::class, static fn (ProcessWebhookDeliveryJob $job): bool => $job->ingestEventId === $stale->id);
+});
+
+test('the sweep run twice over a delivery processes each of its items once', function (): void {
+    config(['sao.ingest.stale_delivery_minutes' => 15]);
+    $connection = queued_graylog_connection();
+    queued_bind_logs($connection, Project::factory()->create());
+
+    queued_stored_delivery($connection, IngestStatus::Received, ['RuntimeException: one', 'RuntimeException: two']);
+    $this->travel(16)->minutes();
+
+    $this->artisan('sao:ingest:resume-deliveries')->assertSuccessful();
+    $this->artisan('sao:ingest:resume-deliveries')->assertSuccessful();
+
+    expect(IngestEvent::query()->where('delivery_id', 'like', 'd1#%')->count())->toBe(2)
+        ->and(SignalOccurrence::query()->count())->toBe(2)
+        ->and(IngestEvent::query()->where('delivery_id', 'd1')->sole()->status)->toBe(IngestStatus::Ingested);
+});
+
+test('the sweep is scheduled every five minutes on one server', function (): void {
+    $event = collect(app(Schedule::class)->events())
+        ->first(static fn (ScheduledEvent $event): bool => str_contains((string) $event->command, 'sao:ingest:resume-deliveries'));
+
+    expect($event)->toBeInstanceOf(ScheduledEvent::class)
+        ->and($event->expression)->toBe('*/5 * * * *')
+        ->and($event->onOneServer)->toBeTrue()
+        ->and($event->withoutOverlapping)->toBeTrue();
 });

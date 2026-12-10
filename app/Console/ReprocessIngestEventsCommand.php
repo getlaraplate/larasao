@@ -18,7 +18,9 @@ use Modules\SAO\Models\IngestEvent;
  * recorded them, after a rule, profile or binding was fixed (see
  * {@see IngestReprocessService}). Without an event id it takes every eligible
  * event (`profile` or `logs`, discarded, uncorrelated or failed), narrowed by
- * `--status`, `--connection` and `--since`. `--dry-run` reports what each event
+ * `--status`, `--connection` and `--since`. A failed push `delivery` (or, with
+ * `--status=received`, one received past the stale window) has its processing
+ * job queued again instead. `--dry-run` reports what each event
  * would become and writes nothing. Unlike `sao:ingest:replay`, which inspects
  * one event against a chosen profile, this updates the events.
  */

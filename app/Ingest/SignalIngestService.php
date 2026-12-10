@@ -57,11 +57,12 @@ final readonly class SignalIngestService
      * rethrown to that caller.
      *
      * @param  array<string, mixed>  $payload
-     * @param  CarbonInterface|null  $occurredAt  When the error originally happened; defaults to now. A replayed occurrence passes its original time: it widens the seen window both ways but never reopens a resolved signal, since an old event says nothing about the error being back.
+     * @param  CarbonInterface|null  $occurredAt  When the error originally happened; defaults to now. It widens the seen window both ways.
+     * @param  bool|null  $isReplay  Whether the occurrence replays a stored event: a replay never reopens a resolved signal, since an old event says nothing about the error being back. Defaults to whether an occurrence time is given; a live delivery processed after its receipt passes its receipt time and false.
      */
-    public function ingest(Project $project, array $payload, ?CarbonInterface $occurredAt = null): Signal
+    public function ingest(Project $project, array $payload, ?CarbonInterface $occurredAt = null, ?bool $isReplay = null): Signal
     {
-        $isReplay = $occurredAt instanceof CarbonInterface;
+        $isReplay ??= $occurredAt instanceof CarbonInterface;
         $occurredAt ??= now();
         $groupKey = $this->groupKeyResolver->resolve($payload);
 

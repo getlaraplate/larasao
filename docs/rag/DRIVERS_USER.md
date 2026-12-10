@@ -52,7 +52,12 @@ A source that pushes to SAO gets an answer as soon as its delivery is safely sto
 - **202** means SAO has the delivery and will process it shortly in the background, or already has it. The sender should not send it again. The events it contained appear under **Ingest events** a moment later, each with its own status; the delivery itself is listed too, and once processed it says what came of it.
 - **401** means the signature or token did not match: nothing was stored, and the sender should fix its secret rather than retry.
 - **422** means the connection's driver cannot receive pushes of that kind.
+- **422** with `body-not-utf8` means the body is not valid UTF-8 text and cannot be stored: nothing was kept.
 - Any other error (for example a 500) means the delivery was **not** kept, and a retry by the sender is the right thing to do.
+
+The body of every answer is a small JSON object with one key, `result`: `received` (stored, processing queued), `already-received` (this delivery id is already stored), `signature-verification-failed` (401), `driver-has-no-logs-capability`, `driver-has-no-deploy-capability` or `driver-has-no-code-capability` (422), or `body-not-utf8` (422). It no longer lists signal ids: the signals do not exist yet when SAO answers.
+
+If processing a delivery fails, SAO tries again a few times and then marks it **Failed** under **Ingest events**. It is not lost: the sender sending the same delivery id again, the **Reprocess** action on that row, or `sao:ingest:reprocess` gives it another run, from the body SAO stored. A delivery still waiting after 15 minutes (`SAO_INGEST_STALE_DELIVERY_MINUTES`) is picked up again automatically.
 
 A sender that marks each delivery with an id (`X-Delivery-Id`, `X-Request-Id`, `X-GitHub-Delivery` or `Idempotency-Key`) can retry freely: the same id on the same connection is stored and processed once. Without an id every request is a new delivery.
 

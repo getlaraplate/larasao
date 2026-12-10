@@ -19,6 +19,13 @@ use Modules\SAO\Models\ProjectBinding;
 final class ScopedCorrelationRuleset
 {
     /**
+     * The projects the `logs` bindings admit on the driver path; null on the profile path.
+     *
+     * @var list<int>|null
+     */
+    private readonly ?array $logsProjectIds;
+
+    /**
      * @var array<string, Project|null>
      */
     private array $projectsByKey = [];
@@ -30,7 +37,9 @@ final class ScopedCorrelationRuleset
     public function __construct(
         private readonly array $rules,
         private readonly ?array $logsBindings,
-    ) {}
+    ) {
+        $this->logsProjectIds = $logsBindings === null ? null : array_map(static fn (ProjectBinding $binding): int => (int) $binding->project_id, $logsBindings);
+    }
 
     /**
      * @param  array<string, mixed>  $canonical
@@ -38,7 +47,7 @@ final class ScopedCorrelationRuleset
      */
     public function correlate(array $canonical): array
     {
-        $logsProjectIds = $this->logsBindings === null ? null : array_map(static fn (ProjectBinding $binding): int => (int) $binding->project_id, $this->logsBindings);
+        $logsProjectIds = $this->logsProjectIds;
 
         foreach ($this->rules as $rule) {
             if ($logsProjectIds !== null && ! in_array($rule->project_id, $logsProjectIds, true)) {

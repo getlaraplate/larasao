@@ -25,8 +25,11 @@ use Throwable;
  * One job per delivery at a time. A delivery that is no longer `received` (or
  * `failed`, for a `queue:retry`) was processed already and is left alone; a
  * retry after a partial run records only the events the first run did not, as
- * each event is deduped on its own delivery id. After the last attempt the
- * delivery is marked `failed` with the exception class as outcome.
+ * each event is deduped on its own delivery id, so an attempt cut by the
+ * timeout is resumed, not restarted, by the next one. After the last attempt the
+ * delivery is marked `failed` with the exception class as outcome; reprocessing
+ * it, a re-delivery of its id or `queue:retry` queues it again, and the
+ * `sao:ingest:resume-deliveries` sweep re-queues a delivery whose job was lost.
  */
 final class ProcessWebhookDeliveryJob implements ShouldBeUnique, ShouldQueue
 {
@@ -37,10 +40,11 @@ final class ProcessWebhookDeliveryJob implements ShouldBeUnique, ShouldQueue
     public int $tries = 3;
 
     /**
-     * Seconds one attempt may take: a delivery of thousands of events still
-     * fits, and it stays below the redis connection's `retry_after`.
+     * Seconds one attempt may take: below the 90 s timeout of the Horizon
+     * `supervisor-default` that serves the `default` queue. A delivery too large
+     * for one attempt is finished by the next ones, chunk by chunk.
      */
-    public int $timeout = 300;
+    public int $timeout = 85;
 
     /**
      * @var array<int, int>
@@ -48,10 +52,11 @@ final class ProcessWebhookDeliveryJob implements ShouldBeUnique, ShouldQueue
     public array $backoff = [30, 120, 300];
 
     /**
-     * Seconds the unique lock outlives a worker that died holding it; longer
-     * than every attempt and backoff together.
+     * Seconds the unique lock outlives a worker that died holding it: longer than
+     * every attempt and backoff together, and no longer than the stale window
+     * after which the sweep re-queues the delivery.
      */
-    public int $uniqueFor = 3600;
+    public int $uniqueFor = 900;
 
     public function __construct(
         public readonly int $ingestEventId,
@@ -85,7 +90,7 @@ final class ProcessWebhookDeliveryJob implements ShouldBeUnique, ShouldQueue
         IngestEvent::query()
             ->whereKey($this->ingestEventId)
             ->where('pipeline', IngestPipeline::Delivery)
-            ->where('status', IngestStatus::Received)
+            ->whereIn('status', [IngestStatus::Received, IngestStatus::Failed])
             ->update([
                 'status' => IngestStatus::Failed,
                 'outcome' => $exception::class,

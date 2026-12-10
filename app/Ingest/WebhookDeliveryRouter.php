@@ -24,6 +24,7 @@ final readonly class WebhookDeliveryRouter
         private DriverWebhookIngestService $logsIngest,
         private DeployWebhookIngestService $deployIngest,
         private CodeWebhookIngestService $codeIngest,
+        private WebhookDeliveryRecorder $recorder,
     ) {}
 
     /**
@@ -46,9 +47,7 @@ final readonly class WebhookDeliveryRouter
         $connection = $delivery->getRelationValue('connection');
 
         if (! $connection instanceof Connection) {
-            $delivery->status = IngestStatus::Discarded;
-            $delivery->outcome = 'no-connection';
-            $delivery->save();
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'no-connection');
 
             return;
         }

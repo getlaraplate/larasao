@@ -30,7 +30,9 @@ use Throwable;
  * `received` {@see IngestEvent} of the `delivery` pipeline holding the raw body,
  * its {@see ProcessWebhookDeliveryJob} is queued, and the answer is a 202. The
  * claim is the unique (connection, delivery id) insert, so a re-delivery that
- * loses the race is answered 202 `already-received` and queues nothing.
+ * loses the race is answered 202 `already-received` and queues nothing, unless
+ * the delivery it repeats is `failed`: then its job is queued again and the
+ * answer is `received`. A body that is not UTF-8 cannot be stored and is a 422.
  */
 final class WebhookIngestController extends Controller
 {
@@ -52,6 +54,7 @@ final class WebhookIngestController extends Controller
         $rawBody = $request->getContent();
 
         $outcome = $router->rejection($connection, $rawBody, $this->headers($request))
+            ?? (mb_check_encoding($rawBody, 'UTF-8') ? null : WebhookIngestOutcome::unsupported('body-not-utf8'))
             ?? $this->receive($connection, $this->deliveryId($request), $rawBody);
 
         return response()->json(['result' => $outcome->result], $outcome->httpStatus);
@@ -67,18 +70,53 @@ final class WebhookIngestController extends Controller
         $delivery = $this->claim($connection, $deliveryId, $rawBody);
 
         if (! $delivery instanceof IngestEvent) {
-            return WebhookIngestOutcome::accepted('already-received');
+            return $this->redeliver($connection, $deliveryId);
         }
 
         try {
             ProcessWebhookDeliveryJob::dispatch($delivery->id);
         } catch (Throwable $exception) {
-            $delivery->forceDelete();
+            $this->release($delivery);
 
             throw $exception;
         }
 
         return WebhookIngestOutcome::accepted('received');
+    }
+
+    /**
+     * A re-delivery of a delivery id the connection already holds. A `failed`
+     * delivery is given another run (its stored body, not the re-sent one);
+     * anything else was or will be processed and is not queued again.
+     */
+    private function redeliver(Connection $connection, string $deliveryId): WebhookIngestOutcome
+    {
+        $existing = IngestEvent::query()
+            ->where('connection_id', $connection->getKey())
+            ->where('delivery_id', $deliveryId)
+            ->first();
+
+        if ($existing instanceof IngestEvent && $existing->pipeline === IngestPipeline::Delivery && $existing->status === IngestStatus::Failed) {
+            ProcessWebhookDeliveryJob::dispatch($existing->id);
+
+            return WebhookIngestOutcome::accepted('received');
+        }
+
+        return WebhookIngestOutcome::accepted('already-received');
+    }
+
+    /**
+     * Remove a claim whose job could not be queued. A failure here is reported,
+     * not thrown, so the caller rethrows the dispatch failure that matters; the
+     * row left behind is re-queued by the stale delivery sweep.
+     */
+    private function release(IngestEvent $delivery): void
+    {
+        try {
+            $delivery->forceDelete();
+        } catch (Throwable $cleanup) {
+            report($cleanup);
+        }
     }
 
     /**

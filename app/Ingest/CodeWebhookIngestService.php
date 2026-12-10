@@ -8,8 +8,6 @@ use Modules\SAO\Attribution\CodeReference;
 use Modules\SAO\Attribution\CodeReferenceWriter;
 use Modules\SAO\Drivers\Contracts\CodeEventCapability;
 use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
@@ -37,17 +35,11 @@ use Modules\SAO\Models\ProjectBinding;
  */
 final readonly class CodeWebhookIngestService
 {
-    /**
-     * References of one delivery processed per batch: their stored rows are
-     * looked up with one query.
-     */
-    private const int CHUNK_SIZE = 200;
-
     public function __construct(
         private DriverRegistry $registry,
-        private ConnectionCredentialResolver $resolver,
         private CodeReferenceWriter $writer,
         private PipelineContext $pipeline,
+        private WebhookDeliveryRecorder $recorder,
     ) {}
 
     /**
@@ -59,15 +51,9 @@ final readonly class CodeWebhookIngestService
      */
     public function rejection(Connection $connection, string $rawBody, array $headers): ?WebhookIngestOutcome
     {
-        return $this->pipeline->run(function () use ($connection, $rawBody, $headers): ?WebhookIngestOutcome {
-            $driver = $connection->driver($this->registry);
+        $driver = $connection->driver($this->registry);
 
-            if (! $driver instanceof CodeEventCapability) {
-                return WebhookIngestOutcome::unsupported('driver-has-no-code-capability');
-            }
-
-            return $driver->verifySignature($this->context($connection), $rawBody, $headers) ? null : WebhookIngestOutcome::unauthorized();
-        });
+        return $this->recorder->rejection($connection, $driver instanceof CodeEventCapability ? $driver : null, 'driver-has-no-code-capability', $rawBody, $headers);
     }
 
     /**
@@ -88,13 +74,13 @@ final readonly class CodeWebhookIngestService
         $driver = $connection->driver($this->registry);
 
         if (! $driver instanceof CodeEventCapability) {
-            $this->finish($delivery, IngestStatus::Discarded, 'driver-has-no-code-capability');
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'driver-has-no-code-capability');
 
             return;
         }
 
         $rawBody = $delivery->rawBody();
-        $references = $driver->unpack($this->context($connection), $rawBody);
+        $references = $driver->unpack($this->recorder->context($connection), $rawBody);
 
         /** @var \Illuminate\Support\Collection<int, ProjectBinding> $bindings */
         $bindings = ProjectBinding::query()
@@ -105,8 +91,7 @@ final readonly class CodeWebhookIngestService
 
         if ($bindings->isEmpty()) {
             $delivery->pipeline = IngestPipeline::Code;
-            $delivery->payload = $this->decode($rawBody);
-            $this->finish($delivery, IngestStatus::Discarded, 'no-code-binding');
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'no-code-binding', $this->decode($rawBody));
 
             return;
         }
@@ -114,60 +99,23 @@ final readonly class CodeWebhookIngestService
         foreach ($bindings as $binding) {
             $projectId = $binding->project?->getKey();
 
-            foreach (array_chunk($references, self::CHUNK_SIZE, true) as $chunk) {
-                $deliveryIds = [];
-
-                foreach (array_keys($chunk) as $index) {
-                    $deliveryIds[$index] = "{$delivery->delivery_id}#{$binding->getKey()}#{$index}";
-                }
-
-                $recorded = $this->recordedDeliveryIds($connection, $deliveryIds);
-
-                foreach ($chunk as $index => $reference) {
-                    if (isset($recorded[$deliveryIds[$index]])) {
-                        continue;
+            $this->recorder->eachItem(
+                $connection,
+                "{$delivery->delivery_id}#{$binding->getKey()}#",
+                $references,
+                function (CodeReference $reference, string $deliveryId, ?IngestEvent $recorded) use ($connection, $projectId): void {
+                    if ($recorded instanceof IngestEvent) {
+                        return;
                     }
 
                     $outcome = $this->writer->write($reference);
 
-                    $this->record($connection, $deliveryIds[$index], $this->snapshot($reference, $outcome->changeRefs, $outcome->unknownKeys), $projectId, IngestStatus::Ingested, 'change-refs-recorded');
-                }
-            }
+                    $this->record($connection, $deliveryId, $this->snapshot($reference, $outcome->changeRefs, $outcome->unknownKeys), $projectId, IngestStatus::Ingested, 'change-refs-recorded');
+                },
+            );
         }
 
-        $this->finish($delivery, IngestStatus::Ingested, 'code-recorded');
-    }
-
-    /**
-     * The delivery ids of one chunk a previous run already recorded.
-     *
-     * @param  array<int, string>  $deliveryIds
-     * @return array<string, true>
-     */
-    private function recordedDeliveryIds(Connection $connection, array $deliveryIds): array
-    {
-        $recorded = [];
-
-        foreach (IngestEvent::query()
-            ->where('connection_id', $connection->getKey())
-            ->whereIn('delivery_id', array_values($deliveryIds))
-            ->pluck('delivery_id') as $deliveryId) {
-            $recorded[(string) $deliveryId] = true;
-        }
-
-        return $recorded;
-    }
-
-    private function context(Connection $connection): BindingContext
-    {
-        return new BindingContext($connection->connectionContext($this->resolver->resolve($connection)));
-    }
-
-    private function finish(IngestEvent $delivery, IngestStatus $status, string $outcome): void
-    {
-        $delivery->status = $status;
-        $delivery->outcome = $outcome;
-        $delivery->save();
+        $this->recorder->close($delivery, IngestStatus::Ingested, 'code-recorded');
     }
 
     /**

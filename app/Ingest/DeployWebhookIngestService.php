@@ -6,8 +6,6 @@ namespace Modules\SAO\Ingest;
 
 use Modules\SAO\Drivers\Contracts\DeployCapability;
 use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
 use Modules\SAO\Drivers\Support\DeployEvent;
 use Modules\SAO\Enums\Capability;
 use Modules\SAO\Enums\IngestPipeline;
@@ -36,17 +34,11 @@ use Modules\SAO\Models\ProjectBinding;
  */
 final readonly class DeployWebhookIngestService
 {
-    /**
-     * Events of one delivery processed per batch: their stored rows are looked
-     * up with one query.
-     */
-    private const int CHUNK_SIZE = 200;
-
     public function __construct(
         private DriverRegistry $registry,
-        private ConnectionCredentialResolver $resolver,
         private DeploymentIngestService $deploymentIngest,
         private PipelineContext $pipeline,
+        private WebhookDeliveryRecorder $recorder,
     ) {}
 
     /**
@@ -58,15 +50,9 @@ final readonly class DeployWebhookIngestService
      */
     public function rejection(Connection $connection, string $rawBody, array $headers): ?WebhookIngestOutcome
     {
-        return $this->pipeline->run(function () use ($connection, $rawBody, $headers): ?WebhookIngestOutcome {
-            $driver = $connection->driver($this->registry);
+        $driver = $connection->driver($this->registry);
 
-            if (! $driver instanceof DeployCapability) {
-                return WebhookIngestOutcome::unsupported('driver-has-no-deploy-capability');
-            }
-
-            return $driver->verifySignature($this->context($connection), $rawBody, $headers) ? null : WebhookIngestOutcome::unauthorized();
-        });
+        return $this->recorder->rejection($connection, $driver instanceof DeployCapability ? $driver : null, 'driver-has-no-deploy-capability', $rawBody, $headers);
     }
 
     /**
@@ -88,13 +74,13 @@ final readonly class DeployWebhookIngestService
         $driver = $connection->driver($this->registry);
 
         if (! $driver instanceof DeployCapability) {
-            $this->finish($delivery, IngestStatus::Discarded, 'driver-has-no-deploy-capability');
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'driver-has-no-deploy-capability');
 
             return;
         }
 
         $rawBody = $delivery->rawBody();
-        $events = $driver->unpack($this->context($connection), $rawBody);
+        $events = $driver->unpack($this->recorder->context($connection), $rawBody);
 
         /** @var \Illuminate\Support\Collection<int, ProjectBinding> $bindings */
         $bindings = ProjectBinding::query()
@@ -105,8 +91,7 @@ final readonly class DeployWebhookIngestService
 
         if ($bindings->isEmpty()) {
             $delivery->pipeline = IngestPipeline::Deploy;
-            $delivery->payload = $this->decode($rawBody);
-            $this->finish($delivery, IngestStatus::Discarded, 'no-deploy-binding');
+            $this->recorder->close($delivery, IngestStatus::Discarded, 'no-deploy-binding', $this->decode($rawBody));
 
             return;
         }
@@ -118,60 +103,23 @@ final readonly class DeployWebhookIngestService
                 continue;
             }
 
-            foreach (array_chunk($events, self::CHUNK_SIZE, true) as $chunk) {
-                $deliveryIds = [];
-
-                foreach (array_keys($chunk) as $index) {
-                    $deliveryIds[$index] = "{$delivery->delivery_id}#{$binding->getKey()}#{$index}";
-                }
-
-                $recorded = $this->recordedDeliveryIds($connection, $deliveryIds);
-
-                foreach ($chunk as $index => $event) {
-                    if (isset($recorded[$deliveryIds[$index]])) {
-                        continue;
+            $this->recorder->eachItem(
+                $connection,
+                "{$delivery->delivery_id}#{$binding->getKey()}#",
+                $events,
+                function (DeployEvent $event, string $deliveryId, ?IngestEvent $recorded) use ($connection, $project): void {
+                    if ($recorded instanceof IngestEvent) {
+                        return;
                     }
 
                     $deployment = $this->deploymentIngest->ingest($project, $event, $connection);
 
-                    $this->record($connection, $deliveryIds[$index], $this->snapshot($event, $deployment), $project->getKey(), IngestStatus::Ingested, 'deployment-recorded');
-                }
-            }
+                    $this->record($connection, $deliveryId, $this->snapshot($event, $deployment), $project->getKey(), IngestStatus::Ingested, 'deployment-recorded');
+                },
+            );
         }
 
-        $this->finish($delivery, IngestStatus::Ingested, 'deployments-recorded');
-    }
-
-    /**
-     * The delivery ids of one chunk a previous run already recorded.
-     *
-     * @param  array<int, string>  $deliveryIds
-     * @return array<string, true>
-     */
-    private function recordedDeliveryIds(Connection $connection, array $deliveryIds): array
-    {
-        $recorded = [];
-
-        foreach (IngestEvent::query()
-            ->where('connection_id', $connection->getKey())
-            ->whereIn('delivery_id', array_values($deliveryIds))
-            ->pluck('delivery_id') as $deliveryId) {
-            $recorded[(string) $deliveryId] = true;
-        }
-
-        return $recorded;
-    }
-
-    private function context(Connection $connection): BindingContext
-    {
-        return new BindingContext($connection->connectionContext($this->resolver->resolve($connection)));
-    }
-
-    private function finish(IngestEvent $delivery, IngestStatus $status, string $outcome): void
-    {
-        $delivery->status = $status;
-        $delivery->outcome = $outcome;
-        $delivery->save();
+        $this->recorder->close($delivery, IngestStatus::Ingested, 'deployments-recorded');
     }
 
     /**

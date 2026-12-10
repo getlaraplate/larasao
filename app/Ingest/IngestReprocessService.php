@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\SAO\Ingest;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Modules\SAO\Enums\IngestPipeline;
 use Modules\SAO\Enums\IngestStatus;
+use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
 use Modules\SAO\Models\Connection;
 use Modules\SAO\Models\IngestEvent;
 use Throwable;
@@ -30,6 +32,12 @@ use Throwable;
  * is what a real run would do. An exception during a real run rolls back the
  * partial work and marks the row `failed`, with the exception class as outcome.
  * Everything runs inside the {@see PipelineContext}, like the live ingest.
+ *
+ * A push `delivery` row is not replayed: reprocessing it queues its
+ * {@see ProcessWebhookDeliveryJob} again, when it is `failed` or still `received`
+ * past the stale window (`sao.ingest.stale_delivery_minutes`), so a delivery whose
+ * job failed or was lost is not stuck. The job is unique per delivery and records
+ * each event once, so queueing it while one is pending or running is harmless.
  */
 final readonly class IngestReprocessService
 {
@@ -51,11 +59,28 @@ final readonly class IngestReprocessService
 
     public static function isEligible(IngestEvent $event): bool
     {
+        if ($event->pipeline === IngestPipeline::Delivery) {
+            return $event->status === IngestStatus::Failed
+                || ($event->status === IngestStatus::Received && $event->created_at->lessThanOrEqualTo(self::staleDeliveryCutoff()));
+        }
+
         return $event->pipeline->isReprocessable() && in_array($event->status, self::eligibleStatuses(), true);
+    }
+
+    /**
+     * Deliveries received before this time and still `received` lost their job.
+     */
+    public static function staleDeliveryCutoff(): CarbonImmutable
+    {
+        return now()->toImmutable()->subMinutes(max(1, config()->integer('sao.ingest.stale_delivery_minutes', 15)));
     }
 
     public function reprocess(IngestEvent $event, bool $dryRun = false): ReprocessOutcome
     {
+        if ($event->pipeline === IngestPipeline::Delivery) {
+            return $this->requeue($event, $dryRun);
+        }
+
         return $this->pipeline->run(fn (): ReprocessOutcome => $this->attempt($event, $dryRun));
     }
 
@@ -69,6 +94,25 @@ final readonly class IngestReprocessService
             ->map(fn (IngestEvent $event): ReprocessOutcome => $this->reprocess($event, $dryRun))
             ->values()
             ->collect();
+    }
+
+    /**
+     * Queue an eligible delivery's job again. The outcome reports the status the
+     * row has once the job is queued (already processed on a synchronous queue).
+     */
+    private function requeue(IngestEvent $event, bool $dryRun): ReprocessOutcome
+    {
+        $before = $event->status;
+
+        if ($dryRun || ! self::isEligible($event)) {
+            return new ReprocessOutcome($event->id, $before, $before, null, false);
+        }
+
+        ProcessWebhookDeliveryJob::dispatch($event->id);
+
+        $after = IngestEvent::query()->find($event->id)?->status ?? $before;
+
+        return new ReprocessOutcome($event->id, $before, $after, null, true);
     }
 
     private function attempt(IngestEvent $event, bool $dryRun): ReprocessOutcome

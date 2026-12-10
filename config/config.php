@@ -114,6 +114,14 @@ return [
         ],
     ],
 
+    // Push webhook deliveries. A delivery is stored as `received` and processed by a
+    // queued job; one still `received` after this many minutes lost its job and is
+    // re-queued by the `sao:ingest:resume-deliveries` sweep (every five minutes) and
+    // becomes eligible for `sao:ingest:reprocess`. Read as at least 1.
+    'ingest' => [
+        'stale_delivery_minutes' => (int) env('SAO_INGEST_STALE_DELIVERY_MINUTES', 15),
+    ],
+
     // Data retention (sao:prune). Hard-deletes aged, high-volume data so the store
     // does not grow without bound. Off the scheduler by default (`enabled`); the
     // command is always runnable, and `--dry-run` reports without deleting. Windows

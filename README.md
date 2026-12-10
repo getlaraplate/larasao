@@ -101,6 +101,7 @@ Environment variables (all optional; the defaults are production-safe):
 | `SAO_HEALTH_CRON` | `*/15 * * * *` | Cron expression for the scheduled connection health probe. |
 | `SAO_PROBE_SCHEDULE` | `false` | Whether `sao:census:probe` runs on the scheduler. The command is always runnable manually. |
 | `SAO_PROBE_CRON` | `0 */6 * * *` | Cron expression for the scheduled census probe. |
+| `SAO_INGEST_STALE_DELIVERY_MINUTES` | `15` | Minutes after which a push webhook delivery still `received` is treated as having lost its processing job: the `sao:ingest:resume-deliveries` sweep (every five minutes, always scheduled) queues it again and it becomes eligible for reprocessing. Read as at least `1`. |
 | `SAO_RETENTION_SCHEDULE` | `false` | Whether `sao:prune` runs on the scheduler. The command is always runnable manually (with `--dry-run`). |
 | `SAO_RETENTION_CRON` | `0 3 * * *` | Cron expression for the scheduled prune. |
 | `SAO_RETENTION_OCCURRENCES_DAYS` | `90` | Delete signal occurrences older than this many days (the signal and its counters are kept). |
