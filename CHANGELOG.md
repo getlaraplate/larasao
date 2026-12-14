@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.2] - 2026-12-14
+
+### 🚜 Refactor
+
+- *(sao)* Fold the sweep indexes, the issues watermark and the import failure columns into the create migrations
+
+### ⚙️ Miscellaneous Tasks
+
+- *(sao)* Type the eager constraint of the fix status resolver
+
 ## [1.7.1] - 2026-12-10
 
 ### 🐛 Bug Fixes
