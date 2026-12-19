@@ -27,7 +27,7 @@ function logsContext(): BindingContext
 
 /**
  * @return array{0: LogsCapability&Laraplate\SAO\Drivers\Contracts\DriverInterface, 1: string, 2: string, 3: bool, 4: string}
- *                                                                                                                          Each row: driver, token header, payload JSON, expected native (true) or computed (false), expected message.
+ *                                                                                                                            Each row: driver, token header, payload JSON, expected native (true) or computed (false), expected message.
  */
 dataset('logs drivers', [
     'glitchtip' => [
