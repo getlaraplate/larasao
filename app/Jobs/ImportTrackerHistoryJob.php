@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Jobs;
+namespace Laraplate\SAO\Jobs;
 
 use DateTimeInterface;
 use Illuminate\Bus\Queueable;
@@ -13,14 +13,14 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Modules\SAO\Enums\ImportRunStatus;
-use Modules\SAO\Enums\ImportScope;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
-use Modules\SAO\Models\ImportRun;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Services\BindingCutoverService;
-use Modules\SAO\Services\TrackerImportService;
+use Laraplate\SAO\Enums\ImportRunStatus;
+use Laraplate\SAO\Enums\ImportScope;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Models\ImportRun;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Services\BindingCutoverService;
+use Laraplate\SAO\Services\TrackerImportService;
 use Throwable;
 
 /**

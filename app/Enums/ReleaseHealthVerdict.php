@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
  * The health of a release judged from the signals seen since it was deployed.

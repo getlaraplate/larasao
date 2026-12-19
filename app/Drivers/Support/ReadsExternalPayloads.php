@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Support;
+namespace Laraplate\SAO\Drivers\Support;
 
 /**
  * Reading values out of a third-party JSON payload.

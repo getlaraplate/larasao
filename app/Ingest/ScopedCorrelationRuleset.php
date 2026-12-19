@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * The {@see CorrelationRuleset} with the rules of one scope, and on the driver

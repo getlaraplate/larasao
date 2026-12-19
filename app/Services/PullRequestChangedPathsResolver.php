@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Drivers\Contracts\VcsCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Models\ChangeRef;
+use Laraplate\SAO\Drivers\Contracts\VcsCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Models\ChangeRef;
 
 /**
  * Discovers the files a pull request changed, by comparing its base and head

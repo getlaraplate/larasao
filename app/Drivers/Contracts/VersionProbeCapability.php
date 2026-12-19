@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ProbedVersion;
-use Modules\SAO\Exceptions\ProbeException;
-use Modules\SAO\Models\Environment;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ProbedVersion;
+use Laraplate\SAO\Exceptions\ProbeException;
+use Laraplate\SAO\Models\Environment;
 
 /**
  * Ask a running environment which version (and optionally commit and branch) it

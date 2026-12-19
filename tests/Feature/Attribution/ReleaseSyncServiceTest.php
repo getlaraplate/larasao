@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Attribution\ReleaseRegistrar;
-use Modules\SAO\Attribution\ReleaseSyncService;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Tests\Support\Drivers\StubVcsDriver;
+use Laraplate\SAO\Attribution\ReleaseRegistrar;
+use Laraplate\SAO\Attribution\ReleaseSyncService;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Tests\Support\Drivers\StubVcsDriver;
 
 uses(RefreshDatabase::class);
 
@@ -20,7 +20,7 @@ uses(RefreshDatabase::class);
  */
 function bindReleasesSync(array $tags, Project $project): ProjectBinding
 {
-    app(Modules\SAO\Drivers\DriverRegistry::class)->register(new StubVcsDriver([], null, 'stub-vcs', $tags));
+    app(Laraplate\SAO\Drivers\DriverRegistry::class)->register(new StubVcsDriver([], null, 'stub-vcs', $tags));
 
     $connection = Connection::factory()->create([
         'driver_key' => 'stub-vcs',

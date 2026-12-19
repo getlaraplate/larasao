@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
 use Illuminate\Support\Collection;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
 
 /**
  * One column of the ticket board: a status and the visible tickets sitting in

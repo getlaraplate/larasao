@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\ImportRunStatus;
-use Modules\SAO\Enums\ImportScope;
-use Modules\SAO\Models\ImportRun;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Enums\ImportRunStatus;
+use Laraplate\SAO\Enums\ImportScope;
+use Laraplate\SAO\Models\ImportRun;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * @extends Factory<ImportRun>

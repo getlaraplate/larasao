@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
-use Modules\SAO\Ingest\IngestReplayService;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Ingest\IngestReplayService;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\SourceProfile;
 
 /**
  * Dry-run a stored ingest event against a source profile: it shows what the
@@ -26,7 +26,7 @@ final class ReplayIngestEventCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Dry-run an ingest event against a source profile without writing anything <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Dry-run an ingest event against a source profile without writing anything <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(IngestReplayService $service): int
     {

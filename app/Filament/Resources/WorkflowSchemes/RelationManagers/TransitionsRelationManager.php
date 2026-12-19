@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\WorkflowSchemes\RelationManagers;
+namespace Laraplate\SAO\Filament\Resources\WorkflowSchemes\RelationManagers;
 
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -15,7 +15,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Modules\Core\Models\Permission;
+use Laraplate\Core\Models\Permission;
 
 /**
  * The transitions of a workflow scheme.

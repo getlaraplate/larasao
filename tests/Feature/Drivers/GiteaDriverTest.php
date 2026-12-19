@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Drivers\External\GiteaDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
-use Modules\SAO\Tests\Support\Conformance\IssuesConformance;
+use Laraplate\SAO\Drivers\External\GiteaDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
+use Laraplate\SAO\Tests\Support\Conformance\IssuesConformance;
 
 /**
  * A network-free, stateful stand-in for the Gitea REST API. It paginates with a

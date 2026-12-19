@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Attribution\CodeReference;
-use Modules\SAO\Attribution\CodeReferenceWriter;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Attribution\CodeReference;
+use Laraplate\SAO\Attribution\CodeReferenceWriter;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

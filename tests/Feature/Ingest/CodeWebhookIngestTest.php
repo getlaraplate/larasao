@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Support\CrudApiExposure;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Support\CrudApiExposure;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

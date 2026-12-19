@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\TicketStatus;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\TicketStatus;
 
 uses(RefreshDatabase::class);
 
@@ -25,7 +25,7 @@ test('statuses are global, so two of them may not share a name', function (): vo
     TicketStatus::factory()->create(['name' => 'In review']);
 
     expect(fn (): TicketStatus => TicketStatus::factory()->create(['name' => 'In review']))
-        ->toThrow(Modules\Core\Overrides\ContextualValidationException::class);
+        ->toThrow(Laraplate\Core\Overrides\ContextualValidationException::class);
 });
 
 test('a terminal category answers the question phase 6 will ask', function (): void {

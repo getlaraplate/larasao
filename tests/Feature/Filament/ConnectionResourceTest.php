@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Filament\Resources\Connections\ConnectionResource;
-use Modules\SAO\Models\Connection;
+use Laraplate\SAO\Filament\Resources\Connections\ConnectionResource;
+use Laraplate\SAO\Models\Connection;
 
 uses(RefreshDatabase::class);
 

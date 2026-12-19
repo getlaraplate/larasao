@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Drivers\Contracts\ReleasesCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Drivers\Contracts\ReleasesCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * Reconciles a `releases` binding's tags against the known releases, so an

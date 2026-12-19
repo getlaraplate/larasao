@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Drivers\Contracts\BlameCapability;
-use Modules\SAO\Drivers\Contracts\VcsCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Drivers\Contracts\BlameCapability;
+use Laraplate\SAO\Drivers\Contracts\VcsCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Drives an ownership suggestion end to end: it builds the identity map for the

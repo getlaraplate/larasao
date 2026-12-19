@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\TicketStatuses\Pages;
+namespace Laraplate\SAO\Filament\Resources\TicketStatuses\Pages;
 
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\SAO\Filament\Resources\TicketStatuses\TicketStatusResource;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\TicketStatusResource;
 use Override;
 
 final class EditTicketStatus extends EditRecord

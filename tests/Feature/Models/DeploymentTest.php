@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\DeploymentStatus;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
 
 uses(RefreshDatabase::class);
 

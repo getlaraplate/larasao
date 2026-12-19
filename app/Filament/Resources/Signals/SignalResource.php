@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Signals;
+namespace Laraplate\SAO\Filament\Resources\Signals;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Signals\Pages\EditSignal;
-use Modules\SAO\Filament\Resources\Signals\Pages\ListSignals;
-use Modules\SAO\Filament\Resources\Signals\RelationManagers\OccurrencesRelationManager;
-use Modules\SAO\Filament\Resources\Signals\Schemas\SignalForm;
-use Modules\SAO\Filament\Resources\Signals\Tables\SignalsTable;
-use Modules\SAO\Models\Signal;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Signals\Pages\EditSignal;
+use Laraplate\SAO\Filament\Resources\Signals\Pages\ListSignals;
+use Laraplate\SAO\Filament\Resources\Signals\RelationManagers\OccurrencesRelationManager;
+use Laraplate\SAO\Filament\Resources\Signals\Schemas\SignalForm;
+use Laraplate\SAO\Filament\Resources\Signals\Tables\SignalsTable;
+use Laraplate\SAO\Models\Signal;
 use Override;
 use UnitEnum;
 

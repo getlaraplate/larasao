@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
 
 /**
  * @extends Factory<WorkflowTransition>

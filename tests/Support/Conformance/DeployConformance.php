@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Conformance;
+namespace Laraplate\SAO\Tests\Support\Conformance;
 
-use Modules\SAO\Drivers\Contracts\DeployCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\DeployEvent;
-use Modules\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Drivers\Contracts\DeployCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\DeployEvent;
+use Laraplate\SAO\Enums\DeploymentStatus;
 
 /**
  * The battery every `deploy` driver must pass: a correctly-signed delivery

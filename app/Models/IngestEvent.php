@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Contracts\INeverVersionedModel;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\IngestEventFactory;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Contracts\INeverVersionedModel;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\IngestEventFactory;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Enums\SAOTables;
 use Override;
 
 /**
@@ -42,7 +42,7 @@ final class IngestEvent extends Model implements INeverVersionedModel
 {
     /**
      * The payload key holding the verbatim body of a webhook delivery while it
-     * waits for {@see \Modules\SAO\Jobs\ProcessWebhookDeliveryJob}.
+     * waits for {@see \Laraplate\SAO\Jobs\ProcessWebhookDeliveryJob}.
      */
     public const string RAW_BODY_KEY = 'raw_body';
 

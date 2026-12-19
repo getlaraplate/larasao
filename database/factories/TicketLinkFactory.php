@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketLink;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketLink;
 
 /**
  * @extends Factory<TicketLink>

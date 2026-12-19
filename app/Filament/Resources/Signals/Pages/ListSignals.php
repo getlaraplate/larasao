@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Signals\Pages;
+namespace Laraplate\SAO\Filament\Resources\Signals\Pages;
 
 use Filament\Resources\Pages\ListRecords;
-use Modules\Core\Filament\Utils\HasRecords;
-use Modules\SAO\Filament\Resources\Signals\SignalResource;
+use Laraplate\Core\Filament\Utils\HasRecords;
+use Laraplate\SAO\Filament\Resources\Signals\SignalResource;
 use Override;
 
 final class ListSignals extends ListRecords

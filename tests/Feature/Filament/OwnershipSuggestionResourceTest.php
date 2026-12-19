@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Filament\Resources\OwnershipSuggestions\OwnershipSuggestionResource;
-use Modules\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Filament\Resources\OwnershipSuggestions\OwnershipSuggestionResource;
+use Laraplate\SAO\Models\OwnershipSuggestion;
 
 test('the ownership suggestion resource is bound to its model under the SAO group', function (): void {
     expect(OwnershipSuggestionResource::getModel())->toBe(OwnershipSuggestion::class)

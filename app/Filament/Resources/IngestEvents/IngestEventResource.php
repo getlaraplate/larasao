@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\IngestEvents;
+namespace Laraplate\SAO\Filament\Resources\IngestEvents;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,12 +12,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\IngestEvents\Pages\ListIngestEvents;
-use Modules\SAO\Filament\Resources\IngestEvents\Pages\ViewIngestEvent;
-use Modules\SAO\Filament\Resources\IngestEvents\Schemas\IngestEventInfolist;
-use Modules\SAO\Filament\Resources\IngestEvents\Tables\IngestEventsTable;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\IngestEvents\Pages\ListIngestEvents;
+use Laraplate\SAO\Filament\Resources\IngestEvents\Pages\ViewIngestEvent;
+use Laraplate\SAO\Filament\Resources\IngestEvents\Schemas\IngestEventInfolist;
+use Laraplate\SAO\Filament\Resources\IngestEvents\Tables\IngestEventsTable;
+use Laraplate\SAO\Models\IngestEvent;
 use Override;
 use UnitEnum;
 

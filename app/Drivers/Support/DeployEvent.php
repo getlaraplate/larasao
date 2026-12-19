@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Support;
+namespace Laraplate\SAO\Drivers\Support;
 
 use Carbon\CarbonInterface;
-use Modules\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Enums\DeploymentStatus;
 
 /**
  * The provider-agnostic shape a `deploy` capability returns and the deploy

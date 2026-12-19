@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Contracts\Events\Dispatcher;
-use Modules\Core\Events\AiTextGenerationRequested;
-use Modules\SAO\Contracts\SuggestionTextGenerator;
+use Laraplate\Core\Events\AiTextGenerationRequested;
+use Laraplate\SAO\Contracts\SuggestionTextGenerator;
 
 /**
  * Asks for AI text through Core's {@see AiTextGenerationRequested} event rather

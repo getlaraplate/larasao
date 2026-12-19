@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Casts\ActionEnum;
-use Modules\Core\Models\Permission;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Database\Seeders\SAOPermissionSeeder;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\TicketQueryService;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Database\Seeders\SAOPermissionSeeder;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\TicketQueryService;
 
 uses(RefreshDatabase::class);
 

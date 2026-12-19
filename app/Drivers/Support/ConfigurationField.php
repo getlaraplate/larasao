@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Support;
+namespace Laraplate\SAO\Drivers\Support;
 
 /**
  * One field of a driver's configuration schema.

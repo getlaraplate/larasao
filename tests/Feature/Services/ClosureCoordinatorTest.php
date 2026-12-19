@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Services\ClosureCoordinator;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Services\ClosureCoordinator;
 
 uses(RefreshDatabase::class);
 

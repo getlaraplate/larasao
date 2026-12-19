@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
- * What a {@see \Modules\SAO\Models\ClosurePolicy} does when its conditions all
+ * What a {@see \Laraplate\SAO\Models\ClosurePolicy} does when its conditions all
  * hold. `Close` acts, `Propose` suggests without acting, `NotifyOnly` just
  * signals. The prudent default on a `shadow` external binding — where the
  * foreign tracker owns the ticket — is `Propose`, never `Close`.

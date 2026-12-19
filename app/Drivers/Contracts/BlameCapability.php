@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\BindingContext;
 
 /**
  * Read line ownership for a file at a ref, aggregated per author.

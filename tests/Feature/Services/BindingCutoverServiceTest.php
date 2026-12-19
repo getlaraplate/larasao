@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Services\BindingCutoverService;
-use Modules\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Services\BindingCutoverService;
+use Laraplate\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
 
 uses(RefreshDatabase::class);
 

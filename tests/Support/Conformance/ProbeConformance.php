@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Conformance;
+namespace Laraplate\SAO\Tests\Support\Conformance;
 
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\Contracts\VersionProbeCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ProbedVersion;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\Environment;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\Contracts\VersionProbeCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ProbedVersion;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\Environment;
 
 /**
  * The battery every `probe` driver must pass: it declares the capability and, on a

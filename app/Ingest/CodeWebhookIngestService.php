@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Attribution\CodeReference;
-use Modules\SAO\Attribution\CodeReferenceWriter;
-use Modules\SAO\Drivers\Contracts\CodeEventCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Attribution\CodeReference;
+use Laraplate\SAO\Attribution\CodeReferenceWriter;
+use Laraplate\SAO\Drivers\Contracts\CodeEventCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * The inbound transport for a `code` connection's push deliveries (a merged PR):

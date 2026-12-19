@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * @extends Factory<ClosureAudit>

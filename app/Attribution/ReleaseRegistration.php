@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Models\Release;
 
 /**
  * The result of registering a tag against a release: the release it resolved to

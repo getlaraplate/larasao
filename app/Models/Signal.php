@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\SignalFactory;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\SignalState;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\SignalFactory;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\SignalState;
 use Override;
 
 /**

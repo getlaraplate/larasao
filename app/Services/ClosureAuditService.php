@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Closure\ClosureDecision;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Closure\ClosureDecision;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Persists the audit trail of evidence-based closures and their reversals. A

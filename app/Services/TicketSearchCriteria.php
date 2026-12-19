@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
-use Modules\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Enums\TicketPriority;
 
 /**
  * An immutable, JSON-serialisable description of a ticket search. It carries no
  * behaviour of its own; {@see TicketSearchService} turns it into a query and
- * {@see \Modules\SAO\Models\SavedFilter} persists its array form.
+ * {@see \Laraplate\SAO\Models\SavedFilter} persists its array form.
  */
 final readonly class TicketSearchCriteria
 {

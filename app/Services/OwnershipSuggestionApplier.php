@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\Core\Models\User;
-use Modules\SAO\Exceptions\OwnershipSuggestionNotApplicableException;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Exceptions\OwnershipSuggestionNotApplicableException;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Applies an ownership suggestion by assigning its suggested owner to the

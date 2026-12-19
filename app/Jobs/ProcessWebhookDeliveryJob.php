@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Jobs;
+namespace Laraplate\SAO\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Bus\UniqueLock;
@@ -13,10 +13,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Ingest\WebhookDeliveryRouter;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Ingest\WebhookDeliveryRouter;
+use Laraplate\SAO\Models\IngestEvent;
 use Throwable;
 
 /**

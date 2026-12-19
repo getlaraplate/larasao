@@ -16,6 +16,6 @@ require __DIR__ . '/../../../../vendor/autoload.php';
 $app = require __DIR__ . '/../../../../bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 
-$project = Modules\SAO\Models\Project::query()->findOrFail((int) $argv[1]);
+$project = Laraplate\SAO\Models\Project::query()->findOrFail((int) $argv[1]);
 
-echo $app->make(Modules\SAO\Services\TicketKeyAllocator::class)->allocate($project)['key'];
+echo $app->make(Laraplate\SAO\Services\TicketKeyAllocator::class)->allocate($project)['key'];

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * Performs the cutover of a binding after a migration: SAO becomes authoritative

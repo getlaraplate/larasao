@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
-use Modules\Core\Models\Permission;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
+use Laraplate\Core\Models\Permission;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
 
 uses(RefreshDatabase::class);
 

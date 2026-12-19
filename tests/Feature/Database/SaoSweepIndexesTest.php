@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\SAOTables;
 
 uses(RefreshDatabase::class);
 

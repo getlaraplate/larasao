@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Runs a ticket's active closure policies, gating whether a satisfied policy may

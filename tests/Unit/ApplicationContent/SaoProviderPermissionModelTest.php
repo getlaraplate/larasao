@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Modules\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\ApplicationContent\SaoApplicationContentRetrievalProvider;
-use Modules\SAO\ApplicationContent\SaoTicketEvidenceProjector;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Tests\TestCase;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\ApplicationContent\SaoApplicationContentRetrievalProvider;
+use Laraplate\SAO\ApplicationContent\SaoTicketEvidenceProjector;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Tests\TestCase;
 
 uses(TestCase::class);
 
 it('declares the Ticket model so retrieval is gated on the real table permission', function (): void {
     $provider = new SaoApplicationContentRetrievalProvider(
-        app(Modules\Core\Search\Services\AdvancedSearchService::class),
-        app(Modules\SAO\Services\TicketQueryService::class),
-        app(Modules\Core\Services\Crud\QueryBuilder::class),
+        app(Laraplate\Core\Search\Services\AdvancedSearchService::class),
+        app(Laraplate\SAO\Services\TicketQueryService::class),
+        app(Laraplate\Core\Services\Crud\QueryBuilder::class),
         new SaoTicketEvidenceProjector,
     );
 

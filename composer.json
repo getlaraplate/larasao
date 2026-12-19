@@ -36,17 +36,17 @@
   },
   "autoload": {
     "psr-4": {
-      "Modules\\SAO\\": "app/",
-      "Modules\\SAO\\Database\\Factories\\": "database/factories/",
-      "Modules\\SAO\\Database\\Seeders\\": "database/seeders/"
+      "Laraplate\\SAO\\": "app/",
+      "Laraplate\\SAO\\Database\\Factories\\": "database/factories/",
+      "Laraplate\\SAO\\Database\\Seeders\\": "database/seeders/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Modules\\SAO\\Tests\\Unit\\": "tests/Unit",
-      "Modules\\SAO\\Tests\\Feature\\": "tests/Feature",
-      "Modules\\SAO\\Tests\\Integration\\": "tests/Integration",
-      "Modules\\SAO\\Tests\\Support\\": "tests/Support/"
+      "Laraplate\\SAO\\Tests\\Unit\\": "tests/Unit",
+      "Laraplate\\SAO\\Tests\\Feature\\": "tests/Feature",
+      "Laraplate\\SAO\\Tests\\Integration\\": "tests/Integration",
+      "Laraplate\\SAO\\Tests\\Support\\": "tests/Support/"
     },
     "classmap": [
       "tests/TestCase.php"

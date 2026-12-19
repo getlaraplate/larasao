@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
  * Which ingest path recorded an `IngestEvent`. Reprocessing replays an event

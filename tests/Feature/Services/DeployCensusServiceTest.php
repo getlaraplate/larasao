@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Data\EnvironmentCensus;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Services\DeployCensusService;
+use Laraplate\SAO\Data\EnvironmentCensus;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Services\DeployCensusService;
 
 uses(RefreshDatabase::class);
 

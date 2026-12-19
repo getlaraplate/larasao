@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Drivers\Contracts\ReleasesCapability;
-use Modules\SAO\Drivers\Contracts\VcsCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Drivers\Contracts\ReleasesCapability;
+use Laraplate\SAO\Drivers\Contracts\VcsCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\TicketRelease;
 
 /**
  * The pull transport for code-to-work attribution: it walks a `vcs` binding's

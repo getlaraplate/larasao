@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Releases\Schemas;
+namespace Laraplate\SAO\Filament\Resources\Releases\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\SAO\Enums\ReleaseStatus;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\SAO\Enums\ReleaseStatus;
 
 final class ReleaseForm
 {

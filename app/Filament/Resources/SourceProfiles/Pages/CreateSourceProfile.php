@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\SourceProfiles\Pages;
+namespace Laraplate\SAO\Filament\Resources\SourceProfiles\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\SAO\Filament\Resources\SourceProfiles\SourceProfileResource;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\SourceProfileResource;
 use Override;
 
 final class CreateSourceProfile extends CreateRecord

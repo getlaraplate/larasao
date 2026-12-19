@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\ApplicationContent;
+namespace Laraplate\SAO\ApplicationContent;
 
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
-use Modules\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Casts\FiltersGroup;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
-use Modules\Core\Search\Services\AdvancedSearchService;
-use Modules\Core\Services\Crud\QueryBuilder;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\TicketQueryService;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Casts\FiltersGroup;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\Services\AdvancedSearchService;
+use Laraplate\Core\Services\Crud\QueryBuilder;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\TicketQueryService;
 use Override;
 use Throwable;
 

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\WorkflowSchemeFactory;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Exceptions\DuplicateCreationTransitionException;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\WorkflowSchemeFactory;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Exceptions\DuplicateCreationTransitionException;
 use Override;
 
 /**

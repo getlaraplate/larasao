@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\CommentOrigin;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Ingest\IngestReprocessService;
-use Modules\SAO\Ingest\SignalIngestService;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\SourceProfile;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Services\SignalRecurrenceCommenter;
+use Laraplate\SAO\Enums\CommentOrigin;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Ingest\IngestReprocessService;
+use Laraplate\SAO\Ingest\SignalIngestService;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\SourceProfile;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Services\SignalRecurrenceCommenter;
 
 uses(RefreshDatabase::class);
 

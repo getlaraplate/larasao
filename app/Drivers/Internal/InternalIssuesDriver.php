@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Internal;
+namespace Laraplate\SAO\Drivers\Internal;
 
 use Carbon\CarbonImmutable;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\Contracts\IssuesCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConfigurationField;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Drivers\Support\DriverConfigurationSchema;
-use Modules\SAO\Drivers\Support\HealthCheckResult;
-use Modules\SAO\Drivers\Support\NormalizedIssue;
-use Modules\SAO\Drivers\Support\Page;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Services\TicketCreationService;
-use Modules\SAO\Services\TicketQueryService;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\Contracts\IssuesCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConfigurationField;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Drivers\Support\DriverConfigurationSchema;
+use Laraplate\SAO\Drivers\Support\HealthCheckResult;
+use Laraplate\SAO\Drivers\Support\NormalizedIssue;
+use Laraplate\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Services\TicketCreationService;
+use Laraplate\SAO\Services\TicketQueryService;
 use Override;
 
 /**

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Drivers\Contracts\DeployCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\DeployEvent;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Drivers\Contracts\DeployCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\DeployEvent;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * The inbound transport for a `deploy` connection's push deliveries: it turns one

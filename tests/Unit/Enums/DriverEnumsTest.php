@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
 
 test('capabilities are the families with their wire values', function (): void {
     expect(Capability::values())->toEqualCanonicalizing(['vcs', 'issues', 'releases', 'logs', 'deploy', 'code', 'probe'])

@@ -3,20 +3,20 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Enums\MatchType;
-use Modules\SAO\Ingest\IngestReplayService;
-use Modules\SAO\Ingest\PayloadMatcher;
-use Modules\SAO\Ingest\PayloadNormalizer;
-use Modules\SAO\Ingest\WebhookIngestService;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Enums\MatchType;
+use Laraplate\SAO\Ingest\IngestReplayService;
+use Laraplate\SAO\Ingest\PayloadMatcher;
+use Laraplate\SAO\Ingest\PayloadNormalizer;
+use Laraplate\SAO\Ingest\WebhookIngestService;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\SourceProfile;
 
 uses(RefreshDatabase::class);
 

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Modules\SAO\Drivers\Support\DeployEvent;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\DeploymentStatus;
-use Modules\SAO\Events\DeploymentRecorded;
-use Modules\SAO\Ingest\DeploymentIngestService;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Drivers\Support\DeployEvent;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Events\DeploymentRecorded;
+use Laraplate\SAO\Ingest\DeploymentIngestService;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
 
 uses(RefreshDatabase::class);
 

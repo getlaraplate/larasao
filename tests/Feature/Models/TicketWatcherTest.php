@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Models\User;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Deployments\Schemas;
+namespace Laraplate\SAO\Filament\Resources\Deployments\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
-use Modules\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Deployment;
 
 final class DeploymentInfolist
 {

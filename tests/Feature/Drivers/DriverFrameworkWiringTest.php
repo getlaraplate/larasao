@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Tests\Support\Drivers\InMemoryDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Tests\Support\Drivers\InMemoryDriver;
 
 test('the driver registry is a shared singleton', function (): void {
     expect(app(DriverRegistry::class))->toBe(app(DriverRegistry::class));

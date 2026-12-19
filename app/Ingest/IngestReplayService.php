@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\SourceProfile;
 
 /**
  * A pure dry-run: replay a stored event's payload against a (possibly modified)

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\Support\NormalizedIssue;
+use Laraplate\SAO\Drivers\Support\NormalizedIssue;
 
 test('a normalized issue round-trips through toArray', function (): void {
     $issue = new NormalizedIssue(

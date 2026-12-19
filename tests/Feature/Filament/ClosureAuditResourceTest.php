@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Filament\Resources\ClosureAudits\ClosureAuditResource;
-use Modules\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Filament\Resources\ClosureAudits\ClosureAuditResource;
+use Laraplate\SAO\Models\ClosureAudit;
 
 test('the closure audit resource is bound to its model under the SAO group', function (): void {
     expect(ClosureAuditResource::getModel())->toBe(ClosureAudit::class)

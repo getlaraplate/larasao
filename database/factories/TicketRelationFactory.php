@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\TicketRelationType;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelation;
+use Laraplate\SAO\Enums\TicketRelationType;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelation;
 
 /**
  * @extends Factory<TicketRelation>

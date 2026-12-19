@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Support\CrudApiExposure;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Enums\MatchType;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
+use Laraplate\Core\Support\CrudApiExposure;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Enums\MatchType;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
 
 uses(RefreshDatabase::class);
 

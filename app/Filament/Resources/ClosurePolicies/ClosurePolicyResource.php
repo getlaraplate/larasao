@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\ClosurePolicies;
+namespace Laraplate\SAO\Filament\Resources\ClosurePolicies;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\ClosurePolicies\Pages\CreateClosurePolicy;
-use Modules\SAO\Filament\Resources\ClosurePolicies\Pages\EditClosurePolicy;
-use Modules\SAO\Filament\Resources\ClosurePolicies\Pages\ListClosurePolicies;
-use Modules\SAO\Filament\Resources\ClosurePolicies\Schemas\ClosurePolicyForm;
-use Modules\SAO\Filament\Resources\ClosurePolicies\Tables\ClosurePoliciesTable;
-use Modules\SAO\Models\ClosurePolicy;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\ClosurePolicies\Pages\CreateClosurePolicy;
+use Laraplate\SAO\Filament\Resources\ClosurePolicies\Pages\EditClosurePolicy;
+use Laraplate\SAO\Filament\Resources\ClosurePolicies\Pages\ListClosurePolicies;
+use Laraplate\SAO\Filament\Resources\ClosurePolicies\Schemas\ClosurePolicyForm;
+use Laraplate\SAO\Filament\Resources\ClosurePolicies\Tables\ClosurePoliciesTable;
+use Laraplate\SAO\Models\ClosurePolicy;
 use Override;
 use UnitEnum;
 

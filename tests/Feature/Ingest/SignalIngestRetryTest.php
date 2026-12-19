@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Events\QueryExecuted;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Ingest\SignalIngestService;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Ingest\SignalIngestService;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
 
 /*
  * Laravel retries only an outermost transaction, and RefreshDatabase wraps every

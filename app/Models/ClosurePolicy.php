@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Contracts\IActivatableModel;
-use Modules\Core\Models\Concerns\HasActivation;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\ClosurePolicyFactory;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Contracts\IActivatableModel;
+use Laraplate\Core\Models\Concerns\HasActivation;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\ClosurePolicyFactory;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Enums\SAOTables;
 use Override;
 
 /**

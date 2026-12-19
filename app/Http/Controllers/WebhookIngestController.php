@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Http\Controllers;
+namespace Laraplate\SAO\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Ingest\WebhookDeliveryRouter;
-use Modules\SAO\Ingest\WebhookIngestOutcome;
-use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Ingest\WebhookDeliveryRouter;
+use Laraplate\SAO\Ingest\WebhookIngestOutcome;
+use Laraplate\SAO\Jobs\ProcessWebhookDeliveryJob;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
 use Throwable;
 
 /**

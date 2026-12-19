@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
 use Carbon\CarbonInterface;
-use Modules\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Enums\ChangeRefType;
 
 /**
  * A normalized code artefact — a commit, pull request or tag — with the text

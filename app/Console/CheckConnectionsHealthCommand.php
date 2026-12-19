@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Services\ConnectionHealthService;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Services\ConnectionHealthService;
 
 /**
  * Probes one or all SAO connections against their external systems and records
@@ -22,7 +22,7 @@ final class CheckConnectionsHealthCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Probe SAO connections and record their health state <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Probe SAO connections and record their health state <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     #[Override]
     public function handle(ConnectionHealthService $service): int

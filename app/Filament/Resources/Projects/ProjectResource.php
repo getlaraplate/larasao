@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Projects;
+namespace Laraplate\SAO\Filament\Resources\Projects;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,14 +12,14 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Projects\Pages\CreateProject;
-use Modules\SAO\Filament\Resources\Projects\Pages\EditProject;
-use Modules\SAO\Filament\Resources\Projects\Pages\ListProjects;
-use Modules\SAO\Filament\Resources\Projects\RelationManagers\BindingsRelationManager;
-use Modules\SAO\Filament\Resources\Projects\Schemas\ProjectForm;
-use Modules\SAO\Filament\Resources\Projects\Tables\ProjectsTable;
-use Modules\SAO\Models\Project;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Projects\Pages\CreateProject;
+use Laraplate\SAO\Filament\Resources\Projects\Pages\EditProject;
+use Laraplate\SAO\Filament\Resources\Projects\Pages\ListProjects;
+use Laraplate\SAO\Filament\Resources\Projects\RelationManagers\BindingsRelationManager;
+use Laraplate\SAO\Filament\Resources\Projects\Schemas\ProjectForm;
+use Laraplate\SAO\Filament\Resources\Projects\Tables\ProjectsTable;
+use Laraplate\SAO\Models\Project;
 use Override;
 use UnitEnum;
 

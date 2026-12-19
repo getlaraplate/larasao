@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
- * Where a {@see \Modules\SAO\Models\Release} sits in its curation lifecycle.
+ * Where a {@see \Laraplate\SAO\Models\Release} sits in its curation lifecycle.
  * `observed` is a version seen in the wild (extracted from a log at ingest, or
  * entered by whoever opened a ticket) that nobody has curated yet — it is hidden
  * from version lists by default and, having no stable tag, can never be a

@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Models\User;
-use Modules\SAO\Data\OwnershipEvidence;
-use Modules\SAO\Enums\OwnershipRule;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\OwnershipSuggestionService;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Data\OwnershipEvidence;
+use Laraplate\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\OwnershipSuggestionService;
 
 uses(RefreshDatabase::class);
 

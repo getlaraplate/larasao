@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Core\Models\User;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Models\SavedFilter;
-use Modules\SAO\Services\TicketSearchCriteria;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Models\SavedFilter;
+use Laraplate\SAO\Services\TicketSearchCriteria;
 
 /**
  * @extends Factory<SavedFilter>

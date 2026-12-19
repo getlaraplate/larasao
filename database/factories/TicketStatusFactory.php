@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\TicketStatus;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\TicketStatus;
 
 /**
  * @extends Factory<TicketStatus>

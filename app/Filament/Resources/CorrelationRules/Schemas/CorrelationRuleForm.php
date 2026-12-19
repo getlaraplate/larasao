@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\CorrelationRules\Schemas;
+namespace Laraplate\SAO\Filament\Resources\CorrelationRules\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\MatchType;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\MatchType;
 
 final class CorrelationRuleForm
 {

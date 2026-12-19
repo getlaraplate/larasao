@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
-use Modules\SAO\Attribution\VcsScanService;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Attribution\VcsScanService;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * Scans `vcs` bindings' commits for ticket references, recording fix/mention
@@ -31,7 +31,7 @@ final class ScanCommitsCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Scan vcs bindings for ticket references and attribute fixes to releases <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Scan vcs bindings for ticket references and attribute fixes to releases <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(VcsScanService $service): int
     {

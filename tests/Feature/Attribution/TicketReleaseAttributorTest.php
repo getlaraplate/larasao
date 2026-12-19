@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Attribution\TicketReleaseAttributor;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Exceptions\UnstableResolutionReleaseException;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\ReleaseTag;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Attribution\TicketReleaseAttributor;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Exceptions\UnstableResolutionReleaseException;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\ReleaseTag;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
 
 uses(RefreshDatabase::class);
 

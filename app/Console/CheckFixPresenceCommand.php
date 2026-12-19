@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Services\FixPresenceService;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Services\FixPresenceService;
 
 /**
  * Backfills fix presences: checks every environment of a project (or of every
@@ -27,7 +27,7 @@ final class CheckFixPresenceCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Record whether each environment contains each fix; stops with FAILURE when the VCS call budget is spent, rerun after the wait it reports <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Record whether each environment contains each fix; stops with FAILURE when the VCS call budget is spent, rerun after the wait it reports <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(FixPresenceService $service): int
     {

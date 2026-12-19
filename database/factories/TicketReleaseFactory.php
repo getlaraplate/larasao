@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
 
 /**
  * @extends Factory<TicketRelease>

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Exceptions;
+namespace Laraplate\SAO\Exceptions;
 
-use Modules\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\Capability;
 use RuntimeException;
 
 final class UnsupportedCapabilityException extends RuntimeException

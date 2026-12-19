@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Conformance;
+namespace Laraplate\SAO\Tests\Support\Conformance;
 
-use Modules\SAO\Drivers\Contracts\ReleasesCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Contracts\ReleasesCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
 
 /**
  * The battery every `releases` driver must pass (spec §12).

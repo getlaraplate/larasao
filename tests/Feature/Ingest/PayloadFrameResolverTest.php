@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\Core\Logging\Fingerprint\Fingerprinter;
-use Modules\Core\Logging\Fingerprint\FingerprintNormalizer;
-use Modules\SAO\Ingest\PayloadFrameResolver;
+use Laraplate\Core\Logging\Fingerprint\Fingerprinter;
+use Laraplate\Core\Logging\Fingerprint\FingerprintNormalizer;
+use Laraplate\SAO\Ingest\PayloadFrameResolver;
 
 it('recovers the signature from explicit payload fields', function (): void {
     $resolver = new PayloadFrameResolver(new Fingerprinter(FingerprintNormalizer::default()));

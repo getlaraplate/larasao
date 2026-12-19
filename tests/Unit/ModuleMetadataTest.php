@@ -33,7 +33,7 @@ test('module.json declares Laraplate ownership and the Core dependency', functio
     expect($config['laraplate_owned'] ?? null)->toBeTrue();
     expect($config['description'])->not->toBe('');
     expect($config['requires'])->toBeArray()->toContain('Core');
-    expect($config['providers'])->toContain('Modules\\SAO\\Providers\\SAOServiceProvider');
+    expect($config['providers'])->toContain('Laraplate\\SAO\\Providers\\SAOServiceProvider');
 });
 
 test('module.json does not declare the AI module before phase 8', function (): void {
@@ -99,17 +99,17 @@ test('composer.json maps the module and test namespaces', function (): void {
     $autoload = $config['autoload'];
 
     expect($autoload['psr-4'])->toHaveKeys([
-        'Modules\\SAO\\',
-        'Modules\\SAO\\Database\\Factories\\',
-        'Modules\\SAO\\Database\\Seeders\\',
+        'Laraplate\\SAO\\',
+        'Laraplate\\SAO\\Database\\Factories\\',
+        'Laraplate\\SAO\\Database\\Seeders\\',
     ]);
 
     /** @var array{'psr-4': array<string, string>, classmap: list<string>} $autoload_dev */
     $autoload_dev = $config['autoload-dev'];
 
     expect($autoload_dev['psr-4'])->toHaveKeys([
-        'Modules\\SAO\\Tests\\Unit\\',
-        'Modules\\SAO\\Tests\\Feature\\',
+        'Laraplate\\SAO\\Tests\\Unit\\',
+        'Laraplate\\SAO\\Tests\\Feature\\',
     ]);
     expect($autoload_dev['classmap'])->toContain('tests/TestCase.php');
 });

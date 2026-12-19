@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
-use Modules\SAO\Data\BoardColumn;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Data\BoardColumn;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowTransition;
 
 /**
  * The board read model: for one project, the ordered status columns each

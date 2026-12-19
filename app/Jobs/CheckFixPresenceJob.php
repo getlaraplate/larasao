@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Jobs;
+namespace Laraplate\SAO\Jobs;
 
 use DateTimeInterface;
 use Illuminate\Bus\Queueable;
@@ -11,10 +11,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Services\FixPresenceService;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Services\FixPresenceService;
 use Throwable;
 
 /**

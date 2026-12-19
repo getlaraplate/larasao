@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Enums\SyncOutcome;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketLink;
-use Modules\SAO\Services\IssueSyncService;
-use Modules\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Enums\SyncOutcome;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketLink;
+use Laraplate\SAO\Services\IssueSyncService;
+use Laraplate\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
 
 uses(RefreshDatabase::class);
 

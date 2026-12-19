@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Tests\Support\Conformance\IssuesConformance;
-use Modules\SAO\Tests\Support\Conformance\ReleasesConformance;
-use Modules\SAO\Tests\Support\Drivers\InMemoryDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Tests\Support\Conformance\IssuesConformance;
+use Laraplate\SAO\Tests\Support\Conformance\ReleasesConformance;
+use Laraplate\SAO\Tests\Support\Drivers\InMemoryDriver;
 
 function inMemoryContext(): BindingContext
 {

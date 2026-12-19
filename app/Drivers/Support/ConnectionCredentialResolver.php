@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Support;
+namespace Laraplate\SAO\Drivers\Support;
 
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Exceptions\MissingCredentialException;
-use Modules\SAO\Models\Connection;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Exceptions\MissingCredentialException;
+use Laraplate\SAO\Models\Connection;
 
 /**
  * The single sanctioned path from a connection to its secret (F4).

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\OwnershipSuggestions;
+namespace Laraplate\SAO\Filament\Resources\OwnershipSuggestions;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,12 +12,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\OwnershipSuggestions\Pages\ListOwnershipSuggestions;
-use Modules\SAO\Filament\Resources\OwnershipSuggestions\Pages\ViewOwnershipSuggestion;
-use Modules\SAO\Filament\Resources\OwnershipSuggestions\Schemas\OwnershipSuggestionInfolist;
-use Modules\SAO\Filament\Resources\OwnershipSuggestions\Tables\OwnershipSuggestionsTable;
-use Modules\SAO\Models\OwnershipSuggestion;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\OwnershipSuggestions\Pages\ListOwnershipSuggestions;
+use Laraplate\SAO\Filament\Resources\OwnershipSuggestions\Pages\ViewOwnershipSuggestion;
+use Laraplate\SAO\Filament\Resources\OwnershipSuggestions\Schemas\OwnershipSuggestionInfolist;
+use Laraplate\SAO\Filament\Resources\OwnershipSuggestions\Tables\OwnershipSuggestionsTable;
+use Laraplate\SAO\Models\OwnershipSuggestion;
 use Override;
 use UnitEnum;
 

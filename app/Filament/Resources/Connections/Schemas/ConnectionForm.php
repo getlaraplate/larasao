@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Connections\Schemas;
+namespace Laraplate\SAO\Filament\Resources\Connections\Schemas;
 
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
 
 final class ConnectionForm
 {

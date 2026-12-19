@@ -13,7 +13,7 @@
     ],
     "priority": 10,
     "providers": [
-        "Modules\\SAO\\Providers\\SAOServiceProvider"
+        "Laraplate\\SAO\\Providers\\SAOServiceProvider"
     ],
     "aliases": {},
     "files": [],

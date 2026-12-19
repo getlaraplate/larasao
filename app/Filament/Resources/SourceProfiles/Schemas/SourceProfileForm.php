@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\SourceProfiles\Schemas;
+namespace Laraplate\SAO\Filament\Resources\SourceProfiles\Schemas;
 
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
@@ -10,14 +10,14 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
+use Laraplate\Core\Filament\Utils\HasForm;
 
 final class SourceProfileForm
 {
     use HasForm;
 
     /**
-     * The matcher operators {@see \Modules\SAO\Ingest\PayloadMatcher} understands.
+     * The matcher operators {@see \Laraplate\SAO\Ingest\PayloadMatcher} understands.
      * `exists` ignores the value; `equals`/`contains` compare against it.
      *
      * @var array<string, string>

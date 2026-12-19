@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Tests\Stubs\Database\Db2PretendConnection;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\RetentionService;
+use Laraplate\Core\Tests\Stubs\Database\Db2PretendConnection;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\RetentionService;
 
 uses(RefreshDatabase::class);
 

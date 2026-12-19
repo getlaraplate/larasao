@@ -5,15 +5,15 @@ declare(strict_types=1);
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\External\HttpVersionDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
-use Modules\SAO\Exceptions\ProbeException;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Tests\Support\Conformance\ProbeConformance;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\External\HttpVersionDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
+use Laraplate\SAO\Exceptions\ProbeException;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Tests\Support\Conformance\ProbeConformance;
 
 /**
  * @param  array<string, mixed>  $config

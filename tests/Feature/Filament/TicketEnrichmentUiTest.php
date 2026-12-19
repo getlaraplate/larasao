@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Filament\RelationManagers\MediaRelationManager;
-use Modules\SAO\Filament\Resources\Tickets\RelationManagers\RelationsRelationManager;
-use Modules\SAO\Filament\Resources\Tickets\TicketResource;
+use Laraplate\Core\Filament\RelationManagers\MediaRelationManager;
+use Laraplate\SAO\Filament\Resources\Tickets\RelationManagers\RelationsRelationManager;
+use Laraplate\SAO\Filament\Resources\Tickets\TicketResource;
 
 uses(RefreshDatabase::class);
 

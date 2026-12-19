@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * @extends Factory<ProjectBinding>

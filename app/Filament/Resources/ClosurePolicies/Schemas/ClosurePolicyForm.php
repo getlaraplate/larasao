@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\ClosurePolicies\Schemas;
+namespace Laraplate\SAO\Filament\Resources\ClosurePolicies\Schemas;
 
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
@@ -10,8 +10,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\SAO\Enums\ClosureAction;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\SAO\Enums\ClosureAction;
 
 final class ClosurePolicyForm
 {
@@ -19,7 +19,7 @@ final class ClosurePolicyForm
 
     /**
      * The closure condition keys an operator can compose, mirroring
-     * {@see \Modules\SAO\Closure\ClosureConditionRegistry}. Duration-based ones
+     * {@see \Laraplate\SAO\Closure\ClosureConditionRegistry}. Duration-based ones
      * (`no_recurrence_for`, `resolved_for`) take a `days` entry in their config.
      *
      * Each is labelled by its `sao.conditions.*` key.

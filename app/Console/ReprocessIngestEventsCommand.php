@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Ingest\IngestReprocessService;
-use Modules\SAO\Ingest\ReprocessOutcome;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Ingest\IngestReprocessService;
+use Laraplate\SAO\Ingest\ReprocessOutcome;
+use Laraplate\SAO\Models\IngestEvent;
 
 /**
  * Replay stored ingest events that produced no signal through the pipeline that
@@ -40,7 +40,7 @@ final class ReprocessIngestEventsCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Reprocess ingest events that produced no signal <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Reprocess ingest events that produced no signal <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(IngestReprocessService $service): int
     {

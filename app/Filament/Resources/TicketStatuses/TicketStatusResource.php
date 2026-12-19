@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\TicketStatuses;
+namespace Laraplate\SAO\Filament\Resources\TicketStatuses;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\TicketStatuses\Pages\CreateTicketStatus;
-use Modules\SAO\Filament\Resources\TicketStatuses\Pages\EditTicketStatus;
-use Modules\SAO\Filament\Resources\TicketStatuses\Pages\ListTicketStatuses;
-use Modules\SAO\Filament\Resources\TicketStatuses\Schemas\TicketStatusForm;
-use Modules\SAO\Filament\Resources\TicketStatuses\Tables\TicketStatusesTable;
-use Modules\SAO\Models\TicketStatus;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\Pages\CreateTicketStatus;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\Pages\EditTicketStatus;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\Pages\ListTicketStatuses;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\Schemas\TicketStatusForm;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\Tables\TicketStatusesTable;
+use Laraplate\SAO\Models\TicketStatus;
 use Override;
 use UnitEnum;
 

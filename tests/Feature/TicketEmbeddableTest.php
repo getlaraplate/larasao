@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Laraplate\Core\Search\Contracts\ISearchEngine;
+use Laraplate\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Tests\Support\FakeVectorProfile;
+use Laraplate\SAO\Models\Ticket;
 use Laravel\Scout\EngineManager;
-use Modules\Core\Search\Contracts\ISearchEngine;
-use Modules\Core\Search\DTOs\VectorProfile;
-use Modules\Core\Tests\Support\FakeVectorProfile;
-use Modules\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models\Pivot;
+namespace Laraplate\SAO\Models\Pivot;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Pivot;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Pivot;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Models\Ticket;
 use Override;
 
 /**

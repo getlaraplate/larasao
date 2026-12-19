@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-use Modules\Core\Casts\ActionEnum;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\User;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Database\Seeders\SAOPermissionSeeder;
-use Modules\SAO\Drivers\Internal\InternalIssuesDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
-use Modules\SAO\Tests\Support\Conformance\IssuesConformance;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Database\Seeders\SAOPermissionSeeder;
+use Laraplate\SAO\Drivers\Internal\InternalIssuesDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Tests\Support\Conformance\IssuesConformance;
 
 uses(RefreshDatabase::class);
 

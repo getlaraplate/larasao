@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use Modules\Core\Import\Enums\ImportSourceFormat;
-use Modules\Core\Import\Support\ImportRunner;
-use Modules\Core\Models\ImportSession;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Import\Enums\ImportSourceFormat;
+use Laraplate\Core\Import\Support\ImportRunner;
+use Laraplate\Core\Models\ImportSession;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests;
+namespace Laraplate\SAO\Tests;
 
 /**
  * SAO tests use the full Laraplate application bootstrap (same as production).

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\OwnershipSuggestionFactory;
-use Modules\SAO\Enums\OwnershipRule;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\OwnershipSuggestionFactory;
+use Laraplate\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Enums\SAOTables;
 use Override;
 
 /**

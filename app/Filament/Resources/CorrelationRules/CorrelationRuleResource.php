@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\CorrelationRules;
+namespace Laraplate\SAO\Filament\Resources\CorrelationRules;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\CorrelationRules\Pages\CreateCorrelationRule;
-use Modules\SAO\Filament\Resources\CorrelationRules\Pages\EditCorrelationRule;
-use Modules\SAO\Filament\Resources\CorrelationRules\Pages\ListCorrelationRules;
-use Modules\SAO\Filament\Resources\CorrelationRules\Schemas\CorrelationRuleForm;
-use Modules\SAO\Filament\Resources\CorrelationRules\Tables\CorrelationRulesTable;
-use Modules\SAO\Models\CorrelationRule;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\CreateCorrelationRule;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\EditCorrelationRule;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\ListCorrelationRules;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Schemas\CorrelationRuleForm;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Tables\CorrelationRulesTable;
+use Laraplate\SAO\Models\CorrelationRule;
 use Override;
 use UnitEnum;
 

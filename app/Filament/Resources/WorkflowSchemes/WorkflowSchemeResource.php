@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\WorkflowSchemes;
+namespace Laraplate\SAO\Filament\Resources\WorkflowSchemes;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,14 +12,14 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\Pages\CreateWorkflowScheme;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\Pages\EditWorkflowScheme;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\Pages\ListWorkflowSchemes;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\RelationManagers\TransitionsRelationManager;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\Schemas\WorkflowSchemeForm;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\Tables\WorkflowSchemesTable;
-use Modules\SAO\Models\WorkflowScheme;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\Pages\CreateWorkflowScheme;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\Pages\EditWorkflowScheme;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\Pages\ListWorkflowSchemes;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\RelationManagers\TransitionsRelationManager;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\Schemas\WorkflowSchemeForm;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\Tables\WorkflowSchemesTable;
+use Laraplate\SAO\Models\WorkflowScheme;
 use Override;
 use UnitEnum;
 

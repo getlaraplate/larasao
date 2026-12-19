@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Conformance;
+namespace Laraplate\SAO\Tests\Support\Conformance;
 
-use Modules\SAO\Attribution\CodeReference;
-use Modules\SAO\Drivers\Contracts\CodeEventCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Attribution\CodeReference;
+use Laraplate\SAO\Drivers\Contracts\CodeEventCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
 
 /**
  * The battery every `code` driver must pass: a correctly-signed delivery verifies

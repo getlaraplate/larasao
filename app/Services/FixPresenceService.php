@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Modules\SAO\Drivers\Contracts\VcsCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
-use Modules\SAO\Jobs\CheckFixPresenceJob;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\FixPresence;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Drivers\Contracts\VcsCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Jobs\CheckFixPresenceJob;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\FixPresence;
+use Laraplate\SAO\Models\ProjectBinding;
 use Throwable;
 
 /**

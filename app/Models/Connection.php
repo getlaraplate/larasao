@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\ConnectionFactory;
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ConnectionHealth;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Exceptions\UnsupportedCapabilityException;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\ConnectionFactory;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ConnectionHealth;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Exceptions\UnsupportedCapabilityException;
 use Override;
 
 /**

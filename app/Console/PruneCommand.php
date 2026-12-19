@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
-use Modules\SAO\Services\RetentionService;
+use Laraplate\SAO\Services\RetentionService;
 
 /**
  * Hard-deletes aged, high-volume SAO data so the store does not grow without
@@ -23,7 +23,7 @@ final class PruneCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Prune aged occurrences, ingest events, deployments and closed-project data <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Prune aged occurrences, ingest events, deployments and closed-project data <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(RetentionService $retention): int
     {

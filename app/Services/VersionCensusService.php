@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\UniqueConstraintViolationException;
-use Modules\SAO\Data\VersionCensus;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Ingest\VersionNormalizer;
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Data\VersionCensus;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Ingest\VersionNormalizer;
+use Laraplate\SAO\Models\Release;
 
 /**
  * Records a reported version into the per-project version census. A normalizable

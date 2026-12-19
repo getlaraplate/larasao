@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\FixPresence;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Tests\Support\Drivers\StubVcsDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\FixPresence;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Tests\Support\Drivers\StubVcsDriver;
 
 uses(RefreshDatabase::class);
 

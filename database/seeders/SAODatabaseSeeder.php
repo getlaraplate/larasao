@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Seeders;
+namespace Laraplate\SAO\Database\Seeders;
 
-use Modules\Core\Casts\SettingTypeEnum;
-use Modules\Core\Models\Setting;
-use Modules\Core\Overrides\Seeder;
-use Modules\Core\Seeding\SeedReconciler;
+use Laraplate\Core\Casts\SettingTypeEnum;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Overrides\Seeder;
+use Laraplate\Core\Seeding\SeedReconciler;
 
 class SAODatabaseSeeder extends Seeder
 {

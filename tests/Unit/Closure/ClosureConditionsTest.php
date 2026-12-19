@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Modules\SAO\Closure\ClosureConditionRegistry;
-use Modules\SAO\Closure\ClosureContext;
-use Modules\SAO\Closure\Conditions\FixDeployedThereCondition;
-use Modules\SAO\Closure\Conditions\FixReleasedCondition;
-use Modules\SAO\Closure\Conditions\InternalTicketsOnlyCondition;
-use Modules\SAO\Closure\Conditions\NoRecurrenceForCondition;
-use Modules\SAO\Closure\Conditions\PullRequestMergedCondition;
-use Modules\SAO\Closure\Conditions\ResolvedForCondition;
-use Modules\SAO\Exceptions\UnknownClosureConditionException;
+use Laraplate\SAO\Closure\ClosureConditionRegistry;
+use Laraplate\SAO\Closure\ClosureContext;
+use Laraplate\SAO\Closure\Conditions\FixDeployedThereCondition;
+use Laraplate\SAO\Closure\Conditions\FixReleasedCondition;
+use Laraplate\SAO\Closure\Conditions\InternalTicketsOnlyCondition;
+use Laraplate\SAO\Closure\Conditions\NoRecurrenceForCondition;
+use Laraplate\SAO\Closure\Conditions\PullRequestMergedCondition;
+use Laraplate\SAO\Closure\Conditions\ResolvedForCondition;
+use Laraplate\SAO\Exceptions\UnknownClosureConditionException;
 
 function closureContext(array $overrides = []): ClosureContext
 {

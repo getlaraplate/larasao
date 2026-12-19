@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Date;
-use Modules\SAO\Closure\ClosureContext;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketLink;
+use Laraplate\SAO\Closure\ClosureContext;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketLink;
 
 /**
  * Assembles a {@see ClosureContext} for a ticket from persisted facts alone, so

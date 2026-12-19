@@ -5,16 +5,16 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\Core\Models\User;
-use Modules\SAO\Drivers\External\GitHubDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Enums\OwnershipRule;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\ContributorIdentity;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\OwnershipSuggestionCoordinator;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Drivers\External\GitHubDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\ContributorIdentity;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\OwnershipSuggestionCoordinator;
 
 uses(RefreshDatabase::class);
 

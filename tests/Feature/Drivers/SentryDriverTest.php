@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\External\SentryDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
-use Modules\SAO\Ingest\GroupKeyResolver;
+use Laraplate\SAO\Drivers\External\SentryDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
+use Laraplate\SAO\Ingest\GroupKeyResolver;
 
 function sentryContext(): BindingContext
 {

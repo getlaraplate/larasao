@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Drivers\Support\DeployEvent;
-use Modules\SAO\Drivers\Support\VcsIdentifier;
-use Modules\SAO\Events\DeploymentRecorded;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Services\DeployCensusService;
+use Laraplate\SAO\Drivers\Support\DeployEvent;
+use Laraplate\SAO\Drivers\Support\VcsIdentifier;
+use Laraplate\SAO\Events\DeploymentRecorded;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Services\DeployCensusService;
 
 /**
  * The `deploy` counterpart to {@see SignalIngestService}: it turns one normalized

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Exceptions;
+namespace Laraplate\SAO\Exceptions;
 
-use Modules\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\OwnershipSuggestion;
 use RuntimeException;
 
 final class OwnershipSuggestionNotApplicableException extends RuntimeException

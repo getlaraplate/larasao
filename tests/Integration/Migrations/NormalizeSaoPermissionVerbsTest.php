@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\Core\Casts\ActionEnum;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * SAO used to seed its CRUD permissions with the Filament policy vocabulary, so

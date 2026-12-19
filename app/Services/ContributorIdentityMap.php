@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Models\ContributorIdentity;
+use Laraplate\SAO\Models\ContributorIdentity;
 
 /**
  * Builds the `identity => user_id` map the ownership resolvers consume from the

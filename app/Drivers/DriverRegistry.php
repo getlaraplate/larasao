@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers;
+namespace Laraplate\SAO\Drivers;
 
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Exceptions\DuplicateDriverException;
-use Modules\SAO\Exceptions\UnknownDriverException;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Exceptions\DuplicateDriverException;
+use Laraplate\SAO\Exceptions\UnknownDriverException;
 
 /**
  * The open registry of SAO drivers.

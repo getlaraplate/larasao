@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\MatchType;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\MatchType;
 
 test('an exact match compares the whole string case-insensitively', function (): void {
     expect(MatchType::Exact->matches('Api.Example.com', 'api.example.com'))->toBeTrue()

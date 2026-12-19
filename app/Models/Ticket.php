@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Carbon\CarbonInterface;
 use Carbon\CarbonInterval;
@@ -13,27 +13,27 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Core\Contracts\IOptimisticLockableModel;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Enums\VersionStrategy;
-use Modules\Core\Helpers\HasMedia;
-use Modules\Core\Locking\Traits\HasOptimisticLocking;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
-use Modules\Core\Search\DTOs\VectorProfile;
-use Modules\Core\Search\Schema\FieldDefinition;
-use Modules\Core\Search\Schema\FieldType;
-use Modules\Core\Search\Schema\IndexType;
-use Modules\Core\Search\Support\VectorProfileContext;
-use Modules\Core\Search\Traits\Searchable;
-use Modules\SAO\Database\Factories\TicketFactory;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Enums\TicketRelationType;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Pivot\TicketLabel;
-use Modules\SAO\Models\Pivot\TicketWatcher;
+use Laraplate\Core\Contracts\IOptimisticLockableModel;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Enums\VersionStrategy;
+use Laraplate\Core\Helpers\HasMedia;
+use Laraplate\Core\Locking\Traits\HasOptimisticLocking;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Search\Schema\FieldDefinition;
+use Laraplate\Core\Search\Schema\FieldType;
+use Laraplate\Core\Search\Schema\IndexType;
+use Laraplate\Core\Search\Support\VectorProfileContext;
+use Laraplate\Core\Search\Traits\Searchable;
+use Laraplate\SAO\Database\Factories\TicketFactory;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Enums\TicketRelationType;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Pivot\TicketLabel;
+use Laraplate\SAO\Models\Pivot\TicketWatcher;
 use Override;
 use Spatie\MediaLibrary\HasMedia as MediaContract;
 

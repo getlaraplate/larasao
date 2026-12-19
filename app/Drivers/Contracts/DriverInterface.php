@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Drivers\Support\DriverConfigurationSchema;
-use Modules\SAO\Drivers\Support\HealthCheckResult;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Drivers\Support\DriverConfigurationSchema;
+use Laraplate\SAO\Drivers\Support\HealthCheckResult;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
 
 /**
  * The base contract every SAO driver implements.

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets\Pages;
+namespace Laraplate\SAO\Filament\Resources\Tickets\Pages;
 
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Exceptions\TransitionNotAllowedException;
-use Modules\SAO\Filament\Resources\Tickets\TicketResource;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\WorkflowTransition;
-use Modules\SAO\Services\WorkflowService;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Exceptions\TransitionNotAllowedException;
+use Laraplate\SAO\Filament\Resources\Tickets\TicketResource;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Services\WorkflowService;
 use Override;
 use RuntimeException;
 

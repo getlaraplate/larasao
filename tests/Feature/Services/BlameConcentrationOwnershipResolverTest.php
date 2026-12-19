@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Drivers\External\GitHubDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\OwnershipRule;
-use Modules\SAO\Services\BlameConcentrationOwnershipResolver;
+use Laraplate\SAO\Drivers\External\GitHubDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Services\BlameConcentrationOwnershipResolver;
 
 /**
  * Fakes the GitHub GraphQL blame endpoint, returning different ranges per file

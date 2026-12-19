@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\FixPresence;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\FixPresence;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Hard-deletes aged, high-volume data so the SAO store does not grow without
@@ -101,7 +101,7 @@ final readonly class RetentionService
         }
 
         $removed = 0;
-        $removed += $this->purge(\Modules\SAO\Models\Signal::query()->whereIn('project_id', $projectIds), $dryRun);
+        $removed += $this->purge(\Laraplate\SAO\Models\Signal::query()->whereIn('project_id', $projectIds), $dryRun);
         $removed += $this->purge(IngestEvent::query()->whereIn('project_id', $projectIds), $dryRun);
         $removed += $this->purge(Deployment::query()->whereIn('project_id', $projectIds), $dryRun);
         $removed += $this->purgeTickets($projectIds, $dryRun);

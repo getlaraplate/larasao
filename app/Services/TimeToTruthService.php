@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Carbon\CarbonInterface;
-use Modules\SAO\Data\TimeToTruth;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Data\TimeToTruth;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Measures the lag between a signal appearing and the truths about its fix

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Closure;
+namespace Laraplate\SAO\Closure;
 
 use Carbon\CarbonInterface;
 

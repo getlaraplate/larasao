@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Modules\SAO\Http\Controllers\WebhookIngestController;
+use Laraplate\SAO\Http\Controllers\WebhookIngestController;
 
 /*
  * Inbound push endpoint for a `logs` connection. Unauthenticated at the

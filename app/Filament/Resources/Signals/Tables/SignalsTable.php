@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Signals\Tables;
+namespace Laraplate\SAO\Filament\Resources\Signals\Tables;
 
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasTable;
-use Modules\SAO\Enums\SignalState;
+use Laraplate\Core\Filament\Utils\HasTable;
+use Laraplate\SAO\Enums\SignalState;
 
 final class SignalsTable
 {

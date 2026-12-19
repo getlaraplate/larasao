@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Models\Project;
 
 uses(RefreshDatabase::class)->group('db2');
 
@@ -42,7 +42,7 @@ test('two projects cannot share a key prefix', function (): void {
     Project::factory()->create(['key_prefix' => 'SAO']);
 
     expect(fn (): Project => Project::factory()->create(['key_prefix' => 'SAO']))
-        ->toThrow(Modules\Core\Overrides\ContextualValidationException::class);
+        ->toThrow(Laraplate\Core\Overrides\ContextualValidationException::class);
 });
 
 test('the create rules require a name and a prefix of two to ten uppercase characters', function (): void {

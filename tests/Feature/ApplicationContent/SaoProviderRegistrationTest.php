@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
 
 it('registers the sao.tickets application-content provider', function (): void {
     $registry = app(ApplicationContentRetrievalProviderRegistryInterface::class);

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
-use Modules\SAO\Ingest\InternalLogSource;
-use Modules\SAO\Ingest\PipelineContext;
-use Modules\SAO\Ingest\SignalIngestService;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Ingest\InternalLogSource;
+use Laraplate\SAO\Ingest\PipelineContext;
+use Laraplate\SAO\Ingest\SignalIngestService;
+use Laraplate\SAO\Models\Project;
 
 uses(RefreshDatabase::class);
 

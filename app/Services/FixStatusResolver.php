@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Modules\SAO\Data\FixStatus;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\FixPresence;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Data\FixStatus;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\FixPresence;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Reads a ticket's fix-propagation state from persisted facts: the merged

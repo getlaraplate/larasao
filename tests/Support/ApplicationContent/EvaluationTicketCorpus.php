@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\ApplicationContent;
+namespace Laraplate\SAO\Tests\Support\ApplicationContent;
 
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
 use Laravel\Scout\ModelObserver;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
 
 /**
  * The deterministic 8-ticket corpus (`SAO-1..SAO-8`) behind the `sao.tickets` evaluation

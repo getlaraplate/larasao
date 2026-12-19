@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Turns a {@see TicketSearchCriteria} into a query. It builds strictly on

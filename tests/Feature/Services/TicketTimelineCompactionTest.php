@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Models\User;
-use Modules\Core\Models\Version;
-use Modules\Core\Versioning\HistoryCompactor;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
-use Modules\SAO\Services\TicketTimelineService;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Models\Version;
+use Laraplate\Core\Versioning\HistoryCompactor;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
+use Laraplate\SAO\Services\TicketTimelineService;
 
 uses(RefreshDatabase::class);
 

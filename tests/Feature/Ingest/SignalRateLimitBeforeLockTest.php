@@ -7,15 +7,15 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Ingest\SignalIngestResult;
-use Modules\SAO\Ingest\SignalIngestService;
-use Modules\SAO\Ingest\WebhookIngestService;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Ingest\SignalIngestResult;
+use Laraplate\SAO\Ingest\SignalIngestService;
+use Laraplate\SAO\Ingest\WebhookIngestService;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\SourceProfile;
 
 uses(RefreshDatabase::class);
 

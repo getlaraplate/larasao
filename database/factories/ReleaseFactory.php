@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
 
 /**
  * @extends Factory<Release>

@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Models\User;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Enums\CommentOrigin;
-use Modules\SAO\Exceptions\ImmutableSystemCommentException;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Enums\CommentOrigin;
+use Laraplate\SAO\Exceptions\ImmutableSystemCommentException;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
 
 uses(RefreshDatabase::class);
 

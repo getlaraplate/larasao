@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\MatchType;
-use Modules\SAO\Ingest\CorrelationRuleset;
-use Modules\SAO\Ingest\CorrelationScope;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\MatchType;
+use Laraplate\SAO\Ingest\CorrelationRuleset;
+use Laraplate\SAO\Ingest\CorrelationScope;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\SourceProfile;
 
 uses(RefreshDatabase::class);
 

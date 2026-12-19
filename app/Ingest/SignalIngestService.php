@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Cache;
-use Modules\SAO\Data\VersionCensus;
-use Modules\SAO\Drivers\Support\VcsIdentifier;
-use Modules\SAO\Enums\SignalState;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Services\DeployCensusService;
-use Modules\SAO\Services\SignalRecurrenceCommenter;
-use Modules\SAO\Services\VersionCensusService;
+use Laraplate\SAO\Data\VersionCensus;
+use Laraplate\SAO\Drivers\Support\VcsIdentifier;
+use Laraplate\SAO\Enums\SignalState;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Services\DeployCensusService;
+use Laraplate\SAO\Services\SignalRecurrenceCommenter;
+use Laraplate\SAO\Services\VersionCensusService;
 
 /**
  * Turns a received error into a signal: it resolves the group key, opens the

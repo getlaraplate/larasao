@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
 /**
  * The result of syncing a `releases` binding's tags: how many tags were read, how

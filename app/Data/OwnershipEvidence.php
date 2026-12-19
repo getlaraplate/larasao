@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
-use Modules\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Enums\OwnershipRule;
 
 /**
  * One candidate's claim to ownership of a ticket's change, produced by a single

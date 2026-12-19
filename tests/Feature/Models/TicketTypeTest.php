@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
 
 uses(RefreshDatabase::class);
 
@@ -44,7 +44,7 @@ test('two types cannot share a slug', function (): void {
     TicketType::factory()->create(['slug' => 'bug']);
 
     expect(fn (): TicketType => TicketType::factory()->create(['slug' => 'bug']))
-        ->toThrow(Modules\Core\Overrides\ContextualValidationException::class);
+        ->toThrow(Laraplate\Core\Overrides\ContextualValidationException::class);
 });
 
 test('a project enables types through the pivot, with one marked default', function (): void {

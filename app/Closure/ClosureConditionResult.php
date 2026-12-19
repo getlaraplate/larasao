@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Closure;
+namespace Laraplate\SAO\Closure;
 
 /**
  * The outcome of evaluating one closure condition: whether it held and the

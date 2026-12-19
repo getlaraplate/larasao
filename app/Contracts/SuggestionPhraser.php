@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Contracts;
+namespace Laraplate\SAO\Contracts;
 
-use Modules\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\OwnershipSuggestion;
 
 /**
  * Turns an ownership suggestion into human-facing text.

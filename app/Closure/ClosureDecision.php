@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Closure;
+namespace Laraplate\SAO\Closure;
 
-use Modules\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Enums\ClosureAction;
 
 /**
  * The result of evaluating a policy against a context: the action to take,

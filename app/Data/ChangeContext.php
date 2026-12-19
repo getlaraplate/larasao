@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 
 /**
  * Who acted, and on behalf of what.

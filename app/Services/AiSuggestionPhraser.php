@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Contracts\SuggestionPhraser;
-use Modules\SAO\Contracts\SuggestionTextGenerator;
-use Modules\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Contracts\SuggestionPhraser;
+use Laraplate\SAO\Contracts\SuggestionTextGenerator;
+use Laraplate\SAO\Models\OwnershipSuggestion;
 use Throwable;
 
 /**

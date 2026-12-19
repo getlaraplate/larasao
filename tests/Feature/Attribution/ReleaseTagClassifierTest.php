@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Attribution\ReleaseTagClassifier;
-use Modules\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Attribution\ReleaseTagClassifier;
+use Laraplate\SAO\Enums\ReleaseTagKind;
 
 beforeEach(function (): void {
     $this->classifier = new ReleaseTagClassifier();

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Connections\Pages;
+namespace Laraplate\SAO\Filament\Resources\Connections\Pages;
 
 use Filament\Resources\Pages\EditRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\SAO\Filament\Resources\Connections\ConnectionResource;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\SAO\Filament\Resources\Connections\ConnectionResource;
 use Override;
 
 final class EditConnection extends EditRecord

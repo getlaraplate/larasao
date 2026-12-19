@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\ClosureAudits;
+namespace Laraplate\SAO\Filament\Resources\ClosureAudits;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,12 +12,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\ClosureAudits\Pages\ListClosureAudits;
-use Modules\SAO\Filament\Resources\ClosureAudits\Pages\ViewClosureAudit;
-use Modules\SAO\Filament\Resources\ClosureAudits\Schemas\ClosureAuditInfolist;
-use Modules\SAO\Filament\Resources\ClosureAudits\Tables\ClosureAuditsTable;
-use Modules\SAO\Models\ClosureAudit;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\ClosureAudits\Pages\ListClosureAudits;
+use Laraplate\SAO\Filament\Resources\ClosureAudits\Pages\ViewClosureAudit;
+use Laraplate\SAO\Filament\Resources\ClosureAudits\Schemas\ClosureAuditInfolist;
+use Laraplate\SAO\Filament\Resources\ClosureAudits\Tables\ClosureAuditsTable;
+use Laraplate\SAO\Models\ClosureAudit;
 use Override;
 use UnitEnum;
 

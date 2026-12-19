@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Authorization;
+namespace Laraplate\SAO\Authorization;
 
-use Modules\Core\Authorization\Contracts\DeclaresPermissions;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Authorization\Contracts\DeclaresPermissions;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\Ticket;
 use Override;
 
 /**
@@ -20,8 +20,8 @@ use Override;
  * suggestion, probing a connection's health, replaying a stored ingest event
  * and reprocessing one that did not become a signal. All but `transition_override`
  * and `reprocess` back a SPA-facing domain action in
- * {@see \Modules\SAO\Services\DomainActions\SaoDomainActionRegistrar}; the
- * override is read straight from a gate by {@see \Modules\SAO\Services\WorkflowService},
+ * {@see \Laraplate\SAO\Services\DomainActions\SaoDomainActionRegistrar}; the
+ * override is read straight from a gate by {@see \Laraplate\SAO\Services\WorkflowService},
  * and `reprocess` by the reprocess actions of the ingest event backoffice list.
  *
  * Nothing is declared here that no code reads. A permission with no consumer is

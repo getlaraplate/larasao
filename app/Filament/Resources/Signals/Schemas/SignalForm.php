@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Signals\Schemas;
+namespace Laraplate\SAO\Filament\Resources\Signals\Schemas;
 
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\SAO\Enums\SignalState;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\SAO\Enums\SignalState;
 
 /**
  * A signal is machine-managed: its fingerprint, counters and timestamps are

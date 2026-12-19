@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
-use Modules\SAO\Services\ClosureContextResolver;
-use Modules\SAO\Services\FixStatusResolver;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
+use Laraplate\SAO\Services\ClosureContextResolver;
+use Laraplate\SAO\Services\FixStatusResolver;
 
 uses(RefreshDatabase::class);
 

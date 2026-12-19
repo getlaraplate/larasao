@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Models\Signal;
+use Laraplate\SAO\Models\Signal;
 
 /**
  * What {@see SignalIngestService::ingestOrCap()} did: the signal, and whether the per-group rate limit

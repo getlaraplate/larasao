@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\SAO\Closure\ClosureContext;
-use Modules\SAO\Closure\ClosureDecision;
-use Modules\SAO\Closure\ClosureEvaluator;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Exceptions\ClosureTransitionUnavailableException;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Closure\ClosureContext;
+use Laraplate\SAO\Closure\ClosureDecision;
+use Laraplate\SAO\Closure\ClosureEvaluator;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Exceptions\ClosureTransitionUnavailableException;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\WorkflowTransition;
 
 /**
  * Turns a satisfied closure policy into action. It ties together the three

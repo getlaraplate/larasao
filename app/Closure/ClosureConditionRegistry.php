@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Closure;
+namespace Laraplate\SAO\Closure;
 
-use Modules\SAO\Closure\Conditions\FixDeployedThereCondition;
-use Modules\SAO\Closure\Conditions\FixReleasedCondition;
-use Modules\SAO\Closure\Conditions\InternalTicketsOnlyCondition;
-use Modules\SAO\Closure\Conditions\NoRecurrenceForCondition;
-use Modules\SAO\Closure\Conditions\PullRequestMergedCondition;
-use Modules\SAO\Closure\Conditions\ResolvedForCondition;
-use Modules\SAO\Exceptions\UnknownClosureConditionException;
+use Laraplate\SAO\Closure\Conditions\FixDeployedThereCondition;
+use Laraplate\SAO\Closure\Conditions\FixReleasedCondition;
+use Laraplate\SAO\Closure\Conditions\InternalTicketsOnlyCondition;
+use Laraplate\SAO\Closure\Conditions\NoRecurrenceForCondition;
+use Laraplate\SAO\Closure\Conditions\PullRequestMergedCondition;
+use Laraplate\SAO\Closure\Conditions\ResolvedForCondition;
+use Laraplate\SAO\Exceptions\UnknownClosureConditionException;
 
 /**
  * Builds closure conditions from a policy's stored `{key, config}` definitions.

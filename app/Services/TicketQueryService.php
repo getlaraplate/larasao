@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Core\Casts\ActionEnum;
-use Modules\Core\Services\Authorization\AuthorizationService;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * The only sanctioned way to read tickets.
@@ -19,7 +19,7 @@ use Modules\SAO\Models\Ticket;
  * here or through Core's CRUD layer.
  *
  * Both anchor their ACLs on `select`, the verb Core's CRUD engine reads with
- * ({@see \Modules\Core\Services\Crud\CrudService} uses it for lists, details,
+ * ({@see \Laraplate\Core\Services\Crud\CrudService} uses it for lists, details,
  * history and trees alike). A second read verb of SAO's own would mean two ACL
  * sets on one table, and configuring only one of them would leave the other
  * surface unfiltered.

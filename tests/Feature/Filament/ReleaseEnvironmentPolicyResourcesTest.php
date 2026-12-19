@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Filament\Resources\ClosurePolicies\ClosurePolicyResource;
-use Modules\SAO\Filament\Resources\Environments\EnvironmentResource;
-use Modules\SAO\Filament\Resources\Releases\ReleaseResource;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Filament\Resources\ClosurePolicies\ClosurePolicyResource;
+use Laraplate\SAO\Filament\Resources\Environments\EnvironmentResource;
+use Laraplate\SAO\Filament\Resources\Releases\ReleaseResource;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Release;
 
 test('each phase 5b/6 resource is bound to its model', function (string $resource, string $model): void {
     expect($resource::getModel())->toBe($model);

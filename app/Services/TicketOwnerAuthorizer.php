@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Core\Search\Contracts\IOwnerAuthorizer;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Search\Contracts\IOwnerAuthorizer;
+use Laraplate\SAO\Models\Ticket;
 use Override;
 
 /**

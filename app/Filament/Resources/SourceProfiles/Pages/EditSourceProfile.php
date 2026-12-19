@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\SourceProfiles\Pages;
+namespace Laraplate\SAO\Filament\Resources\SourceProfiles\Pages;
 
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\EditRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\SAO\Filament\Resources\SourceProfiles\SourceProfileResource;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\SourceProfileResource;
 use Override;
 
 final class EditSourceProfile extends EditRecord

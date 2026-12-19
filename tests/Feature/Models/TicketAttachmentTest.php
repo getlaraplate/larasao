@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 
@@ -21,5 +21,5 @@ test('a ticket stores a file in its attachments collection', function (): void {
 
     expect($attachments)->toHaveCount(1)
         ->and($attachments->first()->file_name)->toBe('report.pdf')
-        ->and($attachments->first())->toBeInstanceOf(Modules\Core\Models\Media::class);
+        ->and($attachments->first())->toBeInstanceOf(Laraplate\Core\Models\Media::class);
 });

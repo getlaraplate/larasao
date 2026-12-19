@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
-use Modules\SAO\Models\Release;
+use Laraplate\SAO\Models\Release;
 
 /**
  * The outcome of censusing a reported version: the normalized string to stamp on
