@@ -51,7 +51,7 @@ test('composer.json declares the agreed package identity and licence', function 
     expect($config['name'])->toBe('getlaraplate/larasao');
     expect($config['vendor'] ?? null)->toBe('getlaraplate');
     expect($config['license'])->toBe('AGPL-3.0-or-later');
-    expect($config['type'])->toBe('laravel-module');
+    expect($config['type'])->toBe('library');
     expect($config['version'] ?? null)->toBeString();
 });
 
