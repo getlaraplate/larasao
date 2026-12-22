@@ -45,7 +45,7 @@ The module is the Composer package `getlaraplate/larasao`. It requires `getlarap
 php artisan laraplate:install --modules=sao
 ```
 
-The command runs `composer require getlaraplate/larasao` after a yes (without interaction, naming the module is the consent), enables the module and the modules it requires in `modules_statuses.json`, and runs the migrations after a yes or under `--migrate`. When you require the package yourself, `php artisan laraplate:install` preselects it in its module prompt; without interaction, name it in `--modules`.
+The command runs `composer require getlaraplate/larasao` after a yes (without interaction, naming the module is the consent), enables the module and the modules it requires in `modules_statuses.json` and, once it exists, in the `modules` table, and runs the migrations after a yes or under `--migrate`. When you require the package yourself, `php artisan laraplate:install` preselects it in its module prompt; without interaction, name it in `--modules`.
 
 Before the first `composer require`, read Core's installation guide, `docs/INSTALLING_LARAPLATE.md` in `getlaraplate/laracore`: the two Composer plugins to allow or deny, the global helper functions, and the configuration the command leaves to the application.
 
