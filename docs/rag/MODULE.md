@@ -31,7 +31,7 @@ The roadmap is delivered in slices: the ticketing core, the driver framework wit
 
 ## Installation
 
-The module is installed with Core's `php artisan laraplate:install` (coming in this phase of the package work) and, in the development host, as a submodule under `Modules/`.
+The module is the Composer package `getlaraplate/larasao`. It requires `getlaraplate/laracore`. In a Laravel 13 application that requires Core, `php artisan laraplate:install --modules=sao` requires the package after a yes, enables SAO and Core in `modules_statuses.json` and runs the migrations. Core's `docs/INSTALLING_LARAPLATE.md` describes the whole installation. In the `laraplate` development host the module is a submodule under `Modules/`.
 
 ## Configuration
 
