@@ -7,6 +7,7 @@ namespace Laraplate\SAO\Services;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Laraplate\Core\Database\InsertIfMissing;
 use Laraplate\SAO\Drivers\Contracts\VcsCapability;
 use Laraplate\SAO\Drivers\DriverRegistry;
 use Laraplate\SAO\Drivers\Support\BindingContext;
@@ -296,8 +297,8 @@ final readonly class FixPresenceService
 
     /**
      * Stores a null answer without ever overwriting a known one: the row is inserted
-     * when missing (an insert that ignores the unique triple, so a concurrent run that
-     * stored the pair first wins), and an existing row is refreshed only while its
+     * when missing ({@see InsertIfMissing} on the unique triple, so a concurrent run that
+     * stored the pair first wins, on every engine), and an existing row is refreshed only while its
      * `contained` is still null. A true or false a concurrent run wrote stays.
      *
      * @param  array{change_ref_id: mixed, environment_id: mixed, deployed_commit: string}  $triple
@@ -305,14 +306,15 @@ final readonly class FixPresenceService
     private function recordUnknown(array $triple): void
     {
         $now = now();
+        $presence = new FixPresence();
 
-        FixPresence::query()->insertOrIgnore([
+        new InsertIfMissing($presence->getConnection())->insert($presence->getTable(), [
             ...$triple,
             'contained' => null,
             'checked_at' => $now,
             FixPresence::CREATED_AT => $now,
             FixPresence::UPDATED_AT => $now,
-        ]);
+        ], ['change_ref_id', 'environment_id', 'deployed_commit']);
 
         FixPresence::query()
             ->withTrashed()
