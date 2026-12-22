@@ -10,6 +10,7 @@ use Laraplate\SAO\Exceptions\RemoteUnavailableException;
 use Laraplate\SAO\Models\Environment;
 use Laraplate\SAO\Models\Project;
 use Laraplate\SAO\Services\FixPresenceService;
+use Laraplate\SAO\Services\NonEmptyColumn;
 
 /**
  * Backfills fix presences: checks every environment of a project (or of every
@@ -45,10 +46,8 @@ final class CheckFixPresenceCommand extends Command
         $written = 0;
 
         try {
-            Environment::query()
+            NonEmptyColumn::filter(Environment::query(), 'current_commit')
                 ->when($project instanceof Project, static fn (Builder $query): Builder => $query->where('project_id', $project?->getKey()))
-                ->whereNotNull('current_commit')
-                ->where('current_commit', '!=', '')
                 ->orderBy('id')
                 ->each(static function (Environment $environment) use ($service, &$written): void {
                     $written += $service->checkEnvironment($environment);

@@ -17,6 +17,7 @@ use Laraplate\SAO\Models\Environment;
 use Laraplate\SAO\Models\Project;
 use Laraplate\SAO\Models\ProjectBinding;
 use Laraplate\SAO\Services\DeployCensusService;
+use Laraplate\SAO\Services\NonEmptyColumn;
 use Throwable;
 
 /**
@@ -76,9 +77,7 @@ final class ProbeCensusCommand extends Command
             if (! $project instanceof Project) {
                 continue;
             }
-            $environments = $project->environments()
-                ->whereNotNull('base_url')
-                ->where('base_url', '!=', '')
+            $environments = NonEmptyColumn::filter($project->environments()->getQuery(), 'base_url')
                 ->orderBy('name')
                 ->get();
 

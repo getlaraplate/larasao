@@ -196,10 +196,7 @@ final readonly class FixPresenceService
             return 0;
         }
 
-        $environments = Environment::query()
-            ->where('project_id', $projectId)
-            ->whereNotNull('current_commit')
-            ->where('current_commit', '!=', '')
+        $environments = NonEmptyColumn::filter(Environment::query()->where('project_id', $projectId), 'current_commit')
             ->orderBy('id')
             ->get();
 
@@ -368,10 +365,7 @@ final readonly class FixPresenceService
      */
     private function fixesOfProject(int $projectId): Builder
     {
-        return ChangeRef::query()
-            ->fixes()
-            ->whereNotNull('commit_sha')
-            ->where('commit_sha', '!=', '')
+        return NonEmptyColumn::filter(ChangeRef::query()->fixes(), 'commit_sha')
             ->whereHas('ticket', static fn (Builder $ticket): Builder => $ticket
                 ->where('project_id', $projectId)
                 ->openOrChangedSince(now()->subDays(max(1, (int) config('sao.fix_presence.lookback_days', 90)))));

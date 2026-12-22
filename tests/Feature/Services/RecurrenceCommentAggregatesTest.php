@@ -34,7 +34,8 @@ test('the recurrence comment sums the span with aggregates and loads no occurren
 
     $occurrenceQueries = 0;
     DB::listen(static function (QueryExecuted $query) use (&$occurrenceQueries): void {
-        if (str_contains($query->sql, 'signal_occurrences')) {
+        // Oracle's grammar writes the table name in upper case.
+        if (str_contains(mb_strtolower($query->sql), 'signal_occurrences')) {
             $occurrenceQueries++;
         }
     });

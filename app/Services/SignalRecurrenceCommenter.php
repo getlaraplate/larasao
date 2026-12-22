@@ -135,9 +135,7 @@ final readonly class SignalRecurrenceCommenter
      */
     private function distinctValues(Builder $span, string $column): array
     {
-        return (clone $span)->toBase()
-            ->whereNotNull($column)
-            ->where($column, '!=', '')
+        return NonEmptyColumn::filter((clone $span)->toBase(), $column)
             ->distinct()
             ->orderBy($column)
             ->limit(self::MAX_LISTED)
