@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
 use Carbon\CarbonImmutable;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\Page;
 
 /**
  * Create/update tickets, comment, look up by key, and translate statuses.
@@ -30,8 +30,8 @@ interface IssuesCapability
      * A driver must never return an error answer as a page: the poller advances the
      * watermark after a walk that ends without an exception, so any non-2xx response
      * has to throw. A 429, a 5xx, a rate-limited 403 and a connection failure throw
-     * {@see \Modules\SAO\Exceptions\RemoteUnavailableException}; any other 4xx
-     * throws {@see \Modules\SAO\Exceptions\RemoteRejectedException}.
+     * {@see \Laraplate\SAO\Exceptions\RemoteUnavailableException}; any other 4xx
+     * throws {@see \Laraplate\SAO\Exceptions\RemoteRejectedException}.
      */
     public function list(BindingContext $context, ?string $cursor = null, ?CarbonImmutable $updatedSince = null): Page;
 

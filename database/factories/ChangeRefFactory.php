@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * @extends Factory<ChangeRef>

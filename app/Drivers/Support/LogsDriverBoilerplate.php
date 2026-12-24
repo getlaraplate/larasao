@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Support;
+namespace Laraplate\SAO\Drivers\Support;
 
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
 
 /**
  * Shared plumbing for `logs` drivers: the fixed capability/ingest declarations,

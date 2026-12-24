@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Exceptions\ImmutableKeyPrefixException;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Services\TicketKeyAllocator;
+use Laraplate\SAO\Exceptions\ImmutableKeyPrefixException;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Services\TicketKeyAllocator;
 
 uses(RefreshDatabase::class);
 

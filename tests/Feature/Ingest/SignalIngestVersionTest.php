@@ -6,17 +6,17 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Ingest\SignalIngestService;
-use Modules\SAO\Jobs\CheckFixPresenceJob;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
-use Modules\SAO\Services\FixStatusResolver;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Ingest\SignalIngestService;
+use Laraplate\SAO\Jobs\CheckFixPresenceJob;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
+use Laraplate\SAO\Services\FixStatusResolver;
 
 uses(RefreshDatabase::class);
 

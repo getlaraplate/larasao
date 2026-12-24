@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Drivers;
+namespace Laraplate\SAO\Tests\Support\Drivers;
 
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\Contracts\LogsCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConfigurationField;
-use Modules\SAO\Drivers\Support\DriverConfigurationSchema;
-use Modules\SAO\Drivers\Support\LogsDriverBoilerplate;
-use Modules\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\Contracts\LogsCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConfigurationField;
+use Laraplate\SAO\Drivers\Support\DriverConfigurationSchema;
+use Laraplate\SAO\Drivers\Support\LogsDriverBoilerplate;
+use Laraplate\SAO\Drivers\Support\Page;
 use Override;
 
 /**

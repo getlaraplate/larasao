@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Data\TrackerImportReport;
-use Modules\SAO\Drivers\Contracts\IssueHistoryCapability;
-use Modules\SAO\Drivers\Contracts\IssuesCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ImportRunStatus;
-use Modules\SAO\Enums\ImportScope;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\SyncOutcome;
-use Modules\SAO\Models\ImportRun;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
-use Modules\SAO\Models\TicketLink;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Data\TrackerImportReport;
+use Laraplate\SAO\Drivers\Contracts\IssueHistoryCapability;
+use Laraplate\SAO\Drivers\Contracts\IssuesCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Drivers\Support\ReadsExternalPayloads;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ImportRunStatus;
+use Laraplate\SAO\Enums\ImportScope;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\SyncOutcome;
+use Laraplate\SAO\Models\ImportRun;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
+use Laraplate\SAO\Models\TicketLink;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**

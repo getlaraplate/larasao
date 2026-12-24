@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\SAO\Tests\Support\ApplicationContent\EvaluationTicketCorpus;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\SAO\Tests\Support\ApplicationContent\EvaluationTicketCorpus;
 
 uses(RefreshDatabase::class);
 

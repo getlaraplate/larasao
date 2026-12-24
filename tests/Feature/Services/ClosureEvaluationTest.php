@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Closure\ClosureConditionRegistry;
-use Modules\SAO\Closure\ClosureContext;
-use Modules\SAO\Closure\ClosureEvaluator;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\ClosureAuditService;
+use Laraplate\SAO\Closure\ClosureConditionRegistry;
+use Laraplate\SAO\Closure\ClosureContext;
+use Laraplate\SAO\Closure\ClosureEvaluator;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\ClosureAuditService;
 
 uses(RefreshDatabase::class);
 
@@ -75,7 +75,7 @@ test('recording a closure stores which conditions held', function (): void {
 
 test('a recurrence reopens the closure and marks it premature with returned-after', function (): void {
     $ticket = Ticket::factory()->create();
-    $audit = Modules\SAO\Models\ClosureAudit::factory()->create([
+    $audit = Laraplate\SAO\Models\ClosureAudit::factory()->create([
         'ticket_id' => $ticket->id,
         'closed_at' => CarbonImmutable::parse('2026-08-01 00:00:00'),
     ]);

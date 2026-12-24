@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
  * The last known reachability of a connection's external system.

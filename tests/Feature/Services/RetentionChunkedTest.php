@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Services\RetentionService;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Services\RetentionService;
 
 uses(RefreshDatabase::class);
 

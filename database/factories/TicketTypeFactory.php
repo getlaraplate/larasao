@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
 
 /**
  * @extends Factory<TicketType>

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Drivers\Support\HealthCheckResult;
-use Modules\SAO\Enums\ConnectionHealth;
-use Modules\SAO\Models\Connection;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Drivers\Support\HealthCheckResult;
+use Laraplate\SAO\Enums\ConnectionHealth;
+use Laraplate\SAO\Models\Connection;
 use Throwable;
 
 /**
@@ -17,7 +17,7 @@ use Throwable;
  *
  * It is the one place that turns a stored {@see Connection} into a live probe:
  * it resolves the secret through {@see ConnectionCredentialResolver}, builds the
- * driver's {@see \Modules\SAO\Drivers\Support\ConnectionContext}, and asks the
+ * driver's {@see \Laraplate\SAO\Drivers\Support\ConnectionContext}, and asks the
  * driver. A driver whose schema declares no required secret is checked even when
  * the connection holds none ({@see ConnectionCredentialResolver::resolveFor()}). A
  * missing required credential, an unknown driver, or any thrown error becomes an

@@ -5,12 +5,12 @@ declare(strict_types=1);
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\SignalState;
-use Modules\SAO\Ingest\GroupKeyResolver;
-use Modules\SAO\Ingest\SignalIngestService;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\SignalState;
+use Laraplate\SAO\Ingest\GroupKeyResolver;
+use Laraplate\SAO\Ingest\SignalIngestService;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
 
 uses(RefreshDatabase::class);
 

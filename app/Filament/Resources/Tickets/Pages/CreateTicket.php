@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets\Pages;
+namespace Laraplate\SAO\Filament\Resources\Tickets\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Filament\Resources\Tickets\TicketResource;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Services\TicketCreationService;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Filament\Resources\Tickets\TicketResource;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Services\TicketCreationService;
 use Override;
 
 final class CreateTicket extends CreateRecord

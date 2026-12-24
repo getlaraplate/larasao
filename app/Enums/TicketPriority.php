@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
  * Fixed rather than configurable: priority needs no transitions and no canonical

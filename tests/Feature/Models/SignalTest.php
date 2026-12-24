@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\SignalState;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalAlias;
-use Modules\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Enums\SignalState;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalAlias;
+use Laraplate\SAO\Models\SignalOccurrence;
 
 uses(RefreshDatabase::class);
 

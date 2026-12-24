@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\Page;
 
 /**
  * Verify a delivery signature, unpack it into events, and declare whether the

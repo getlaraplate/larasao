@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Support\Collection;
-use Modules\Core\Enums\VersionChangeType;
-use Modules\Core\Models\Version;
-use Modules\Core\Versioning\AggregateAnchors;
-use Modules\SAO\Data\TimelineEntry;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
+use Laraplate\Core\Enums\VersionChangeType;
+use Laraplate\Core\Models\Version;
+use Laraplate\Core\Versioning\AggregateAnchors;
+use Laraplate\SAO\Data\TimelineEntry;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
 
 /**
  * Merges comments and Core versions into one ordered stream.

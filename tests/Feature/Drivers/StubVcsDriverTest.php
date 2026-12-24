@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Tests\Support\Conformance\VcsConformance;
-use Modules\SAO\Tests\Support\Drivers\StubVcsDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Tests\Support\Conformance\VcsConformance;
+use Laraplate\SAO\Tests\Support\Drivers\StubVcsDriver;
 
 function stubVcsContext(): BindingContext
 {

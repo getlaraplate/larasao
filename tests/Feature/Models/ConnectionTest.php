@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ConnectionHealth;
-use Modules\SAO\Exceptions\UnsupportedCapabilityException;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Tests\Support\Drivers\FakeIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ConnectionHealth;
+use Laraplate\SAO\Exceptions\UnsupportedCapabilityException;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Tests\Support\Drivers\FakeIssuesDriver;
 
 uses(RefreshDatabase::class);
 

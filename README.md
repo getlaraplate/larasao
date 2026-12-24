@@ -39,33 +39,17 @@ The roadmap is delivered in slices: the ticketing core, the driver framework wit
 
 ## Installation
 
-If you want to add this module to your project, you can use the `joshbrw/laravel-module-installer` package.
-
-Add repository to your `composer.json` file:
-
-```json
-"repositories": [
-    {
-        "type": "composer",
-        "url": "https://github.com/getlaraplate/laracore.git"
-    },
-    {
-        "type": "composer",
-        "url": "https://github.com/getlaraplate/larasao.git"
-    }
-]
-```
+The module is the Composer package `getlaraplate/larasao`. It requires `getlaraplate/laracore`, which Composer installs with it. In a Laravel 13 application that requires Core, install it through Core's installer:
 
 ```bash
-composer require joshbrw/laravel-module-installer getlaraplate/laracore getlaraplate/larasao
+php artisan laraplate:install --modules=sao
 ```
 
-Then, you can install the module by running the following command:
+The command runs `composer require getlaraplate/larasao` after a yes (without interaction, naming the module is the consent), enables the module and the modules it requires in `modules_statuses.json` and, once it exists, in the `modules` table, and runs the migrations after a yes or under `--migrate`. When you require the package yourself, `php artisan laraplate:install` preselects it in its module prompt; without interaction, name it in `--modules`.
 
-```bash
-php artisan module:install Core
-php artisan module:install SAO
-```
+Before the first `composer require`, read Core's installation guide, `docs/INSTALLING_LARAPLATE.md` in `getlaraplate/laracore`: the two Composer plugins to allow or deny, the global helper functions, and the configuration the command leaves to the application.
+
+In the `laraplate` development host the module is a submodule under `Modules/`; that repository is not an install path.
 
 ## Configuration
 

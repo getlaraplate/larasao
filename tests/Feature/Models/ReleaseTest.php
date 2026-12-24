@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\ReleaseTagKind;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\ReleaseTag;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\ReleaseTag;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
 
 uses(RefreshDatabase::class);
 

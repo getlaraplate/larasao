@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Models\Label;
-use Modules\SAO\Models\Pivot\TicketLabel;
-use Modules\SAO\Models\Pivot\TicketWatcher;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Models\Label;
+use Laraplate\SAO\Models\Pivot\TicketLabel;
+use Laraplate\SAO\Models\Pivot\TicketWatcher;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

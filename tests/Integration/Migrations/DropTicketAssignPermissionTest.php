@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\Core\Authorization\PermissionManifest;
-use Modules\SAO\Authorization\SAOPermissions;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Authorization\PermissionManifest;
+use Laraplate\SAO\Authorization\SAOPermissions;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * `sao_tickets.assign` was seeded but never read: no handler, no policy method,

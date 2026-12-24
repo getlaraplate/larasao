@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets\RelationManagers;
+namespace Laraplate\SAO\Filament\Resources\Tickets\RelationManagers;
 
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -12,7 +12,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
-use Modules\SAO\Enums\TicketRelationType;
+use Laraplate\SAO\Enums\TicketRelationType;
 use Override;
 
 /**

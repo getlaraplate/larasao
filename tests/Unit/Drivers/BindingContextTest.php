@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
 
 test('a binding context composes the connection context and adds binding config', function (): void {
     $connection = new ConnectionContext(baseUrl: 'https://x.test', credentials: ['token' => 't']);

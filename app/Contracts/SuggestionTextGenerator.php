@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Contracts;
+namespace Laraplate\SAO\Contracts;
 
 /**
  * A one-shot text generator, the narrow seam the AI module fills at phase 8.

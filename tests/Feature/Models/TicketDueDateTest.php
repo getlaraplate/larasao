@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
 
 uses(RefreshDatabase::class);
 

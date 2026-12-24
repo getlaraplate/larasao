@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
 
 /**
  * @return array{0: Project, 1: TicketType}

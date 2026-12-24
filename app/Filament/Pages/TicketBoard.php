@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Pages;
+namespace Laraplate\SAO\Filament\Pages;
 
 use BackedEnum;
 use Filament\Forms\Components\Select;
@@ -11,17 +11,17 @@ use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasPageForm;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Data\BoardColumn;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Exceptions\TransitionNotAllowedException;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Services\TicketBoardService;
-use Modules\SAO\Services\TicketQueryService;
-use Modules\SAO\Services\WorkflowService;
+use Laraplate\Core\Filament\Utils\HasPageForm;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Data\BoardColumn;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Exceptions\TransitionNotAllowedException;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Services\TicketBoardService;
+use Laraplate\SAO\Services\TicketQueryService;
+use Laraplate\SAO\Services\WorkflowService;
 use Override;
 use UnitEnum;
 
@@ -180,9 +180,9 @@ final class TicketBoard extends Page
         return $value === null ? null : (int) $value;
     }
 
-    private function currentUser(): \Modules\Core\Models\User
+    private function currentUser(): \Laraplate\Core\Models\User
     {
-        /** @var \Modules\Core\Models\User $user */
+        /** @var \Laraplate\Core\Models\User $user */
         return auth()->user();
     }
 }

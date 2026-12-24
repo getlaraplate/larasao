@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Drivers;
+namespace Laraplate\SAO\Tests\Support\Drivers;
 
 use ArrayObject;
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\Contracts\ReleasesCapability;
-use Modules\SAO\Drivers\Contracts\VcsCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Drivers\Support\DriverConfigurationSchema;
-use Modules\SAO\Drivers\Support\HealthCheckResult;
-use Modules\SAO\Drivers\Support\Page;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\Contracts\ReleasesCapability;
+use Laraplate\SAO\Drivers\Contracts\VcsCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Drivers\Support\DriverConfigurationSchema;
+use Laraplate\SAO\Drivers\Support\HealthCheckResult;
+use Laraplate\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
 use Override;
 
 /**
  * A network-free `vcs` + `releases` stub: `commits` returns a fixed list set at
  * construction and `firstTagContaining` a fixed tag, so the pull-scan attribution
- * pipeline can be exercised offline. Register it in the {@see \Modules\SAO\Drivers\DriverRegistry}
+ * pipeline can be exercised offline. Register it in the {@see \Laraplate\SAO\Drivers\DriverRegistry}
  * and point a connection's `driver_key` at {@see key()}.
  *
  * `containsCommit` answers the tri-state set at construction (true, false, or null for

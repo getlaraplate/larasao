@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
 
 uses(RefreshDatabase::class);
 
@@ -76,7 +76,7 @@ test('optimistic locking rejects a stale write', function (): void {
     $stale->title = 'Lost the race';
 
     expect(fn (): bool => $stale->save())
-        ->toThrow(Modules\Core\Locking\Exceptions\StaleModelLockingException::class);
+        ->toThrow(Laraplate\Core\Locking\Exceptions\StaleModelLockingException::class);
 
     expect($ticket->fresh()->title)->toBe('Won the race');
 });

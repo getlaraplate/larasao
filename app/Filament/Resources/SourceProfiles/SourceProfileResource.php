@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\SourceProfiles;
+namespace Laraplate\SAO\Filament\Resources\SourceProfiles;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\SourceProfiles\Pages\CreateSourceProfile;
-use Modules\SAO\Filament\Resources\SourceProfiles\Pages\EditSourceProfile;
-use Modules\SAO\Filament\Resources\SourceProfiles\Pages\ListSourceProfiles;
-use Modules\SAO\Filament\Resources\SourceProfiles\Schemas\SourceProfileForm;
-use Modules\SAO\Filament\Resources\SourceProfiles\Tables\SourceProfilesTable;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\Pages\CreateSourceProfile;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\Pages\EditSourceProfile;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\Pages\ListSourceProfiles;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\Schemas\SourceProfileForm;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\Tables\SourceProfilesTable;
+use Laraplate\SAO\Models\SourceProfile;
 use Override;
 use UnitEnum;
 

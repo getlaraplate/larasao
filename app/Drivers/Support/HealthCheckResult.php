@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Support;
+namespace Laraplate\SAO\Drivers\Support;
 
 /**
  * The outcome of a driver's health check against a connection.

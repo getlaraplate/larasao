@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\MatchType;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\MatchType;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\Project;
 
 /**
  * @extends Factory<CorrelationRule>

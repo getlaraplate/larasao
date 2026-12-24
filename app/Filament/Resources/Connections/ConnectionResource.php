@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Connections;
+namespace Laraplate\SAO\Filament\Resources\Connections;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Connections\Pages\CreateConnection;
-use Modules\SAO\Filament\Resources\Connections\Pages\EditConnection;
-use Modules\SAO\Filament\Resources\Connections\Pages\ListConnections;
-use Modules\SAO\Filament\Resources\Connections\Schemas\ConnectionForm;
-use Modules\SAO\Filament\Resources\Connections\Tables\ConnectionsTable;
-use Modules\SAO\Models\Connection;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Connections\Pages\CreateConnection;
+use Laraplate\SAO\Filament\Resources\Connections\Pages\EditConnection;
+use Laraplate\SAO\Filament\Resources\Connections\Pages\ListConnections;
+use Laraplate\SAO\Filament\Resources\Connections\Schemas\ConnectionForm;
+use Laraplate\SAO\Filament\Resources\Connections\Tables\ConnectionsTable;
+use Laraplate\SAO\Models\Connection;
 use Override;
 use UnitEnum;
 

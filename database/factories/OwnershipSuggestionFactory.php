@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Core\Models\User;
-use Modules\SAO\Enums\OwnershipRule;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * @extends Factory<OwnershipSuggestion>

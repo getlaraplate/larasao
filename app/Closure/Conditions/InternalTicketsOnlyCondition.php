@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Closure\Conditions;
+namespace Laraplate\SAO\Closure\Conditions;
 
-use Modules\SAO\Closure\ClosureCondition;
-use Modules\SAO\Closure\ClosureConditionResult;
-use Modules\SAO\Closure\ClosureContext;
+use Laraplate\SAO\Closure\ClosureCondition;
+use Laraplate\SAO\Closure\ClosureConditionResult;
+use Laraplate\SAO\Closure\ClosureContext;
 
 /**
  * Restricts a policy to internal tickets — those with no external `TicketLink`.

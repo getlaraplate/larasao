@@ -2,34 +2,34 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Providers;
+namespace Laraplate\SAO\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Gate;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\Exceptions\ConfigurationException;
-use Modules\Core\Import\Support\EntityImporterRegistry;
-use Modules\Core\Logging\Fingerprint\Fingerprinter;
-use Modules\Core\Logging\Fingerprint\FingerprintNormalizer;
-use Modules\Core\Overrides\ModuleServiceProvider;
-use Modules\Core\Search\OwnerAuthorizerRegistry;
-use Modules\Core\Services\Crud\DomainActionRegistry;
-use Modules\SAO\ApplicationContent\SaoApplicationContentRetrievalProvider;
-use Modules\SAO\Contracts\SuggestionPhraser;
-use Modules\SAO\Contracts\SuggestionTextGenerator;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Import\TicketImporter;
-use Modules\SAO\Ingest\PipelineContext;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Policies\SaoModelPolicy;
-use Modules\SAO\Services\AiSuggestionPhraser;
-use Modules\SAO\Services\DomainActions\SaoDomainActionRegistrar;
-use Modules\SAO\Services\EventTextGenerator;
-use Modules\SAO\Services\TicketOwnerAuthorizer;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\Exceptions\ConfigurationException;
+use Laraplate\Core\Import\Support\EntityImporterRegistry;
+use Laraplate\Core\Logging\Fingerprint\Fingerprinter;
+use Laraplate\Core\Logging\Fingerprint\FingerprintNormalizer;
+use Laraplate\Core\Overrides\ModuleServiceProvider;
+use Laraplate\Core\Search\OwnerAuthorizerRegistry;
+use Laraplate\Core\Services\Crud\DomainActionRegistry;
+use Laraplate\SAO\ApplicationContent\SaoApplicationContentRetrievalProvider;
+use Laraplate\SAO\Contracts\SuggestionPhraser;
+use Laraplate\SAO\Contracts\SuggestionTextGenerator;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Import\TicketImporter;
+use Laraplate\SAO\Ingest\PipelineContext;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Policies\SaoModelPolicy;
+use Laraplate\SAO\Services\AiSuggestionPhraser;
+use Laraplate\SAO\Services\DomainActions\SaoDomainActionRegistrar;
+use Laraplate\SAO\Services\EventTextGenerator;
+use Laraplate\SAO\Services\TicketOwnerAuthorizer;
 use Nwidart\Modules\Facades\Module;
 use Override;
 

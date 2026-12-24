@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\TicketTypes;
+namespace Laraplate\SAO\Filament\Resources\TicketTypes;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\TicketTypes\Pages\CreateTicketType;
-use Modules\SAO\Filament\Resources\TicketTypes\Pages\EditTicketType;
-use Modules\SAO\Filament\Resources\TicketTypes\Pages\ListTicketTypes;
-use Modules\SAO\Filament\Resources\TicketTypes\Schemas\TicketTypeForm;
-use Modules\SAO\Filament\Resources\TicketTypes\Tables\TicketTypesTable;
-use Modules\SAO\Models\TicketType;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\TicketTypes\Pages\CreateTicketType;
+use Laraplate\SAO\Filament\Resources\TicketTypes\Pages\EditTicketType;
+use Laraplate\SAO\Filament\Resources\TicketTypes\Pages\ListTicketTypes;
+use Laraplate\SAO\Filament\Resources\TicketTypes\Schemas\TicketTypeForm;
+use Laraplate\SAO\Filament\Resources\TicketTypes\Tables\TicketTypesTable;
+use Laraplate\SAO\Models\TicketType;
 use Override;
 use UnitEnum;
 

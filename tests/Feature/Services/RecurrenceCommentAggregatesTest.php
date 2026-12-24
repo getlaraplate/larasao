@@ -6,12 +6,12 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
-use Modules\SAO\Services\SignalRecurrenceCommenter;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
+use Laraplate\SAO\Services\SignalRecurrenceCommenter;
 
 uses(RefreshDatabase::class);
 
@@ -34,7 +34,8 @@ test('the recurrence comment sums the span with aggregates and loads no occurren
 
     $occurrenceQueries = 0;
     DB::listen(static function (QueryExecuted $query) use (&$occurrenceQueries): void {
-        if (str_contains($query->sql, 'signal_occurrences')) {
+        // Oracle's grammar writes the table name in upper case.
+        if (str_contains(mb_strtolower($query->sql), 'signal_occurrences')) {
             $occurrenceQueries++;
         }
     });

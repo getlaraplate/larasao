@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\ApplicationContent;
+namespace Laraplate\SAO\ApplicationContent;
 
 use Illuminate\Support\Str;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\SAO\Models\Ticket;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\SAO\Models\Ticket;
 
 final class SaoTicketEvidenceProjector
 {

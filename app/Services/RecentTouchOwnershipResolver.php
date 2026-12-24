@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Data\OwnershipEvidence;
-use Modules\SAO\Drivers\Contracts\VcsCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Data\OwnershipEvidence;
+use Laraplate\SAO\Drivers\Contracts\VcsCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Enums\OwnershipRule;
 
 /**
  * Gathers ownership evidence from who recently touched the code: it pages

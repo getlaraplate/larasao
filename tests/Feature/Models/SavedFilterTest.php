@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
-use Modules\SAO\Database\Seeders\SAOPermissionSeeder;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\SavedFilter;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\TicketSearchCriteria;
-use Modules\SAO\Services\TicketSearchService;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Database\Seeders\SAOPermissionSeeder;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\SavedFilter;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\TicketSearchCriteria;
+use Laraplate\SAO\Services\TicketSearchService;
 
 uses(RefreshDatabase::class);
 

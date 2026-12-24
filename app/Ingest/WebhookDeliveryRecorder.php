@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
 use Closure;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Modules\SAO\Drivers\Contracts\CodeEventCapability;
-use Modules\SAO\Drivers\Contracts\DeployCapability;
-use Modules\SAO\Drivers\Contracts\LogsCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Drivers\Contracts\CodeEventCapability;
+use Laraplate\SAO\Drivers\Contracts\DeployCapability;
+use Laraplate\SAO\Drivers\Contracts\LogsCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
 
 /**
  * What the `logs`, `deploy` and `code` push ingests share around a stored

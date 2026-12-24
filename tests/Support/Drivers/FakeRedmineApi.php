@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Drivers;
+namespace Laraplate\SAO\Tests\Support\Drivers;
 
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 /**
  * A network-free, stateful stand-in for a Redmine installation, installed via
  * `Http::fake()`. It holds issues in memory, answers the REST endpoints
- * {@see \Modules\SAO\Drivers\External\RedmineDriver} calls, and counts writes so
+ * {@see \Laraplate\SAO\Drivers\External\RedmineDriver} calls, and counts writes so
  * end-to-end sync tests can prove a push is idempotent on the remote side.
  */
 final class FakeRedmineApi

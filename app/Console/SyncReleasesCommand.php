@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\SAO\Attribution\ReleaseSyncService;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Attribution\ReleaseSyncService;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * Reconciles `releases` bindings' tags into the release table, promoting an
@@ -27,7 +27,7 @@ final class SyncReleasesCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Sync release tags and promote announced releases whose stable tag now exists <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Sync release tags and promote announced releases whose stable tag now exists <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(ReleaseSyncService $service): int
     {

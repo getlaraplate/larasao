@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Deployments;
+namespace Laraplate\SAO\Filament\Resources\Deployments;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,12 +12,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Deployments\Pages\ListDeployments;
-use Modules\SAO\Filament\Resources\Deployments\Pages\ViewDeployment;
-use Modules\SAO\Filament\Resources\Deployments\Schemas\DeploymentInfolist;
-use Modules\SAO\Filament\Resources\Deployments\Tables\DeploymentsTable;
-use Modules\SAO\Models\Deployment;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Deployments\Pages\ListDeployments;
+use Laraplate\SAO\Filament\Resources\Deployments\Pages\ViewDeployment;
+use Laraplate\SAO\Filament\Resources\Deployments\Schemas\DeploymentInfolist;
+use Laraplate\SAO\Filament\Resources\Deployments\Tables\DeploymentsTable;
+use Laraplate\SAO\Models\Deployment;
 use Override;
 use UnitEnum;
 

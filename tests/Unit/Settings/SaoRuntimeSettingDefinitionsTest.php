@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\Core\Casts\SettingTypeEnum;
-use Modules\SAO\Database\Seeders\SAODatabaseSeeder;
-use Modules\SAO\Tests\TestCase;
+use Laraplate\Core\Casts\SettingTypeEnum;
+use Laraplate\SAO\Database\Seeders\SAODatabaseSeeder;
+use Laraplate\SAO\Tests\TestCase;
 
 uses(TestCase::class);
 

@@ -3,23 +3,23 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Exceptions\ClosureTransitionUnavailableException;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
-use Modules\SAO\Services\ClosureApplicationService;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Exceptions\ClosureTransitionUnavailableException;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Services\ClosureApplicationService;
 
 uses(RefreshDatabase::class);
 
@@ -135,7 +135,7 @@ test('a close policy with no path to a closed status is refused', function (): v
     ['ticket' => $ticket] = closure_workflow_fixture(withClosedTransition: false);
     $policy = ClosurePolicy::factory()->for($ticket->project)->closes()->create(['conditions' => closingConditions()]);
 
-    expect(fn (): ?\Modules\SAO\Models\ClosureAudit => app(ClosureApplicationService::class)->apply($ticket->refresh(), $policy, 'production'))
+    expect(fn (): ?\Laraplate\SAO\Models\ClosureAudit => app(ClosureApplicationService::class)->apply($ticket->refresh(), $policy, 'production'))
         ->toThrow(ClosureTransitionUnavailableException::class);
 });
 

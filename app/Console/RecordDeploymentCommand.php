@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
-use Modules\SAO\Drivers\Support\DeployEvent;
-use Modules\SAO\Enums\DeploymentStatus;
-use Modules\SAO\Ingest\DeploymentIngestService;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Drivers\Support\DeployEvent;
+use Laraplate\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Ingest\DeploymentIngestService;
+use Laraplate\SAO\Models\Project;
 
 /**
  * Records a deployment without any external integration — the integration-free
@@ -31,7 +31,7 @@ final class RecordDeploymentCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Record a deployment for a project (integration-free CD / replay) <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Record a deployment for a project (integration-free CD / replay) <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(DeploymentIngestService $ingest): int
     {

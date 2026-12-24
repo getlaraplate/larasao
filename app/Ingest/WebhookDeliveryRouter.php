@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Drivers\Contracts\CodeEventCapability;
-use Modules\SAO\Drivers\Contracts\DeployCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Drivers\Contracts\CodeEventCapability;
+use Laraplate\SAO\Drivers\Contracts\DeployCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
 
 /**
  * Routes a push delivery to the ingest of its connection's driver capability —

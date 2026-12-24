@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
- * The nature of a {@see \Modules\SAO\Models\ReleaseTag}. Maturity is a property
+ * The nature of a {@see \Laraplate\SAO\Models\ReleaseTag}. Maturity is a property
  * of the tag, not of the release: one product version passes through `alpha`,
  * `beta`, `candidate` (an RC keeps a testable reference for staging) and finally
  * `stable`, the only shippable reference. A release's effective maturity is the

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Drivers\Contracts\ReleasesCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Drivers\Contracts\ReleasesCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
 
 /**
  * Maps a fixing commit to the release that carries it. It asks the `releases`

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\ReleaseTagKind;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\ReleaseTag;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\ReleaseTag;
 
 /**
  * Upserts a {@see Release} and its {@see ReleaseTag} from a VCS tag, normalizing

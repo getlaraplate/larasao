@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
- * Whether a {@see \Modules\SAO\Models\ChangeRef} claims to *resolve* a ticket or
+ * Whether a {@see \Laraplate\SAO\Models\ChangeRef} claims to *resolve* a ticket or
  * merely *mentions* it.
  *
  * Only `Fixes` counts as resolution evidence — `FixStatusResolver`,

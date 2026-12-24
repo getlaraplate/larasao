@@ -2,32 +2,32 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services\DomainActions;
+namespace Laraplate\SAO\Services\DomainActions;
 
 use Illuminate\Support\Facades\Gate;
-use Modules\Core\Models\User;
-use Modules\Core\Services\Crud\DomainActionRegistry;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Ingest\IngestReplayService;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\SourceProfile;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\WorkflowTransition;
-use Modules\SAO\Services\ClosureApplicationService;
-use Modules\SAO\Services\ConnectionHealthService;
-use Modules\SAO\Services\OwnershipSuggestionApplier;
-use Modules\SAO\Services\WorkflowService;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\Crud\DomainActionRegistry;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Ingest\IngestReplayService;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\SourceProfile;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Services\ClosureApplicationService;
+use Laraplate\SAO\Services\ConnectionHealthService;
+use Laraplate\SAO\Services\OwnershipSuggestionApplier;
+use Laraplate\SAO\Services\WorkflowService;
 
 /**
  * Maps SAO domain actions onto the services that implement them.
  *
  * Handlers stay thin: state guards and permissions live in
- * {@see \Modules\SAO\Policies\SaoModelPolicy} and the services, exactly as they
+ * {@see \Laraplate\SAO\Policies\SaoModelPolicy} and the services, exactly as they
  * do for the Filament pages that drive the same code. Each handler is the
  * sanctioned single path to its operation — a status change goes through
  * {@see WorkflowService}, never a raw `ticket_status_id` write.

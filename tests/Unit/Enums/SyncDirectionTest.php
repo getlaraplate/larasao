@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Enums\SyncDirection;
 
 test('sync directions are the four configurable modes', function (): void {
     expect(SyncDirection::values())->toEqualCanonicalizing(['inbound', 'outbound', 'bidirectional', 'disabled'])

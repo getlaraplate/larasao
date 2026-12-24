@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\Page;
 
 /**
  * Read commits and ranges, compare branches, read a file at a ref, open PRs.
@@ -29,7 +29,7 @@ interface VcsCapability
      * Null covers an unknown commit or ref, a sha too short or not hexadecimal to be
      * asked about, a refused request and an unexpected response. When the remote is
      * rate limited or unavailable (429, 5xx, a 403 reporting the rate limit spent) it
-     * throws {@see \Modules\SAO\Exceptions\RemoteUnavailableException} instead, so
+     * throws {@see \Laraplate\SAO\Exceptions\RemoteUnavailableException} instead, so
      * the caller retries rather than storing an answer. A caller must not store null
      * as false: null is retried.
      */

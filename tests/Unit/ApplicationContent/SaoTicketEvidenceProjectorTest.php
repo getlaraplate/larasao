@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\SAO\ApplicationContent\SaoTicketEvidenceProjector;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Tests\TestCase;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\SAO\ApplicationContent\SaoTicketEvidenceProjector;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Ingest\IngestReprocessService;
-use Modules\SAO\Jobs\ProcessWebhookDeliveryJob;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Ingest\IngestReprocessService;
+use Laraplate\SAO\Jobs\ProcessWebhookDeliveryJob;
+use Laraplate\SAO\Models\IngestEvent;
 
 /**
  * Re-queue the push deliveries still `received` past the stale window
@@ -30,7 +30,7 @@ final class ResumeWebhookDeliveriesCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Re-queue push webhook deliveries whose processing job was lost <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Re-queue push webhook deliveries whose processing job was lost <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(): int
     {

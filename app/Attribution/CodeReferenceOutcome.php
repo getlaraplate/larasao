@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\ChangeRef;
 
 /**
  * The result of writing one {@see CodeReference}: the change refs that were

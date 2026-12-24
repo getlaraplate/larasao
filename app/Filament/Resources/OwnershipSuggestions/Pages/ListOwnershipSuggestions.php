@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\OwnershipSuggestions\Pages;
+namespace Laraplate\SAO\Filament\Resources\OwnershipSuggestions\Pages;
 
 use Filament\Resources\Pages\ListRecords;
-use Modules\Core\Filament\Utils\HasRecords;
-use Modules\SAO\Filament\Resources\OwnershipSuggestions\OwnershipSuggestionResource;
+use Laraplate\Core\Filament\Utils\HasRecords;
+use Laraplate\SAO\Filament\Resources\OwnershipSuggestions\OwnershipSuggestionResource;
 use Override;
 
 final class ListOwnershipSuggestions extends ListRecords

@@ -5,15 +5,15 @@ declare(strict_types=1);
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Exceptions\UnsupportedCapabilityException;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Tests\Support\Drivers\FakeIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Exceptions\UnsupportedCapabilityException;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Tests\Support\Drivers\FakeIssuesDriver;
 
 uses(RefreshDatabase::class);
 

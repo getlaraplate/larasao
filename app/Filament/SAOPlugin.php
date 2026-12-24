@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament;
+namespace Laraplate\SAO\Filament;
 
 use Coolsam\Modules\Concerns\ModuleFilamentPlugin;
 use Filament\Contracts\Plugin;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\Support\Icons\Heroicon;
-use Modules\Core\Support\ModuleColor;
+use Laraplate\Core\Support\ModuleColor;
 
 final class SAOPlugin implements Plugin
 {

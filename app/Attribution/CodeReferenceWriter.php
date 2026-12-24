@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Drivers\Support\VcsIdentifier;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Drivers\Support\VcsIdentifier;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Ticket;
 
 /**
  * Turns a {@see CodeReference} into persisted {@see ChangeRef} links: it extracts

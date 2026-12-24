@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Drivers;
+namespace Laraplate\SAO\Tests\Support\Drivers;
 
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\Contracts\ReleasesCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Drivers\Support\DriverConfigurationSchema;
-use Modules\SAO\Drivers\Support\HealthCheckResult;
-use Modules\SAO\Drivers\Support\Page;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\Contracts\ReleasesCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Drivers\Support\DriverConfigurationSchema;
+use Laraplate\SAO\Drivers\Support\HealthCheckResult;
+use Laraplate\SAO\Drivers\Support\Page;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
 use Override;
 
 /**

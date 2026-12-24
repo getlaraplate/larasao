@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
 /**
  * The result of scanning a `vcs` binding's commits for ticket references: how many

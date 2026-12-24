@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\ClosureCoordinator;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\ClosureCoordinator;
 
 /**
  * Evaluates active closure policies over each project's non-terminal tickets and
@@ -32,7 +32,7 @@ final class RunClosureCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Evaluate closure policies over non-terminal tickets (propose, or auto-close when enabled) <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Evaluate closure policies over non-terminal tickets (propose, or auto-close when enabled) <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(ClosureCoordinator $coordinator): int
     {

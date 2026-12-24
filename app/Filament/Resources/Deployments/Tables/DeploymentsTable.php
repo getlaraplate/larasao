@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Deployments\Tables;
+namespace Laraplate\SAO\Filament\Resources\Deployments\Tables;
 
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasTable;
+use Laraplate\Core\Filament\Utils\HasTable;
 
 final class DeploymentsTable
 {

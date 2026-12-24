@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Exceptions;
+namespace Laraplate\SAO\Exceptions;
 
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Models\Ticket;
 use RuntimeException;
 
 final class ClosureTransitionUnavailableException extends RuntimeException

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ConnectionHealth;
-use Modules\SAO\Models\Connection;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ConnectionHealth;
+use Laraplate\SAO\Models\Connection;
 
 uses(RefreshDatabase::class);
 

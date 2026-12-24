@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Models\Project;
 
 /**
  * Allocates the next ticket number for a project.

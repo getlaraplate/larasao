@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Filament\Resources\Projects\ProjectResource;
-use Modules\SAO\Filament\Resources\TicketStatuses\TicketStatusResource;
-use Modules\SAO\Filament\Resources\TicketTypes\TicketTypeResource;
-use Modules\SAO\Filament\Resources\WorkflowSchemes\WorkflowSchemeResource;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Filament\Resources\Projects\ProjectResource;
+use Laraplate\SAO\Filament\Resources\TicketStatuses\TicketStatusResource;
+use Laraplate\SAO\Filament\Resources\TicketTypes\TicketTypeResource;
+use Laraplate\SAO\Filament\Resources\WorkflowSchemes\WorkflowSchemeResource;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
 
 test('each configuration resource is bound to its model', function (string $resource, string $model): void {
     expect($resource::getModel())->toBe($model);

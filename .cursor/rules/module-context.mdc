@@ -13,7 +13,7 @@ alwaysApply: false
 - No orchestration logic in Filament or Vue. Engine live in services and queued jobs. Headless must still work.
 - No vendor name in core code. Core speak capabilities only: issues, vcs, logs, releases.
   Vendor name outside app/Drivers = design defect.
-- No AI before phase 8. No `Modules\AI` reference in SAO source. Not even null objects.
+- No AI before phase 8. No `Laraplate\AI` reference in SAO source. Not even null objects.
 - Fingerprint rules live in Core, shared. SAO add only recovery from flattened payload text.
 - Native group key from source win. SAO compute own key only when source give none.
 - Every outbound write idempotent. Persisted idempotency key. Retry never make second ticket.

@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
-use Modules\Core\Tests\Stubs\Filament\SchemaHarnessComponent;
-use Modules\SAO\Filament\Resources\Tickets\Schemas\TicketForm;
+use Laraplate\Core\Tests\Stubs\Filament\SchemaHarnessComponent;
+use Laraplate\SAO\Filament\Resources\Tickets\Schemas\TicketForm;
 
 /**
  * @return array<int, Component>

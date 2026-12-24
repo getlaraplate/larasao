@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Attribution\TicketReferenceExtractor;
-use Modules\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Attribution\TicketReferenceExtractor;
+use Laraplate\SAO\Enums\ChangeRefRelation;
 
 beforeEach(function (): void {
     $this->extractor = new TicketReferenceExtractor();

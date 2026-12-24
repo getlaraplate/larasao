@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
-use Modules\SAO\Database\Seeders\SAOPermissionSeeder;
-use Modules\SAO\Filament\Pages\TicketBoard;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowTransition;
-use Modules\SAO\Services\TicketBoardService;
-use Modules\SAO\Services\WorkflowService;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Database\Seeders\SAOPermissionSeeder;
+use Laraplate\SAO\Filament\Pages\TicketBoard;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Services\TicketBoardService;
+use Laraplate\SAO\Services\WorkflowService;
 
 uses(RefreshDatabase::class);
 

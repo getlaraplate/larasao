@@ -3,24 +3,24 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Casts\ActionEnum;
-use Modules\Core\Casts\Filter;
-use Modules\Core\Casts\FilterOperator;
-use Modules\Core\Casts\FiltersGroup;
-use Modules\Core\Models\ACL;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Database\Seeders\SAOPermissionSeeder;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Models\Label;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Services\TicketSearchCriteria;
-use Modules\SAO\Services\TicketSearchService;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Casts\Filter;
+use Laraplate\Core\Casts\FilterOperator;
+use Laraplate\Core\Casts\FiltersGroup;
+use Laraplate\Core\Models\ACL;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Database\Seeders\SAOPermissionSeeder;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Models\Label;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Services\TicketSearchCriteria;
+use Laraplate\SAO\Services\TicketSearchService;
 
 uses(RefreshDatabase::class);
 

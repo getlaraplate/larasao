@@ -5,16 +5,16 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Enums\SyncOutcome;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketLink;
-use Modules\SAO\Services\IssueSyncService;
-use Modules\SAO\Tests\Support\Drivers\FakeRedmineApi;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Enums\SyncOutcome;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketLink;
+use Laraplate\SAO\Services\IssueSyncService;
+use Laraplate\SAO\Tests\Support\Drivers\FakeRedmineApi;
 
 uses(RefreshDatabase::class);
 

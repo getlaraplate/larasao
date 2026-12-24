@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Date;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketComment;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketComment;
 
 /**
  * Tells the ticket of a signal that the error came back: one system comment per cooldown, summing up the
@@ -135,9 +135,7 @@ final readonly class SignalRecurrenceCommenter
      */
     private function distinctValues(Builder $span, string $column): array
     {
-        return (clone $span)->toBase()
-            ->whereNotNull($column)
-            ->where($column, '!=', '')
+        return NonEmptyColumn::filter((clone $span)->toBase(), $column)
             ->distinct()
             ->orderBy($column)
             ->limit(self::MAX_LISTED)

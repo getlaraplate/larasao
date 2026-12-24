@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
-use Modules\SAO\Enums\SyncOutcome;
+use Laraplate\SAO\Enums\SyncOutcome;
 
 /**
  * The tally of one polling run over a binding: how many remote issues fell into

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\ClosureAction;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Enums\ClosureAction;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Project;
 
 /**
  * @extends Factory<ClosurePolicy>

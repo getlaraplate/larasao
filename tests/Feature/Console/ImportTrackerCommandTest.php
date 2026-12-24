@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Jobs\ImportTrackerHistoryJob;
-use Modules\SAO\Models\TicketLink;
-use Modules\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Jobs\ImportTrackerHistoryJob;
+use Laraplate\SAO\Models\TicketLink;
+use Laraplate\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
 
 uses(RefreshDatabase::class);
 

@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Import;
+namespace Laraplate\SAO\Import;
 
 use Illuminate\Support\Facades\Validator;
-use Modules\Core\Import\Contracts\EntityImporterInterface;
-use Modules\Core\Import\Enums\ImportRowOutcome;
-use Modules\Core\Import\Exceptions\RowImportException;
-use Modules\Core\Import\Support\ImportRowContext;
-use Modules\Core\Import\Support\RecordOriginRegistry;
-use Modules\Core\Import\ValueObjects\ExternalRecordIdentity;
-use Modules\Core\Import\ValueObjects\ImportField;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\TicketCreationService;
+use Laraplate\Core\Import\Contracts\EntityImporterInterface;
+use Laraplate\Core\Import\Enums\ImportRowOutcome;
+use Laraplate\Core\Import\Exceptions\RowImportException;
+use Laraplate\Core\Import\Support\ImportRowContext;
+use Laraplate\Core\Import\Support\RecordOriginRegistry;
+use Laraplate\Core\Import\ValueObjects\ExternalRecordIdentity;
+use Laraplate\Core\Import\ValueObjects\ImportField;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\TicketCreationService;
 use Override;
 
 /**

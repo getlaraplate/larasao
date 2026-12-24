@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\IngestEvents\Tables;
+namespace Laraplate\SAO\Filament\Resources\IngestEvents\Tables;
 
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -14,11 +14,11 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
-use Modules\Core\Filament\Utils\HasTable;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Ingest\IngestReprocessService;
-use Modules\SAO\Ingest\ReprocessOutcome;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\Core\Filament\Utils\HasTable;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Ingest\IngestReprocessService;
+use Laraplate\SAO\Ingest\ReprocessOutcome;
+use Laraplate\SAO\Models\IngestEvent;
 
 /**
  * The list of stored deliveries. Besides the read-only columns it offers the

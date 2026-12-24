@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Closure;
-use Modules\SAO\Attribution\TicketReleaseAttributor;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Enums\SignalOpenOutcome;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketType;
+use Laraplate\SAO\Attribution\TicketReleaseAttributor;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Enums\SignalOpenOutcome;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketType;
 
 /**
  * Opens a SAO ticket from an error signal, deterministically and once.

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\BindingContext;
 
 /**
  * Read one issue's comment thread and attachments for a migration import.
  *
  * An optional extension of `issues`, like {@see BlameCapability} is of `vcs`: not
  * every tracker exposes comments and files the same way, so a driver implements
- * this only where the host does. The {@see \Modules\SAO\Services\TrackerImportService}
+ * this only where the host does. The {@see \Laraplate\SAO\Services\TrackerImportService}
  * depends on this contract, not a concrete driver, and simply imports no history
  * for a connection whose driver does not implement it.
  *

@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Data\ReleaseHealth;
-use Modules\SAO\Enums\ReleaseHealthVerdict;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Services\ReleaseHealthService;
+use Laraplate\SAO\Data\ReleaseHealth;
+use Laraplate\SAO\Enums\ReleaseHealthVerdict;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Services\ReleaseHealthService;
 
 uses(RefreshDatabase::class);
 

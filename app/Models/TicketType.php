@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\TicketTypeFactory;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\TicketTypeFactory;
+use Laraplate\SAO\Enums\SAOTables;
 use Override;
 
 /**

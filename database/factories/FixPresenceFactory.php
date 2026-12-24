@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\FixPresence;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\FixPresence;
 
 /**
  * @extends Factory<FixPresence>

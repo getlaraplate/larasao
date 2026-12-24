@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\TicketTypes\Pages;
+namespace Laraplate\SAO\Filament\Resources\TicketTypes\Pages;
 
 use Filament\Resources\Pages\CreateRecord;
-use Modules\Core\Filament\Utils\HasCloseOrCancelFormAction;
-use Modules\SAO\Filament\Resources\TicketTypes\TicketTypeResource;
+use Laraplate\Core\Filament\Utils\HasCloseOrCancelFormAction;
+use Laraplate\SAO\Filament\Resources\TicketTypes\TicketTypeResource;
 use Override;
 
 final class CreateTicketType extends CreateRecord

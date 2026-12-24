@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Exceptions\DuplicateDriverException;
-use Modules\SAO\Exceptions\UnknownDriverException;
-use Modules\SAO\Tests\Support\Drivers\FakeIssuesDriver;
-use Modules\SAO\Tests\Support\Drivers\FakeReleasesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Exceptions\DuplicateDriverException;
+use Laraplate\SAO\Exceptions\UnknownDriverException;
+use Laraplate\SAO\Tests\Support\Drivers\FakeIssuesDriver;
+use Laraplate\SAO\Tests\Support\Drivers\FakeReleasesDriver;
 
 test('a registered driver resolves by key', function (): void {
     $registry = new DriverRegistry;

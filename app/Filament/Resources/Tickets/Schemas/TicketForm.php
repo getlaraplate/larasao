@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets\Schemas;
+namespace Laraplate\SAO\Filament\Resources\Tickets\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -10,8 +10,8 @@ use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Modules\Core\Filament\Utils\HasForm;
-use Modules\SAO\Enums\TicketPriority;
+use Laraplate\Core\Filament\Utils\HasForm;
+use Laraplate\SAO\Enums\TicketPriority;
 
 final class TicketForm
 {

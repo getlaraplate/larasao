@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
- * The canonical field a {@see \Modules\SAO\Models\CorrelationRule} compares its
+ * The canonical field a {@see \Laraplate\SAO\Models\CorrelationRule} compares its
  * pattern against. `RequestHost` is the host of the canonical `request_url`.
  */
 enum CorrelationTarget: string

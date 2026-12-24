@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\Contracts;
+namespace Laraplate\SAO\Drivers\Contracts;
 
-use Modules\SAO\Attribution\CodeReference;
-use Modules\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Attribution\CodeReference;
+use Laraplate\SAO\Drivers\Support\BindingContext;
 
 /**
  * Receive code events (a merged pull request, a pushed commit) over a push

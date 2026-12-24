@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Enums;
+namespace Laraplate\SAO\Enums;
 
 /**
- * The lifecycle state of a {@see \Modules\SAO\Models\Signal}. Distinct from a
+ * The lifecycle state of a {@see \Laraplate\SAO\Models\Signal}. Distinct from a
  * ticket's workflow status: a signal is machine-managed grouping, opened on the
  * first occurrence and resolved when the error stops (or muted deliberately).
  */

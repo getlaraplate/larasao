@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Models\Label;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Ticket;
+use Laraplate\SAO\Models\Label;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Ticket;
 
 uses(RefreshDatabase::class);
 

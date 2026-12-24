@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\TicketReleaseFactory;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\TicketReleaseState;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\TicketReleaseFactory;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\TicketReleaseState;
 use Override;
 
 /**

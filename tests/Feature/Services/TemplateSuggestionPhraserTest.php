@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Models\User;
-use Modules\SAO\Enums\OwnershipRule;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Services\TemplateSuggestionPhraser;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Services\TemplateSuggestionPhraser;
 
 uses(RefreshDatabase::class);
 

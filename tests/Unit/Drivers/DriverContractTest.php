@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\Contracts\IssuesCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Tests\Support\Drivers\FakeIssuesDriver;
+use Laraplate\SAO\Drivers\Contracts\IssuesCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Tests\Support\Drivers\FakeIssuesDriver;
 
 test('a driver advertises its key, capabilities and ingest modes', function (): void {
     $driver = new FakeIssuesDriver;

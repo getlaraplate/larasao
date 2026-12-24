@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ImportRunStatus;
-use Modules\SAO\Enums\ImportScope;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\ImportRun;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\TicketLink;
-use Modules\SAO\Services\TrackerImportService;
-use Modules\SAO\Tests\Support\Drivers\PagingIssuesDriver;
-use Modules\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ImportRunStatus;
+use Laraplate\SAO\Enums\ImportScope;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\ImportRun;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\TicketLink;
+use Laraplate\SAO\Services\TrackerImportService;
+use Laraplate\SAO\Tests\Support\Drivers\PagingIssuesDriver;
+use Laraplate\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
 
 uses(RefreshDatabase::class);
 
@@ -129,8 +129,8 @@ test('an interrupted run resumes from its stored cursor instead of page one', fu
         'created_count' => 4,
         'pages' => 2,
     ]);
-    TicketLink::query()->create(['ticket_id' => Modules\SAO\Models\Ticket::factory()->forProject($binding->project)->create()->id, 'connection_id' => $binding->connection_id, 'remote_id' => '1']);
-    TicketLink::query()->create(['ticket_id' => Modules\SAO\Models\Ticket::factory()->forProject($binding->project)->create()->id, 'connection_id' => $binding->connection_id, 'remote_id' => '2']);
+    TicketLink::query()->create(['ticket_id' => Laraplate\SAO\Models\Ticket::factory()->forProject($binding->project)->create()->id, 'connection_id' => $binding->connection_id, 'remote_id' => '1']);
+    TicketLink::query()->create(['ticket_id' => Laraplate\SAO\Models\Ticket::factory()->forProject($binding->project)->create()->id, 'connection_id' => $binding->connection_id, 'remote_id' => '2']);
 
     $report = app(TrackerImportService::class)->import($binding, ImportScope::All);
 

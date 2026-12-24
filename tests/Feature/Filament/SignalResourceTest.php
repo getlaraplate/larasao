@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Filament\Resources\Signals\RelationManagers\OccurrencesRelationManager;
-use Modules\SAO\Filament\Resources\Signals\SignalResource;
-use Modules\SAO\Models\Signal;
+use Laraplate\SAO\Filament\Resources\Signals\RelationManagers\OccurrencesRelationManager;
+use Laraplate\SAO\Filament\Resources\Signals\SignalResource;
+use Laraplate\SAO\Models\Signal;
 
 uses(RefreshDatabase::class);
 

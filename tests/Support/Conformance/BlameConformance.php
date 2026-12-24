@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Conformance;
+namespace Laraplate\SAO\Tests\Support\Conformance;
 
-use Modules\SAO\Drivers\Contracts\BlameCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Contracts\BlameCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
 
 /**
  * The battery every `blame` driver must pass: a file's blame returns a

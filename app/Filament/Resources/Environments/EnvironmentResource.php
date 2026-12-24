@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Environments;
+namespace Laraplate\SAO\Filament\Resources\Environments;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,13 +12,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Environments\Pages\CreateEnvironment;
-use Modules\SAO\Filament\Resources\Environments\Pages\EditEnvironment;
-use Modules\SAO\Filament\Resources\Environments\Pages\ListEnvironments;
-use Modules\SAO\Filament\Resources\Environments\Schemas\EnvironmentForm;
-use Modules\SAO\Filament\Resources\Environments\Tables\EnvironmentsTable;
-use Modules\SAO\Models\Environment;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Environments\Pages\CreateEnvironment;
+use Laraplate\SAO\Filament\Resources\Environments\Pages\EditEnvironment;
+use Laraplate\SAO\Filament\Resources\Environments\Pages\ListEnvironments;
+use Laraplate\SAO\Filament\Resources\Environments\Schemas\EnvironmentForm;
+use Laraplate\SAO\Filament\Resources\Environments\Tables\EnvironmentsTable;
+use Laraplate\SAO\Models\Environment;
 use Override;
 use UnitEnum;
 

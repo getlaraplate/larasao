@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Filament\Pages\TicketBoard;
+use Laraplate\SAO\Filament\Pages\TicketBoard;
 
 uses(RefreshDatabase::class);
 

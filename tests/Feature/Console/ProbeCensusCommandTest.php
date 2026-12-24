@@ -9,12 +9,12 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Providers\SAOServiceProvider;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Providers\SAOServiceProvider;
 
 uses(RefreshDatabase::class);
 

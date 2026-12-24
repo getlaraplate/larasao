@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Filament\Resources\SourceProfiles\SourceProfileResource;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Filament\Resources\SourceProfiles\SourceProfileResource;
+use Laraplate\SAO\Models\SourceProfile;
 
 function sao_source_profile_source(string $relativePath): string
 {

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Filament\Resources\Environments\Pages\CreateEnvironment;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
 use Livewire\Livewire;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
-use Modules\SAO\Filament\Resources\Environments\Pages\CreateEnvironment;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
 
 uses(RefreshDatabase::class);
 

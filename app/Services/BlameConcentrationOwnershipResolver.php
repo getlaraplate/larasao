@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Data\OwnershipEvidence;
-use Modules\SAO\Drivers\Contracts\BlameCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Enums\OwnershipRule;
+use Laraplate\SAO\Data\OwnershipEvidence;
+use Laraplate\SAO\Drivers\Contracts\BlameCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Enums\OwnershipRule;
 
 /**
  * Gathers ownership evidence from where the surviving lines came from: it blames

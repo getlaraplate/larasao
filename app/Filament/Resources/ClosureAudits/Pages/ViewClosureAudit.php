@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\ClosureAudits\Pages;
+namespace Laraplate\SAO\Filament\Resources\ClosureAudits\Pages;
 
 use Filament\Resources\Pages\ViewRecord;
-use Modules\SAO\Filament\Resources\ClosureAudits\ClosureAuditResource;
+use Laraplate\SAO\Filament\Resources\ClosureAudits\ClosureAuditResource;
 use Override;
 
 final class ViewClosureAudit extends ViewRecord

@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Filament\Resources\Projects\ProjectResource;
-use Modules\SAO\Filament\Resources\Projects\RelationManagers\BindingsRelationManager;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Tests\Support\Drivers\FakeIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Filament\Resources\Projects\ProjectResource;
+use Laraplate\SAO\Filament\Resources\Projects\RelationManagers\BindingsRelationManager;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Tests\Support\Drivers\FakeIssuesDriver;
 
 uses(RefreshDatabase::class);
 

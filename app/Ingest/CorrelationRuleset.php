@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
 
 /**
  * The ordered, inspectable ruleset that attaches an ingested event to a project.

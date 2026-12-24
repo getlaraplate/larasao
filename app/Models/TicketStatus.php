@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Core\Models\Concerns\SortableTrait;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\TicketStatusFactory;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\StatusCategory;
+use Laraplate\Core\Models\Concerns\SortableTrait;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\TicketStatusFactory;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\StatusCategory;
 use Override;
 use Spatie\EloquentSortable\Sortable;
 

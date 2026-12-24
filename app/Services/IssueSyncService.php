@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Drivers\Contracts\IssuesCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\SyncOutcome;
-use Modules\SAO\Exceptions\UnsupportedCapabilityException;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\SyncOperation;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketLink;
-use Modules\SAO\Models\TicketType;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Drivers\Contracts\IssuesCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\SyncOutcome;
+use Laraplate\SAO\Exceptions\UnsupportedCapabilityException;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\SyncOperation;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketLink;
+use Laraplate\SAO\Models\TicketType;
 
 /**
  * Reconciles a SAO ticket with its remote counterpart in the direction the

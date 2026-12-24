@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Factories;
+namespace Laraplate\SAO\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\SAO\Enums\DeploymentStatus;
-use Modules\SAO\Models\Deployment;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Project;
 
 /**
  * @extends Factory<Deployment>

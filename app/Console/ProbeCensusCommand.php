@@ -2,21 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
-use Modules\SAO\Drivers\Contracts\VersionProbeCapability;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Drivers\Support\ProbedVersion;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Exceptions\ProbeException;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Services\DeployCensusService;
+use Laraplate\SAO\Drivers\Contracts\VersionProbeCapability;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Drivers\Support\ProbedVersion;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Exceptions\ProbeException;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Services\DeployCensusService;
+use Laraplate\SAO\Services\NonEmptyColumn;
 use Throwable;
 
 /**
@@ -46,7 +47,7 @@ final class ProbeCensusCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Probe project environments for the version they run and record it in the deploy census <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Probe project environments for the version they run and record it in the deploy census <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(DriverRegistry $registry, ConnectionCredentialResolver $resolver, DeployCensusService $census): int
     {
@@ -76,9 +77,7 @@ final class ProbeCensusCommand extends Command
             if (! $project instanceof Project) {
                 continue;
             }
-            $environments = $project->environments()
-                ->whereNotNull('base_url')
-                ->where('base_url', '!=', '')
+            $environments = NonEmptyColumn::filter($project->environments()->getQuery(), 'base_url')
                 ->orderBy('name')
                 ->get();
 

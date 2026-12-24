@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
 /**
  * The result of importing an external tracker's history into a binding: tickets

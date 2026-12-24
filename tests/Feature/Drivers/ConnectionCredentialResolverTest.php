@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
-use Modules\SAO\Drivers\External\GitHubDriver;
-use Modules\SAO\Drivers\External\HttpVersionDriver;
-use Modules\SAO\Drivers\Support\ConnectionCredentialResolver;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ConnectionHealth;
-use Modules\SAO\Exceptions\MissingCredentialException;
-use Modules\SAO\Models\Connection;
+use Laraplate\SAO\Drivers\External\GitHubDriver;
+use Laraplate\SAO\Drivers\External\HttpVersionDriver;
+use Laraplate\SAO\Drivers\Support\ConnectionCredentialResolver;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ConnectionHealth;
+use Laraplate\SAO\Exceptions\MissingCredentialException;
+use Laraplate\SAO\Models\Connection;
 
 /**
  * Build an unsaved connection so the resolver can be tested without the

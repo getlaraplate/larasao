@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Tests\Support\HttpContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\MatchType;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\CorrelationRuleResource;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\CreateCorrelationRule;
+use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\ListCorrelationRules;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\CorrelationRule;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\SourceProfile;
 use Livewire\Livewire;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
-use Modules\Core\Tests\Support\HttpContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\MatchType;
-use Modules\SAO\Filament\Resources\CorrelationRules\CorrelationRuleResource;
-use Modules\SAO\Filament\Resources\CorrelationRules\Pages\CreateCorrelationRule;
-use Modules\SAO\Filament\Resources\CorrelationRules\Pages\ListCorrelationRules;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\CorrelationRule;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\SourceProfile;
 
 uses(RefreshDatabase::class);
 

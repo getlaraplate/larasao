@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
-use Modules\Core\Events\AiTextGenerationRequested;
-use Modules\SAO\Contracts\SuggestionPhraser;
-use Modules\SAO\Contracts\SuggestionTextGenerator;
-use Modules\SAO\Services\AiSuggestionPhraser;
-use Modules\SAO\Services\EventTextGenerator;
+use Laraplate\Core\Events\AiTextGenerationRequested;
+use Laraplate\SAO\Contracts\SuggestionPhraser;
+use Laraplate\SAO\Contracts\SuggestionTextGenerator;
+use Laraplate\SAO\Services\AiSuggestionPhraser;
+use Laraplate\SAO\Services\EventTextGenerator;
 
 test('the SAO provider binds the event-driven generator and the AI phraser', function (): void {
     expect(app(SuggestionTextGenerator::class))->toBeInstanceOf(EventTextGenerator::class)

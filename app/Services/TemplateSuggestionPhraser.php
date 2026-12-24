@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
-use Modules\SAO\Contracts\SuggestionPhraser;
-use Modules\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Contracts\SuggestionPhraser;
+use Laraplate\SAO\Models\OwnershipSuggestion;
 
 /**
  * The deterministic default phraser: it states the suggestion from its persisted

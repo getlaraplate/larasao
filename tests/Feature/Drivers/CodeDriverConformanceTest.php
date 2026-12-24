@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\External\GitHubPullRequestDriver;
-use Modules\SAO\Drivers\External\WebhookCodeDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Tests\Support\Conformance\CodeConformance;
+use Laraplate\SAO\Drivers\External\GitHubPullRequestDriver;
+use Laraplate\SAO\Drivers\External\WebhookCodeDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Tests\Support\Conformance\CodeConformance;
 
 function codeContext(string $secret = 'shared'): BindingContext
 {

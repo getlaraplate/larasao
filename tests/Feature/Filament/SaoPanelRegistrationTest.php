@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Filament\Facades\Filament;
 use Filament\Navigation\NavigationGroup;
 use Filament\Support\Icons\Heroicon;
-use Modules\SAO\Filament\Pages\TicketBoard;
-use Modules\SAO\Filament\Resources\Projects\ProjectResource;
-use Modules\SAO\Filament\Resources\Tickets\TicketResource;
+use Laraplate\SAO\Filament\Pages\TicketBoard;
+use Laraplate\SAO\Filament\Resources\Projects\ProjectResource;
+use Laraplate\SAO\Filament\Resources\Tickets\TicketResource;
 
 it('registers the SAO Filament surfaces on the admin panel', function (): void {
     $panel = Filament::getPanel('admin');
@@ -31,7 +31,7 @@ it('registers every navigation group used by the SAO resources and pages', funct
 
     $used = collect(Filament::getPanel('admin')->getResources())
         ->merge(Filament::getPanel('admin')->getPages())
-        ->filter(static fn (string $class): bool => str_starts_with($class, 'Modules\\SAO\\'))
+        ->filter(static fn (string $class): bool => str_starts_with($class, 'Laraplate\\SAO\\'))
         ->map(static fn (string $class): ?string => $class::getNavigationGroup())
         ->unique()
         ->values()

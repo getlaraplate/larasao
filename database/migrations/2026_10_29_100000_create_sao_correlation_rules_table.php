@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Modules\Core\Helpers\MigrateUtils;
-use Modules\SAO\Enums\CorrelationTarget;
-use Modules\SAO\Enums\MatchType;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Helpers\MigrateUtils;
+use Laraplate\SAO\Enums\CorrelationTarget;
+use Laraplate\SAO\Enums\MatchType;
+use Laraplate\SAO\Enums\SAOTables;
 
 return new class extends Migration
 {

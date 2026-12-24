@@ -3,20 +3,20 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\SignalOpenOutcome;
-use Modules\SAO\Enums\SignalState;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SignalOccurrence;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
-use Modules\SAO\Services\SignalTicketOpener;
+use Laraplate\SAO\Enums\SignalOpenOutcome;
+use Laraplate\SAO\Enums\SignalState;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SignalOccurrence;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
+use Laraplate\SAO\Services\SignalTicketOpener;
 
 uses(RefreshDatabase::class);
 

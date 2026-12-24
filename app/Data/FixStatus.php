@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
 /**
  * The propagation state of a ticket's fix: whether the pull request is merged,
@@ -11,7 +11,7 @@ namespace Modules\SAO\Data;
  * from persisted facts alone — no driver call.
  *
  * `contained_environments` and `not_contained_environments` are the commit-level
- * answer from {@see \Modules\SAO\Models\FixPresence}: environments whose running
+ * answer from {@see \Laraplate\SAO\Models\FixPresence}: environments whose running
  * commit does (or provably does not) contain the fixing commit. An environment
  * whose presence is unknown or not yet checked is in neither list.
  */

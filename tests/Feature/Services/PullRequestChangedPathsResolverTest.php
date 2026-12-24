@@ -5,12 +5,12 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Drivers\External\GitHubDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\ChangeRefType;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Services\PullRequestChangedPathsResolver;
+use Laraplate\SAO\Drivers\External\GitHubDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\ChangeRefType;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Services\PullRequestChangedPathsResolver;
 
 uses(RefreshDatabase::class);
 

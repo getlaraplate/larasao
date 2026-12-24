@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\TicketRelationType;
-use Modules\SAO\Exceptions\SelfTicketRelationException;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelation;
+use Laraplate\SAO\Enums\TicketRelationType;
+use Laraplate\SAO\Exceptions\SelfTicketRelationException;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelation;
 
 uses(RefreshDatabase::class);
 

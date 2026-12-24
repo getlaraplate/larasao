@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Events;
+namespace Laraplate\SAO\Events;
 
-use Modules\SAO\Models\Deployment;
+use Laraplate\SAO\Models\Deployment;
 
 /**
  * A deployment was persisted (created or its status advanced) by the ingest.

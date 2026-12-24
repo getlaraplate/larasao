@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\IngestEvents\Schemas;
+namespace Laraplate\SAO\Filament\Resources\IngestEvents\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
-use Modules\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\IngestEvent;
 
 final class IngestEventInfolist
 {

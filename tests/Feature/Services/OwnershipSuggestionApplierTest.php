@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\Core\Models\User;
-use Modules\SAO\Exceptions\OwnershipSuggestionNotApplicableException;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Services\OwnershipSuggestionApplier;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Exceptions\OwnershipSuggestionNotApplicableException;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Services\OwnershipSuggestionApplier;
 
 uses(RefreshDatabase::class);
 

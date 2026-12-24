@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Data\ChangeContext;
-use Modules\SAO\Database\Factories\TicketCommentFactory;
-use Modules\SAO\Enums\CommentOrigin;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Exceptions\ImmutableSystemCommentException;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Data\ChangeContext;
+use Laraplate\SAO\Database\Factories\TicketCommentFactory;
+use Laraplate\SAO\Enums\CommentOrigin;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Exceptions\ImmutableSystemCommentException;
 use Override;
 
 /**

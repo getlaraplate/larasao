@@ -5,14 +5,14 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Attribution\VcsScanService;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Attribution\VcsScanService;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
 
 uses(RefreshDatabase::class);
 

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Closure;
+namespace Laraplate\SAO\Closure;
 
-use Modules\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\ClosurePolicy;
 
 /**
  * Evaluates a policy's conditions against a context and reports the decision.

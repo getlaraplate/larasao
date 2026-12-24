@@ -2,34 +2,34 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Database\Seeders;
+namespace Laraplate\SAO\Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Overrides\Seeder;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\ClosurePolicy;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\OwnershipSuggestion;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\SourceProfile;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketStatus;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Models\WorkflowScheme;
+use Laraplate\SAO\Models\WorkflowTransition;
 use Laravel\Scout\ModelObserver;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Role;
-use Modules\Core\Overrides\Seeder;
-use Modules\Core\Support\PermissionName;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Models\ClosureAudit;
-use Modules\SAO\Models\ClosurePolicy;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\OwnershipSuggestion;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\SourceProfile;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketStatus;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Models\WorkflowScheme;
-use Modules\SAO\Models\WorkflowTransition;
 use Spatie\Permission\PermissionRegistrar;
 
 /**

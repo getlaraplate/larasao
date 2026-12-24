@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Enums\ReleaseTagKind;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Exceptions\UnstableResolutionReleaseException;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
+use Laraplate\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Exceptions\UnstableResolutionReleaseException;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
 
 /**
  * The guarded write path for ticket-to-release attribution: it enforces the

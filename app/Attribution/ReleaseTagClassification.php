@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Enums\ReleaseTagKind;
 
 /**
  * The result of reading a VCS tag: the release version it realizes (its stable

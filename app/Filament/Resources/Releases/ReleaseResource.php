@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Releases;
+namespace Laraplate\SAO\Filament\Resources\Releases;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,14 +12,14 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Releases\Pages\CreateRelease;
-use Modules\SAO\Filament\Resources\Releases\Pages\EditRelease;
-use Modules\SAO\Filament\Resources\Releases\Pages\ListReleases;
-use Modules\SAO\Filament\Resources\Releases\RelationManagers\TagsRelationManager;
-use Modules\SAO\Filament\Resources\Releases\Schemas\ReleaseForm;
-use Modules\SAO\Filament\Resources\Releases\Tables\ReleasesTable;
-use Modules\SAO\Models\Release;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Releases\Pages\CreateRelease;
+use Laraplate\SAO\Filament\Resources\Releases\Pages\EditRelease;
+use Laraplate\SAO\Filament\Resources\Releases\Pages\ListReleases;
+use Laraplate\SAO\Filament\Resources\Releases\RelationManagers\TagsRelationManager;
+use Laraplate\SAO\Filament\Resources\Releases\Schemas\ReleaseForm;
+use Laraplate\SAO\Filament\Resources\Releases\Tables\ReleasesTable;
+use Laraplate\SAO\Models\Release;
 use Override;
 use UnitEnum;
 

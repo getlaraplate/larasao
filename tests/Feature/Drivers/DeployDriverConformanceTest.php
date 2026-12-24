@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\External\GitHubDeploymentDriver;
-use Modules\SAO\Drivers\External\WebhookDeployDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\DeploymentStatus;
-use Modules\SAO\Tests\Support\Conformance\DeployConformance;
+use Laraplate\SAO\Drivers\External\GitHubDeploymentDriver;
+use Laraplate\SAO\Drivers\External\WebhookDeployDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Tests\Support\Conformance\DeployConformance;
 
 function deployContext(string $secret = 'shared'): BindingContext
 {

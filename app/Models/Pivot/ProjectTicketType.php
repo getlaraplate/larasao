@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models\Pivot;
+namespace Laraplate\SAO\Models\Pivot;
 
-use Modules\Core\Overrides\Pivot;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Overrides\Pivot;
+use Laraplate\SAO\Enums\SAOTables;
 use Override;
 
 /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\IngestPipeline;
-use Modules\SAO\Enums\IngestStatus;
-use Modules\SAO\Models\IngestEvent;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Enums\IngestPipeline;
+use Laraplate\SAO\Enums\IngestStatus;
+use Laraplate\SAO\Models\IngestEvent;
+use Laraplate\SAO\Models\SourceProfile;
 
 uses(RefreshDatabase::class);
 

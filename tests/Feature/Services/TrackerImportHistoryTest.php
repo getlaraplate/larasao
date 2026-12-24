@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\CommentOrigin;
-use Modules\SAO\Enums\ImportScope;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\TicketLink;
-use Modules\SAO\Services\TrackerImportService;
-use Modules\SAO\Tests\Support\Drivers\HistoryIssuesDriver;
-use Modules\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\CommentOrigin;
+use Laraplate\SAO\Enums\ImportScope;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\TicketLink;
+use Laraplate\SAO\Services\TrackerImportService;
+use Laraplate\SAO\Tests\Support\Drivers\HistoryIssuesDriver;
+use Laraplate\SAO\Tests\Support\Drivers\RecordingIssuesDriver;
 
 uses(RefreshDatabase::class);
 

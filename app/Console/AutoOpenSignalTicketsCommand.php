@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\SAO\Enums\SignalOpenOutcome;
-use Modules\SAO\Enums\SignalState;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Signal;
-use Modules\SAO\Models\TicketType;
-use Modules\SAO\Services\SignalTicketOpener;
+use Laraplate\SAO\Enums\SignalOpenOutcome;
+use Laraplate\SAO\Enums\SignalState;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Signal;
+use Laraplate\SAO\Models\TicketType;
+use Laraplate\SAO\Services\SignalTicketOpener;
 
 /**
  * Opens a ticket for each open, unlinked signal that has reached the configured
@@ -30,7 +30,7 @@ final class AutoOpenSignalTicketsCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Open tickets from error signals that reached the occurrence threshold <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Open tickets from error signals that reached the occurrence threshold <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(SignalTicketOpener $opener): int
     {

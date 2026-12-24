@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Enums\CommentOrigin;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\ReleaseTagKind;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\TicketPriority;
-use Modules\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Enums\CommentOrigin;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\TicketPriority;
+use Laraplate\SAO\Enums\TicketReleaseState;
 
 test('every SAO table name is prefixed with sao_', function (): void {
     foreach (SAOTables::cases() as $case) {

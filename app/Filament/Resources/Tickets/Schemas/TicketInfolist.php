@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets\Schemas;
+namespace Laraplate\SAO\Filament\Resources\Tickets\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Schema;
-use Modules\Core\Models\User;
-use Modules\SAO\Data\TimelineEntry;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\FixStatusResolver;
-use Modules\SAO\Services\TicketTimelineService;
+use Laraplate\Core\Models\User;
+use Laraplate\SAO\Data\TimelineEntry;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\FixStatusResolver;
+use Laraplate\SAO\Services\TicketTimelineService;
 
 final class TicketInfolist
 {

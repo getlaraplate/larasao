@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Connections\Tables;
+namespace Laraplate\SAO\Filament\Resources\Connections\Tables;
 
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -10,9 +10,9 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasTable;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Services\ConnectionHealthService;
+use Laraplate\Core\Filament\Utils\HasTable;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Services\ConnectionHealthService;
 
 final class ConnectionsTable
 {

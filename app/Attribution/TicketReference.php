@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ChangeRefRelation;
 
 /**
  * A single ticket key found in a piece of code text, with how it was referenced.

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Attribution;
+namespace Laraplate\SAO\Attribution;
 
-use Modules\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ChangeRefRelation;
 
 /**
  * Pulls ticket keys out of code text and classifies each as a fix or a mention.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets\Tables;
+namespace Laraplate\SAO\Filament\Resources\Tickets\Tables;
 
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -10,9 +10,9 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasTable;
-use Modules\SAO\Enums\StatusCategory;
-use Modules\SAO\Enums\TicketPriority;
+use Laraplate\Core\Filament\Utils\HasTable;
+use Laraplate\SAO\Enums\StatusCategory;
+use Laraplate\SAO\Enums\TicketPriority;
 
 final class TicketsTable
 {

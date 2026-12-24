@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\ClosureAudits\Schemas;
+namespace Laraplate\SAO\Filament\Resources\ClosureAudits\Schemas;
 
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
-use Modules\SAO\Models\ClosureAudit;
+use Laraplate\SAO\Models\ClosureAudit;
 
 final class ClosureAuditInfolist
 {

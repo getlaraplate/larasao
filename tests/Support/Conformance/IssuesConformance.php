@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Tests\Support\Conformance;
+namespace Laraplate\SAO\Tests\Support\Conformance;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
-use Modules\SAO\Drivers\Contracts\IssuesCapability;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Exceptions\RemoteRejectedException;
-use Modules\SAO\Exceptions\RemoteUnavailableException;
+use Laraplate\SAO\Drivers\Contracts\IssuesCapability;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Exceptions\RemoteRejectedException;
+use Laraplate\SAO\Exceptions\RemoteUnavailableException;
 
 /**
  * The battery every `issues` driver must pass. A driver is not done when it

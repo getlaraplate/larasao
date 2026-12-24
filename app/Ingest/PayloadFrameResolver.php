@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\Core\Logging\Fingerprint\Fingerprinter;
+use Laraplate\Core\Logging\Fingerprint\Fingerprinter;
 
 /**
  * The from-payload frame resolver (design §7): SAO receives an already-flattened

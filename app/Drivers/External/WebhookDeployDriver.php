@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Drivers\External;
+namespace Laraplate\SAO\Drivers\External;
 
-use Modules\SAO\Drivers\Contracts\DeployCapability;
-use Modules\SAO\Drivers\Contracts\DriverInterface;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConfigurationField;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Drivers\Support\DeployEvent;
-use Modules\SAO\Drivers\Support\DriverConfigurationSchema;
-use Modules\SAO\Drivers\Support\HealthCheckResult;
-use Modules\SAO\Drivers\Support\ReadsExternalPayloads;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\DeploymentStatus;
-use Modules\SAO\Enums\IngestMode;
+use Laraplate\SAO\Drivers\Contracts\DeployCapability;
+use Laraplate\SAO\Drivers\Contracts\DriverInterface;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConfigurationField;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Drivers\Support\DeployEvent;
+use Laraplate\SAO\Drivers\Support\DriverConfigurationSchema;
+use Laraplate\SAO\Drivers\Support\HealthCheckResult;
+use Laraplate\SAO\Drivers\Support\ReadsExternalPayloads;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\DeploymentStatus;
+use Laraplate\SAO\Enums\IngestMode;
 use Override;
 
 /**

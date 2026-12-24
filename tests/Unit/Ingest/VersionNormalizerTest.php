@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Ingest\VersionNormalizer;
+use Laraplate\SAO\Ingest\VersionNormalizer;
 
 beforeEach(function (): void {
     $this->normalizer = new VersionNormalizer();

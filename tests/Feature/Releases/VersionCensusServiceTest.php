@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Services\VersionCensusService;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Services\VersionCensusService;
 
 uses(RefreshDatabase::class);
 

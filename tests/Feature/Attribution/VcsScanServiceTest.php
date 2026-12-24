@@ -3,20 +3,20 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\SAO\Attribution\VcsScanService;
-use Modules\SAO\Drivers\DriverRegistry;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ChangeRefRelation;
-use Modules\SAO\Enums\ReleaseStatus;
-use Modules\SAO\Enums\TicketReleaseState;
-use Modules\SAO\Models\ChangeRef;
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\Project;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Models\TicketRelease;
-use Modules\SAO\Tests\Support\Drivers\StubVcsDriver;
+use Laraplate\SAO\Attribution\VcsScanService;
+use Laraplate\SAO\Drivers\DriverRegistry;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ChangeRefRelation;
+use Laraplate\SAO\Enums\ReleaseStatus;
+use Laraplate\SAO\Enums\TicketReleaseState;
+use Laraplate\SAO\Models\ChangeRef;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\Project;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Models\TicketRelease;
+use Laraplate\SAO\Tests\Support\Drivers\StubVcsDriver;
 
 uses(RefreshDatabase::class);
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
-use Modules\SAO\Models\Connection;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\SAO\Models\Connection;
+use Laraplate\SAO\Models\SourceProfile;
 
 /**
  * Where an event came from, as far as correlation is concerned: the connection

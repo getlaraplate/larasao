@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\Tickets;
+namespace Laraplate\SAO\Filament\Resources\Tickets;
 
 use BackedEnum;
 use Coolsam\Modules\Resource;
@@ -12,18 +12,18 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Modules\Core\Filament\RelationManagers\MediaRelationManager;
-use Modules\Core\Filament\Utils\HasTranslatedResourceLabels;
-use Modules\SAO\Filament\Resources\Tickets\Pages\CreateTicket;
-use Modules\SAO\Filament\Resources\Tickets\Pages\EditTicket;
-use Modules\SAO\Filament\Resources\Tickets\Pages\ListTickets;
-use Modules\SAO\Filament\Resources\Tickets\Pages\ViewTicket;
-use Modules\SAO\Filament\Resources\Tickets\RelationManagers\RelationsRelationManager;
-use Modules\SAO\Filament\Resources\Tickets\Schemas\TicketForm;
-use Modules\SAO\Filament\Resources\Tickets\Schemas\TicketInfolist;
-use Modules\SAO\Filament\Resources\Tickets\Tables\TicketsTable;
-use Modules\SAO\Models\Ticket;
-use Modules\SAO\Services\TicketQueryService;
+use Laraplate\Core\Filament\RelationManagers\MediaRelationManager;
+use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
+use Laraplate\SAO\Filament\Resources\Tickets\Pages\CreateTicket;
+use Laraplate\SAO\Filament\Resources\Tickets\Pages\EditTicket;
+use Laraplate\SAO\Filament\Resources\Tickets\Pages\ListTickets;
+use Laraplate\SAO\Filament\Resources\Tickets\Pages\ViewTicket;
+use Laraplate\SAO\Filament\Resources\Tickets\RelationManagers\RelationsRelationManager;
+use Laraplate\SAO\Filament\Resources\Tickets\Schemas\TicketForm;
+use Laraplate\SAO\Filament\Resources\Tickets\Schemas\TicketInfolist;
+use Laraplate\SAO\Filament\Resources\Tickets\Tables\TicketsTable;
+use Laraplate\SAO\Models\Ticket;
+use Laraplate\SAO\Services\TicketQueryService;
 use Override;
 use UnitEnum;
 

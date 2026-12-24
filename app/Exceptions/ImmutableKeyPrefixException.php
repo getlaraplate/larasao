@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Exceptions;
+namespace Laraplate\SAO\Exceptions;
 
 use RuntimeException;
 

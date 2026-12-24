@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Drivers\Contracts\LogsCapability;
-use Modules\SAO\Drivers\External\BetterStackDriver;
-use Modules\SAO\Drivers\External\BugsnagDriver;
-use Modules\SAO\Drivers\External\DatadogDriver;
-use Modules\SAO\Drivers\External\ElasticDriver;
-use Modules\SAO\Drivers\External\GlitchTipDriver;
-use Modules\SAO\Drivers\External\GrafanaDriver;
-use Modules\SAO\Drivers\External\HoneybadgerDriver;
-use Modules\SAO\Drivers\External\RollbarDriver;
-use Modules\SAO\Drivers\Support\BindingContext;
-use Modules\SAO\Drivers\Support\ConnectionContext;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\IngestMode;
-use Modules\SAO\Ingest\GroupKeyResolver;
+use Laraplate\SAO\Drivers\Contracts\LogsCapability;
+use Laraplate\SAO\Drivers\External\BetterStackDriver;
+use Laraplate\SAO\Drivers\External\BugsnagDriver;
+use Laraplate\SAO\Drivers\External\DatadogDriver;
+use Laraplate\SAO\Drivers\External\ElasticDriver;
+use Laraplate\SAO\Drivers\External\GlitchTipDriver;
+use Laraplate\SAO\Drivers\External\GrafanaDriver;
+use Laraplate\SAO\Drivers\External\HoneybadgerDriver;
+use Laraplate\SAO\Drivers\External\RollbarDriver;
+use Laraplate\SAO\Drivers\Support\BindingContext;
+use Laraplate\SAO\Drivers\Support\ConnectionContext;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\IngestMode;
+use Laraplate\SAO\Ingest\GroupKeyResolver;
 
 function logsContext(): BindingContext
 {
@@ -26,8 +26,8 @@ function logsContext(): BindingContext
 }
 
 /**
- * @return array{0: LogsCapability&Modules\SAO\Drivers\Contracts\DriverInterface, 1: string, 2: string, 3: bool, 4: string}
- *                                                                                                                          Each row: driver, token header, payload JSON, expected native (true) or computed (false), expected message.
+ * @return array{0: LogsCapability&Laraplate\SAO\Drivers\Contracts\DriverInterface, 1: string, 2: string, 3: bool, 4: string}
+ *                                                                                                                            Each row: driver, token header, payload JSON, expected native (true) or computed (false), expected message.
  */
 dataset('logs drivers', [
     'glitchtip' => [

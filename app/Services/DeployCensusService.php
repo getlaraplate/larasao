@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Services;
+namespace Laraplate\SAO\Services;
 
 use Illuminate\Support\Collection;
-use Modules\SAO\Data\EnvironmentCensus;
-use Modules\SAO\Models\Environment;
-use Modules\SAO\Models\Project;
+use Laraplate\SAO\Data\EnvironmentCensus;
+use Laraplate\SAO\Models\Environment;
+use Laraplate\SAO\Models\Project;
 
 /**
  * Keeps and reports what version each environment is running. Two feeds write

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Filament\Resources\SourceProfiles\Tables;
+namespace Laraplate\SAO\Filament\Resources\SourceProfiles\Tables;
 
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
-use Modules\Core\Filament\Utils\HasTable;
-use Modules\SAO\Models\SourceProfile;
+use Laraplate\Core\Filament\Utils\HasTable;
+use Laraplate\SAO\Models\SourceProfile;
 
 final class SourceProfilesTable
 {

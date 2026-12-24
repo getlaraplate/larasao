@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\SAO\Filament\Resources\Deployments\DeploymentResource;
-use Modules\SAO\Models\Deployment;
+use Laraplate\SAO\Filament\Resources\Deployments\DeploymentResource;
+use Laraplate\SAO\Models\Deployment;
 
 function sao_deployment_source(string $relativePath): string
 {

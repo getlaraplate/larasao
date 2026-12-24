@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Data;
+namespace Laraplate\SAO\Data;
 
 use Carbon\CarbonInterface;
-use Modules\SAO\Enums\ReleaseHealthVerdict;
-use Modules\SAO\Models\Release;
-use Modules\SAO\Models\Signal;
+use Laraplate\SAO\Enums\ReleaseHealthVerdict;
+use Laraplate\SAO\Models\Release;
+use Laraplate\SAO\Models\Signal;
 
 /**
  * The read-model verdict for one release: whether the errors seen since it was

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\SyncOutcome;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Services\IssueSyncPoller;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\SyncOutcome;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Services\IssueSyncPoller;
 use Throwable;
 
 /**
@@ -29,7 +29,7 @@ final class PullIssuesCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Pull inbound issue bindings from their external trackers <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Pull inbound issue bindings from their external trackers <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(IssueSyncPoller $poller): int
     {

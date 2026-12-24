@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\ReleaseTagFactory;
-use Modules\SAO\Enums\ReleaseTagKind;
-use Modules\SAO\Enums\SAOTables;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\ReleaseTagFactory;
+use Laraplate\SAO\Enums\ReleaseTagKind;
+use Laraplate\SAO\Enums\SAOTables;
 use Override;
 
 /**

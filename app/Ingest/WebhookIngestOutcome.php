@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Ingest;
+namespace Laraplate\SAO\Ingest;
 
 /**
  * The transport-level answer to one webhook delivery: a short machine label and
@@ -13,7 +13,7 @@ namespace Modules\SAO\Ingest;
  * is stored, before it is processed: `received` the first time, and
  * `already-received` for a re-delivery of a delivery id the connection already
  * holds, so the sender stops retrying. What processing made of it survives as an
- * auditable {@see \Modules\SAO\Models\IngestEvent}.
+ * auditable {@see \Laraplate\SAO\Models\IngestEvent}.
  */
 final readonly class WebhookIngestOutcome
 {

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Console;
+namespace Laraplate\SAO\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\SAO\Enums\Capability;
-use Modules\SAO\Enums\ImportScope;
-use Modules\SAO\Enums\SyncDirection;
-use Modules\SAO\Jobs\ImportTrackerHistoryJob;
-use Modules\SAO\Models\ProjectBinding;
-use Modules\SAO\Services\BindingCutoverService;
-use Modules\SAO\Services\TrackerImportService;
+use Laraplate\SAO\Enums\Capability;
+use Laraplate\SAO\Enums\ImportScope;
+use Laraplate\SAO\Enums\SyncDirection;
+use Laraplate\SAO\Jobs\ImportTrackerHistoryJob;
+use Laraplate\SAO\Models\ProjectBinding;
+use Laraplate\SAO\Services\BindingCutoverService;
+use Laraplate\SAO\Services\TrackerImportService;
 
 /**
  * Imports an external tracker's issue history into SAO — the "switch to Laraplate,
@@ -37,7 +37,7 @@ final class ImportTrackerCommand extends Command
     /**
      * @var string
      */
-    protected $description = 'Import an external tracker history into SAO (optionally open-only, with cutover) <fg=bright-red>(🎫 Modules\SAO)</fg=bright-red>';
+    protected $description = 'Import an external tracker history into SAO (optionally open-only, with cutover) <fg=bright-red>(🎫 Laraplate\SAO)</fg=bright-red>';
 
     public function handle(TrackerImportService $importer, BindingCutoverService $cutoverService): int
     {

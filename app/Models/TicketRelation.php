@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\SAO\Models;
+namespace Laraplate\SAO\Models;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Overrides\Model;
-use Modules\SAO\Database\Factories\TicketRelationFactory;
-use Modules\SAO\Enums\SAOTables;
-use Modules\SAO\Enums\TicketRelationType;
-use Modules\SAO\Exceptions\SelfTicketRelationException;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Overrides\Model;
+use Laraplate\SAO\Database\Factories\TicketRelationFactory;
+use Laraplate\SAO\Enums\SAOTables;
+use Laraplate\SAO\Enums\TicketRelationType;
+use Laraplate\SAO\Exceptions\SelfTicketRelationException;
 use Override;
 
 /**
