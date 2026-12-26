@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- *(sao)* Realign a docblock the namespace rename lengthened
+- *(sao)* Store an unknown fix presence through Core's InsertIfMissing (bootstrap Task 15, follow-up H)
+- *(sao)* Filter non-empty columns portably, Oracle stores '' as NULL (bootstrap Task 15, residual)
+
+### 💼 Other
+
+- *(sao)* Declare dependencies and the library type
+- *(sao)* Declare the packages SAO uses directly
+- *(sao)* Declare spatie/laravel-permission and laravel/scout, which the seeders import (bootstrap Task 2, follow-up)
+- Require the new majors of the Laraplate modules
+
+### 🚜 Refactor
+
+- [**breaking**] Move the module namespace to Laraplate\SAO
+
+### 📚 Documentation
+
+- *(sao)* Drop the module installer instructions
+- *(sao)* Document installing into an application
+- Say the install enables the module in the modules table too (bootstrap global review, DOCS-I7)
+
 ## [1.7.2] - 2026-12-14
 
 ### 🚜 Refactor
