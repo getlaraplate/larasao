@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Laraplate\SAO\Filament\Resources\Tickets;
 
 use BackedEnum;
-use Coolsam\Modules\Resource;
 use Filament\Panel;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -13,6 +12,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Laraplate\Core\Filament\RelationManagers\MediaRelationManager;
+use Laraplate\Core\Filament\Resource;
 use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
 use Laraplate\SAO\Filament\Resources\Tickets\Pages\CreateTicket;
 use Laraplate\SAO\Filament\Resources\Tickets\Pages\EditTicket;

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Laraplate\SAO\Filament\Resources\CorrelationRules;
 
 use BackedEnum;
-use Coolsam\Modules\Resource;
 use Filament\Panel;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Laraplate\Core\Filament\Resource;
 use Laraplate\Core\Filament\Utils\HasTranslatedResourceLabels;
 use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\CreateCorrelationRule;
 use Laraplate\SAO\Filament\Resources\CorrelationRules\Pages\EditCorrelationRule;

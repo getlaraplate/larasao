@@ -8,6 +8,8 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Filament\Support\PanelAbilities;
 use Laraplate\SAO\Data\ChangeContext;
 use Laraplate\SAO\Exceptions\TransitionNotAllowedException;
 use Laraplate\SAO\Filament\Resources\Tickets\TicketResource;
@@ -39,6 +41,7 @@ final class ViewTicket extends ViewRecord
             ->map(fn (WorkflowTransition $transition): Action => Action::make("transition_{$transition->id}")
                 ->label($transition->label)
                 ->requiresConfirmation()
+                ->authorize(static fn (Ticket $record): bool => PanelAbilities::may(ActionEnum::Update, $record) && (auth()->user()?->can('transition', $record) ?? false))
                 ->action(function () use ($transition, $workflow): void {
                     $user = auth()->user();
 

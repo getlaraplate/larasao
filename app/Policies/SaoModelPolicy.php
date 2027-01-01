@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Laraplate\SAO\Policies;
 
 use Illuminate\Database\Eloquent\Model;
-use Laraplate\Core\Models\Permission;
 use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
 use Laraplate\Core\Support\PermissionName;
 use Laraplate\SAO\Models\Connection;
 use Laraplate\SAO\Models\IngestEvent;
@@ -81,16 +81,11 @@ final class SaoModelPolicy
         return $this->hasPermission($user, $record, $operation);
     }
 
+    /**
+     * Asked where the permissions of the records are: `web` in the backoffice, the guard of the request elsewhere.
+     */
     private function hasPermission(User $user, Model $record, string $operation): bool
     {
-        $permission = PermissionName::forModel($record, $operation);
-
-        if (! Permission::query()->where('name', $permission)->exists()) {
-            return false;
-        }
-
-        $guard = config('auth.defaults.guard');
-
-        return $user->hasPermissionTo($permission, is_string($guard) ? $guard : 'web');
+        return resolve(AuthorizationService::class)->userHolds($user, PermissionName::forModel($record, $operation));
     }
 }

@@ -132,6 +132,22 @@ is no activity table. Authorization is entirely Laraplate's: permissions through
 restricts the view permission to one project hides the others, with no mechanism
 of SAO's own).
 
+### Permissions of the backoffice
+
+The resources extend `Laraplate\Core\Filament\Resource`: a list opens to who holds `select` on its table, its buttons to who
+holds the permission of what they write, on the guard `web` (Core `docs/rag/MODULE.md`, *Permissions of the backoffice*). The superadmin passes everywhere. This
+needs the Core that has that class: update the two together.
+
+| Page or button | Asks |
+| --- | --- |
+| Board | `select` on `Ticket` and `Project`; to move a card, `update` and `transition` on the ticket, and the cards offer the moves to who holds both |
+| Ticket: the moves of its workflow | `update` and `transition` on the ticket |
+| Ownership suggestion: accept | `accept` |
+| Connection: test | `health` |
+
+An action that writes records of other tables also needs the permissions of those tables, as the same domain action does in
+`/app`: a save that is refused leaves nothing written.
+
 ### SPA domain actions
 
 The same services are reachable from a SPA without a bespoke route each:

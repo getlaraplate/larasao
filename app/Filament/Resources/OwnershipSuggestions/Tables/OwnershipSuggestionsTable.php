@@ -47,6 +47,7 @@ final class OwnershipSuggestionsTable
                         ->label(__('sao.actions.accept'))
                         ->icon(Heroicon::OutlinedUserPlus)
                         ->requiresConfirmation()
+                        ->authorize(static fn (OwnershipSuggestion $record): bool => auth()->user()?->can('accept', $record) ?? false)
                         ->visible(static fn (OwnershipSuggestion $record): bool => $record->suggested_user_id !== null)
                         ->action(static function (OwnershipSuggestion $record): void {
                             $ticket = app(OwnershipSuggestionApplier::class)->apply($record);
