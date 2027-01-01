@@ -47,6 +47,7 @@ final class ConnectionsTable
                     Action::make('testConnection')
                         ->label(__('sao.actions.testConnection'))
                         ->icon(Heroicon::OutlinedSignal)
+                        ->authorize(static fn (Connection $record): bool => auth()->user()?->can('health', $record) ?? false)
                         ->action(static function (Connection $record): void {
                             $result = app(ConnectionHealthService::class)->check($record);
 

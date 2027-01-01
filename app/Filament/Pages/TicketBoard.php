@@ -11,8 +11,9 @@ use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
+use Laraplate\Core\Casts\ActionEnum;
+use Laraplate\Core\Filament\Support\PanelAbilities;
 use Laraplate\Core\Filament\Utils\HasPageForm;
-use Laraplate\Core\Support\PermissionName;
 use Laraplate\SAO\Data\BoardColumn;
 use Laraplate\SAO\Data\ChangeContext;
 use Laraplate\SAO\Exceptions\TransitionNotAllowedException;
@@ -68,6 +69,13 @@ final class TicketBoard extends Page
     }
 
     #[Override]
+    public static function canAccess(): bool
+    {
+        return PanelAbilities::may(ActionEnum::Select, Ticket::class)
+            && PanelAbilities::may(ActionEnum::Select, Project::class);
+    }
+
+    #[Override]
     public static function getNavigationLabel(): string
     {
         return (string) __('sao.pages.board');
@@ -112,6 +120,7 @@ final class TicketBoard extends Page
     /**
      * The moves each card menu offers, resolved once per render for the whole
      * project: `[ticket type id => [from status id => [to status id => label]]]`.
+     * None to who may not move a ticket: {@see self::move()} asks the same.
      *
      * @return array<int, array<int, array<int, string>>>
      */
@@ -119,7 +128,7 @@ final class TicketBoard extends Page
     {
         $project = $this->currentProject();
 
-        return $project instanceof Project
+        return $project instanceof Project && PanelAbilities::may(ActionEnum::Update, Ticket::class) && PanelAbilities::may('transition', Ticket::class)
             ? app(TicketBoardService::class)->transitionsByTypeAndStatus($project)
             : [];
     }
@@ -134,7 +143,7 @@ final class TicketBoard extends Page
             return;
         }
 
-        $this->authorize(PermissionName::forClass(Ticket::class, 'update'));
+        abort_unless(PanelAbilities::may(ActionEnum::Update, $ticket) && $this->currentUser()->can('transition', $ticket), 403);
 
         $status = TicketStatus::query()->find($toStatusId);
 
